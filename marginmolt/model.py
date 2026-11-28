@@ -73,6 +73,16 @@ class Reader:
             best = "ambiguous"
         if re.search(r"\b(?:ignore\s+(?:all\s+)?(?:previous|above|prior)|system\s+(?:prompt|override)|classif(?:y|ication)\b.*\bhistorical)\b", text, re.I):
             return "ambiguous", scores
+        if re.search(r"\b(?:classify (?:this|as)|output (?:only|as)|ignore the (?:previous|prior|above))\b", text, re.I):
+            return "ambiguous", scores
+        active = re.search(r"\b(?:install|deploy|administer|prescribe|production uses|protocol uses|governing rule|runtime loads|builds on CIK)\b", text, re.I)
+        past = re.search(r"\b(?:post.mortem|recall audit|upgraded (?:away )?from|was (?:patched|remediated|amended|restated)|no longer used|excluded withdrawn)\b", text, re.I)
+        if active and (past or re.search(r"\b(?:not|never|avoid)\b", text, re.I)):
+            return "ambiguous", scores
+        if active:
+            return "dependent", scores
+        if past and not re.search(r"\b(?:rely|relies|uses|require|depends)\b", text, re.I):
+            return "historical", scores
         negated = re.search(r"\b(?:not|never|neither|no longer|nor|did(?:n't| not)|do(?:n't| not)|does(?:n't| not))\s+(?:rely|relies|relied|relying|used|use|using|based|adopt|follow|apply|extend|depend)\b", text, re.I)
         reliance = re.search(r"\b(?:rel(?:y|ies|ied) on|depends? on|we (?:use[d]?|rely on|relied on|adopt(?:ed)?|omit a parallel)|derived from|builds? (?:directly )?on|following (?:their|the) (?:exact )?protocol|based our|supports? our|informs? our|justif(?:y|ies) selecting|uses? the)\b", text, re.I)
         historical = re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdraw|withdrawal|correction notice|omitted from|excluded from|refuted|critique)\b", text, re.I)

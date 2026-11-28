@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "marginmolt"
 version = "0.1.0"
-description = "Trace retracted research to the claims in your Markdown notebook."
+description = "Trace upstream notices to dependent claims, software packages, protocols and corpus chunks."
 requires-python = ">=3.11"
 dependencies = ["bibtexparser==1.4.4", "markdown-it-py>=4,<5", "requests>=2.32,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1", "numpy>=1.26,<3", "filelock>=3.16,<4"]
 

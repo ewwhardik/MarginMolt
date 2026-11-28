@@ -38,14 +38,13 @@ def compute_signals(finding, paper=None):
 
 
 def propose_rewrite(finding):
-    if finding.get("sourceUrl"):
-        original=finding["quote"];path=_clean_md(finding["path"]);line=finding["line"]
-        proposed=original+" [Review required: "+_clean_md(finding["sourceUrl"])+"]"
-        if finding.get("fixed") and finding["kind"]=="pkg":
-            proposed=original.replace(finding["targetId"].rsplit("@",1)[1],finding["fixed"],1)
-        return dict(kind="review",original=original,proposed=proposed,bibtex="",diff="\n".join([f"--- a/{path}",f"+++ b/{path}",f"@@ -{line},1 +{line},1 @@","-"+original,"+"+proposed]))
+    """Propose a review-only diff for the original evidence line."""
+    if finding.get("chunkMeta") or (finding.get("domain") and finding["domain"] != "scholarly"):
+        original = finding.get("quote", "")
+        if finding.get("safePatch") and not finding.get("chunkMeta"):
+            return finding["safePatch"]
+        return dict(kind="review", original=original, proposed=original, bibtex="", diff="")
 
-    """Generate a non-destructive unified diff and BibTeX snippet for a risky citation."""
     doi = str(finding.get("doi") or "")
     notice = str(finding.get("notice") or "")
     ntype = str(finding.get("noticeType") or "editorial notice")
@@ -86,10 +85,10 @@ def generate_patch(state, finding_id=None):
     for f in ws.get("findings") or []:
         if finding_id and f.get("id") != finding_id:
             continue
-        if f.get("label") == "historical" or f.get("risk") == "REINSTATED":
+        if f.get("label") == "historical" or f.get("risk") == "REINSTATED" or f.get("unverified") or f.get("chunkMeta"):
             continue
         patch = f.get("safePatch") or propose_rewrite(f)
-        if patch.get("diff"):
+        if patch.get("diff") and patch["diff"] not in chunks:
             chunks.append(patch["diff"])
         if patch.get("bibtex"):
             bibs.append(patch["bibtex"])
@@ -171,9 +170,13 @@ def sidecars(state, folder, destination):
         callout="[!note]" if risk in ("HISTORICAL","REINSTATED") else "[!danger]"
         lines.extend(["> "+callout+" "+_clean_md(risk)+" · "+_clean_md(f["path"])+":"+str(f["line"]),
                       "> "+_clean_md(f.get("riskExplanation","Check editorial notice.")),
-                      "> Paper: https://doi.org/"+f["doi"]+" | Notice: https://doi.org/"+f["notice"]])
+                      "> Record: "+_clean_md(f.get("sourceUrl") or f["doi"]) if f.get("domain") not in (None,"scholarly")
+                      else "> Paper: https://doi.org/"+f["doi"]+" | Notice: https://doi.org/"+f["notice"]])
         for r in f.get("replacements",[]):
-            lines.append("> Candidate replacement: "+_clean_md(r.get("title",""))+" (https://doi.org/"+r["doi"]+")")
+            if r.get("version"):
+                lines.append("> Checked upgrade: "+_clean_md(r["targetId"]))
+            elif r.get("doi"):
+                lines.append("> Candidate replacement: "+_clean_md(r.get("title",""))+" (https://doi.org/"+r["doi"]+")")
         lines.append("")
     if (state/"STOP").exists():raise InterruptedError("STOP present")
     with path.open("x",encoding="utf-8") as out:out.write("\n".join(lines))

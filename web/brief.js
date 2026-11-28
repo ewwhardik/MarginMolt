@@ -104,11 +104,12 @@ function drawTrace(trace){
 el("brief").onclick=()=>{
   const {report,findings}=ui.state;
   if(!report)return;
+  const plain=v=>String(v??"").replace(/[\r\n\x00-\x1f<>]/g," ").replace(/([\\\x60*_{}\[\]()#!|])/g,"\\$1");
   const safe=v=>String(v||"").replaceAll('"',"'");
   const lines=["# MarginMolt review brief","Run "+report.run,"","## Direct passage reviews"];
   for(const f of findings){
     if(f.domain && f.domain!=="scholarly"){
-      lines.push("Line "+f.line+" | "+f.domain+" | "+f.risk, f.targetId, f.quote, f.reason, f.sourceUrl||"Local chunk screen");
+      lines.push("Line "+f.line+" | "+f.domain+" | "+f.risk, plain(f.targetId), plain(f.quote), plain(f.reason), f.sourceUrl||"Local chunk screen");
       if(f.fixed)lines.push("Checked upgrade: "+f.fixed);
       continue;
     }
@@ -118,7 +119,7 @@ el("brief").onclick=()=>{
     if(f.inferredFrom)lines.push("Inferred from prose reference: "+f.inferredFrom);
     if(f.noticeType||f.retractionReason)lines.push((f.noticeType||"notice")+" · "+(f.retractionReason||""));
     for(const r of f.replacements||[])lines.push("Candidate: "+r.title+" ("+r.year+", "+r.citations+" citations) — https://doi.org/"+r.doi,r.note);
-    if(f.safePatch?.diff)lines.push("```diff",f.safePatch.diff,"```");
+    if(!f.chunkMeta && f.safePatch?.diff)lines.push("```diff",f.safePatch.diff,"```");
     lines.push("");
   }
   for(const issue of report.unresolved||[])lines.push("Unresolved: "+issue.doi+" | lines "+issue.lines.join(", ")+" | "+issue.reason);
@@ -145,7 +146,7 @@ if(el("patch-export"))el("patch-export").onclick=()=>{
   const findings=ui.state?.findings||[];
   const diffs=[], bibs=new Set();
   for(const f of findings){
-    if(f.safePatch?.diff)diffs.push(f.safePatch.diff);
+    if(!f.chunkMeta && f.change!=="unverified" && f.safePatch?.diff && !diffs.includes(f.safePatch.diff))diffs.push(f.safePatch.diff);
     if(f.safePatch?.bibtex)bibs.add(f.safePatch.bibtex);
   }
   if(!diffs.length)return;

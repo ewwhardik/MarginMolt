@@ -24,7 +24,7 @@ TOOLS = {
     },
     "audit_rag_chunks":{"description":"Audit JSONL chunks in the configured notebook and return their quarantine manifest.","schema":{"type":"object","properties":{},"additionalProperties":False}},
     "check_passage": {
-        "description": "Assess whether a raw passage relies on or historically discusses cited DOI(s).",
+        "description": "Check scholarly citations, packages, CVEs, recalls, trial identifiers, filing identifiers and URLs in one passage.",
         "schema": {"type": "object", "properties": {"text": {"type": "string"}, "doi": {"type": "string"}}, "required": ["text"], "additionalProperties": False},
     },
     "propose_safe_rewrite": {
@@ -36,6 +36,19 @@ TOOLS = {
         "schema": {"type": "object", "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 200}}, "additionalProperties": False},
     },
 }
+
+
+def _patch_result(finding):
+    from .domains import bridge
+
+    patch = dict(propose_rewrite(finding))
+    if finding.get("kind") == "pkg":
+        patch["openvex"] = bridge({"format": "openvex", "workspace": {"findings": [finding]}})
+    if finding.get("chunkMeta"):
+        chunk_id = finding["chunkMeta"]["id"]
+        patch["quarantine"] = bridge({"format": "quarantine", "workspace": {
+            "findings": [finding], "report": {"chunks": [chunk_id]}}})
+    return patch
 
 
 def _run_tool(name, arguments, args):
@@ -110,18 +123,17 @@ def _run_tool(name, arguments, args):
             dois.append(d)
         else:
             dois = list(dict.fromkeys(identifier(m) for m in DOI.findall(text)))[:6]
-        if not dois:
-            from .domains import bridge, PROFILES
-            src=Crossref(args.snapshot)
-            try:
-                inv=Investigation(src,lambda:stop_check(args.state))
-                return bridge({"domains":sorted(PROFILES),"documents":[{"text":text,"filename":"passage.md"}]},inv)
-            finally:src.session.close()
         src = Crossref(args.snapshot)
-        reader = Reader()
         inv = Investigation(src, lambda: stop_check(args.state))
         results = []
         try:
+            if not arguments.get("doi"):
+                from .domains import bridge
+                extra = bridge({"domains": ["software", "clinical", "regulatory"],
+                                "documents": [{"text": text, "filename": "passage.md"}]}, inv)
+                results.extend(extra["findings"])
+                results.extend({"doi": row["doi"], "error": row["reason"]} for row in extra["unresolved"])
+            reader = Reader() if dois else None
             for doi in dois:
                 try:
                     notices = list(src.notices(doi))
@@ -149,12 +161,12 @@ def _run_tool(name, arguments, args):
             match = next((f for f in ws.get("findings", []) if f.get("id") == fid), None)
             if not match:
                 raise ValueError("Unknown finding_id")
-            return match.get("safePatch") or propose_rewrite(match)
+            return _patch_result(match)
         checked = _run_tool("check_passage", {"text": arguments.get("text", ""), **({"doi": arguments["doi"]} if "doi" in arguments else {})}, args)
         actionable = next((r for r in checked if r.get("notice")), None)
         if not actionable:
-            return {"kind": "none", "diff": "", "message": "No active editorial notice found for this passage."}
-        return propose_rewrite(actionable)
+            return {"kind": "none", "diff": "", "message": "No verified notice with an editable passage."}
+        return _patch_result(actionable)
 
     raise ValueError("Unknown tool")
 

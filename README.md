@@ -9,7 +9,7 @@ marginmolt scan ./notes --domains scholarly,software,clinical,regulatory,rag --s
 marginmolt scan ./notes --domains software --state ./software-state --format openvex --out ./OpenVEX.json
 ```
 
-Keep the state directory outside the source tree. Output files use exclusive creation. Software inputs include version-pinned prose, package.json, requirements.txt, Dockerfiles and project.dependencies in pyproject.toml. For RAG imports use JSONL objects with unique string `id` and `text` fields, optionally `source`, `doc_id` and `updated_at`. CSV uses the same columns. YAML accepts a list of single-line scalar fields. A clean chunk means the selected checks found no flag. Treat unresolved chunks separately before updating a vector index.
+Keep the state directory outside the source tree. Output files use exclusive creation. Software inputs include version-pinned prose, package.json, requirements.txt, Dockerfiles and project.dependencies in pyproject.toml. For RAG imports use JSONL objects with unique string `id` and `text` fields, optionally `source`, `doc_id` and `updated_at`. With the RAG profile alone, Markdown paragraphs become chunks identified by file and starting line. CSV uses the same columns. YAML accepts a list of single-line scalar fields. A clean chunk means the selected checks found no flag. Treat unresolved chunks separately before updating a vector index.
 
 
 

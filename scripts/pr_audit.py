@@ -58,19 +58,33 @@ def audit_diff(diff_text, snapshot=None, reader=None):
         from marginmolt.domains import bridge
         documents=[]
         for idx,(path,line_no,content) in enumerate(added):
-            text=content
+            filename = str(idx) + ".md"
+            text = content
             if path.endswith("package.json"):
-                m=re.search(r'"([@\w./-]+)"\s*:\s*"([~^]?)([\d.]+)"',content)
-                if m:text="Review dependency "+m[1]+"@"+m[3] if m[2] else "Production uses "+m[1]+"@"+m[3]
-            documents.append({"text":text,"filename":str(idx)+".md"})
+                pins = dict(re.findall(r'"([@\w./-]+)"\s*:\s*"([~^]?\d+(?:\.\d+){1,3})"', content))
+                if not pins:
+                    continue
+                text = json.dumps({"dependencies": pins})
+                filename = str(idx) + "/package.json"
+            documents.append({"text": text, "filename": filename})
         if documents:
             audited=bridge({"domains":["software","clinical","regulatory"],"documents":documents},inv)
             for item in audited["findings"]:
-                path,line_no,original=added[int(item["path"].split(".")[0])]
+                path,line_no,original=added[int(re.match(r"\d+", item["path"])[0])]
                 if item["label"]=="historical":continue
                 item.update(path=path,line=line_no,quote=original)
                 body=item["risk"]+" · "+item["noticeType"]+" · "+item["sourceUrl"]
-                if item.get("fixed") and "```" not in original:body+="\n\n```suggestion\n"+propose_rewrite(item)["proposed"]+"\n```"
+                if item.get("fixed") and "```" not in original and not path.endswith(".jsonl"):
+                    suggested = None
+                    if path.endswith("package.json"):
+                        name, version = item["targetId"].removeprefix("pkg:npm/").rsplit("@", 1)
+                        pin = re.compile(r'("' + re.escape(name) + r'"\s*:\s*"[~^]?)' + re.escape(version) + r'(?=")')
+                        if len(pin.findall(original)) == 1:
+                            suggested = pin.sub(lambda m: m[1] + item["fixed"], original)
+                    elif item["safePatch"]["diff"]:
+                        suggested = item["safePatch"]["proposed"]
+                    if suggested:
+                        body += "\n\n```suggestion\n" + suggested + "\n```"
                 comments.append(dict(path=path,line=line_no,side="RIGHT",risk=item["risk"],doi=item["doi"],body=body))
             unresolved.extend(audited["unresolved"])
         for path, line_no, content in added:

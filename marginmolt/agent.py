@@ -83,14 +83,15 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
         extra=tool("Audit registry targets",lambda:scan_domains(folder,domains,research))
         for row in extra["findings"]:
             key=json.dumps([row["path"],row["line"],row["doi"],row["notice"]])
-            row["safePatch"]=propose_rewrite(row)
             findings[key]=json.dumps(row,sort_keys=True)
         unresolved.update(row["doi"] for row in extra["unresolved"])
     def resolved_passages():
-        if "scholarly" not in domains:return
+        rag_only = list(domains) == ["rag"]
+        if "scholarly" not in domains and not rag_only:return
         for t in extra["scholarly"]:
             yield Passage(t["path"],t["line"],t["quote"],t["doi"],chunkMeta=t["chunkMeta"])
 
+        if rag_only:return
         for entry in passages(folder, resolve_prose=resolve_prose, zotero_db=zotero, prose_resolver=research.resolve_author_year):
             stop_check(state)
             if entry.inferred_from:
@@ -187,10 +188,10 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
                 if doi not in unresolved:
                     trace(state, run, "unresolved", doi=doi, reason="Previously verified notice missing")
                 unresolved.add(doi)
-        findings = {key: value for key, value in findings.items() if json.loads(value)["doi"] not in unresolved}
+        findings = {key: value for key, value in findings.items() if json.loads(value)["doi"] not in unresolved or json.loads(value).get("domain") not in (None, "scholarly")}
         for key, value in old.items():
             prior = json.loads(value)
-            if prior["doi"] in unresolved:
+            if prior["doi"] in unresolved and key not in findings:
                 prior["unverified"] = True
                 findings[key] = json.dumps(prior, sort_keys=True)
         changes = [(key, val) for key, val in findings.items() if old.get(key) != val]

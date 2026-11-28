@@ -24,7 +24,7 @@ Author-labelled hosted set executed live against `https://marginmolt.niktan.work
 
 Total: **`16 / 16`** (`traces/intent-after.json`).
 
-### 2. Multi-Discipline 40-Case Suite (`tests/eval_benchmark.json` · `tests/run_benchmark.py`)
+### 2. Earlier 40-Case Suite (`tests/eval_benchmark.json` · `tests/run_benchmark.py`)
 
 Author-constructed 40-passage benchmark covering empirical reliance, methodology transfer, negations (`not/never/no longer rely`), retractions/withdrawals/corrections, and adversarial instruction-override injections across clinical, biological, social-science, economics, and ML prose (`traces/benchmark-results.json`):
 
@@ -64,3 +64,9 @@ Live Crossref + ONNX MobileBERT `--deep` scan & replay on `examples/notebook`:
 ## Cross-domain acceptance
 
 The deterministic classifier matched all 64 author-labelled examples in tests/eval_benchmark.json, including the instruction-injection cases. The local snapshot run processed all 20 official Trap Pack files and recorded zero outbound requests and zero test markers in the inspected outputs. Known markers are explicitly redacted in local evidence. This count measures those outputs and does not establish general injection resistance. The Worker stop tests revoke an in-flight OSV batch and an FDA lookup. The SEC issuer run encountered a provider 403 and surfaced an unresolved result.
+
+The expanded suite passes 27 Python and 30 Node tests. On the same 64 author-labelled passages the local MobileBERT reader with domain rules matched 61. It abstained on two implicit scholarly reliance examples and labelled one appendix passage historical. The browser rules matched all 64. These are development-set measurements. Run the live browser checks with Playwright and Chrome using the command below. Each preset must produce evidence or an explicit unresolved result, and the test reads both JSON downloads.
+
+```sh
+python tests/browser_profiles.py https://marginmolt.niktan.workers.dev https://ewwhardik.github.io/MarginMolt/
+```

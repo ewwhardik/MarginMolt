@@ -2,7 +2,8 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from marginmolt.domains import bridge, scan_domains
 from marginmolt.research import Investigation
@@ -64,3 +65,44 @@ class RegistryTests(unittest.TestCase):
         for url in ["http://api.osv.dev/v1/query","https://api.osv.dev.evil.test","https://user@api.fda.gov","https://data.sec.gov:9999"]:
             with self.assertRaises(ValueError):research.get(url)
             with self.assertRaises(ValueError):research.post_json(url,{})
+
+    def test_mcp_checks_one_passage_and_returns_an_openvex_rewrite(self):
+        from marginmolt.mcp import _run_tool
+        args = SimpleNamespace(snapshot=None, state=Path("."))
+        io = Mock()
+        io.post_json.return_value = {"results": [{}]}
+        io.get.side_effect = [{"version": "1.2.3", "deprecated": "Deprecated release"},
+                              {"version": "1.2.4"}, {"version": "1.2.4"}] * 2
+        text = "Deploy document revision 1.2.3 and example@1.2.3"
+        with patch("marginmolt.mcp.Investigation", return_value=io):
+            rows = _run_tool("check_passage", {"text": text}, args)
+            self.assertIsInstance(rows, list)
+            result = _run_tool("propose_safe_rewrite", {"text": text}, args)
+        self.assertEqual(result["proposed"], "Deploy document revision 1.2.3 and example@1.2.4")
+        self.assertEqual(result["openvex"]["statements"], [])
+
+    def test_rag_markdown_and_unresolved_metadata(self):
+        io = Mock()
+        io.get.return_value = {}
+        data = self.run_doc("Team meeting\n\nProtocol uses NCT12345678", ["rag"], "kb.md", io)
+        self.assertEqual(data["chunks"], ["kb.md#L1", "kb.md#L3"])
+        self.assertEqual(data["unresolved"][0]["chunkIds"], ["kb.md#L3"])
+        data = self.run_doc('{"id":"opaque","text":"Meeting","source":"unknown source"}',
+                            ["rag"], "kb.jsonl", io)
+        self.assertEqual(data["unresolved"][0]["chunkIds"], ["opaque"])
+
+    def test_verified_revocation_vs_revoking_order(self):
+        io = Mock()
+        io.get.side_effect = [{"document_number":"2021-01766","disposition_notes":"Revoked by: EO 14122, April 12, 2024"},
+                              {"document_number":"2025-01901","disposition_notes":"Revokes: EO 13985"}]
+        out = self.run_doc("Governing FR Doc. 2021-01766\nGoverning FR Doc. 2025-01901",
+                           ["regulatory"], "policies.md", io)
+        self.assertEqual([row["risk"] for row in out["findings"]], ["REVOKED_REGULATION", "VERIFY"])
+
+    def test_device_recall_joins_classification_by_recall_number(self):
+        io = Mock()
+        io.get.side_effect = [{"results":[{"product_res_number":"Z-0001-2024","recall_status":"Open","reason_for_recall":"Fixture"}]},
+                              {"results":[{"recall_number":"Z-0001-2024","classification":"Class I"}]}]
+        data = self.run_doc("Protocol uses FDA: Z-0001-2024", ["clinical"], "notes.md", io)
+        self.assertEqual(data["findings"][0]["risk"], "CRITICAL")
+        self.assertIn("/device/recall.json", io.get.call_args_list[0].args[0])

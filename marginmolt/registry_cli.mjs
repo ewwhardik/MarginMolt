@@ -15,7 +15,7 @@ if(job.format){
   const domains=domainsOf(job.domains);
   const chunks=[],tasks=[];
   for(const doc of job.documents){
-    const corpus=extract(doc.text,domains,{filename:doc.filename,maxChunks:5000-chunks.length});
+    const corpus=extract(doc.text,domains,{filename:doc.filename,maxChunks:5000-chunks.length,ragMarkdown:job.domains.length===1 && job.domains[0]==="rag"});
     chunks.push(...corpus.chunks);tasks.push(...corpus.tasks);
   }
   if(new Set(chunks).size!==chunks.length)throw Error("Duplicate chunk ID across documents.");

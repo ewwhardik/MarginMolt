@@ -365,7 +365,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
 
         const tasks = [];
         const enabled=domainsOf(s.domains);
-      const corpus=extract(s.text,enabled,{filename:s.filename});
+      const corpus=extract(s.text,enabled,{filename:s.filename,ragMarkdown:s.domains?.length===1 && s.domains[0]==="rag"});
       const scholarly=corpus.isRag?corpus.tasks.filter(t=>t.domain==="scholarly"):enabled.has("scholarly")?plan(s.text, keys, { ...STATIC_LIMITS, bibMeta: metaList }):[];
       for(const task of scholarly) {
           let origin = task.doi;
@@ -538,7 +538,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
 
         for (const f of verified) {
           f.signals = computeSignals(f, records.get(f.doi));
-          if (f.label !== "historical" && f.risk !== "REINSTATED") f.safePatch = proposeSafeRewrite(f);
+          if (f.label !== "historical" && !f.chunkMeta && f.risk !== "REINSTATED") f.safePatch = proposeSafeRewrite(f);
         }
 
         const extra=await auditTargets(corpus.tasks.filter(t=>t.domain!=="scholarly"),research,guard);
@@ -547,13 +547,12 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         f.id=await digest(JSON.stringify([f.path,f.line,f.doi,f.notice,f.quote]));
         const old=s.findings.find(x=>x.id===f.id);
         f.change=!old?"added":old.risk!==f.risk||old.fixed!==f.fixed?"changed":"unchanged";f.done=f.change==="unchanged"&&!!old?.done;
-        const version=f.kind==="pkg"?f.doi.split("@").pop():"";
-        const proposed=f.fixed && version?f.quote.replace(version,f.fixed):f.quote+" [Verify against "+f.sourceUrl+"]";
-        f.safePatch={original:f.quote,proposed,bibtex:"",kind:"review",diff:["--- a/"+f.path,"+++ b/"+f.path,"@@ -"+f.line+",1 +"+f.line+",1 @@","-"+f.quote,"+"+proposed].join("\n")};
+
         verified.push(f);
       }
       for(const issue of unresolved.values())issue.chunkIds=corpus.tasks.filter(t=>t.chunkMeta && t.doi===issue.doi).map(t=>t.chunkMeta.id);
-      const retained = s.findings.filter(f => unresolved.has(f.doi)).map(f => ({ ...f, change: "unverified" }));
+      const currentIds = new Set(verified.map(f => f.id));
+      const retained = s.findings.filter(f => unresolved.has(f.doi) && !currentIds.has(f.id)).map(f => ({ ...f, change: "unverified" }));
         const findings = [...verified, ...retained];
         const queueDigest = await digest(JSON.stringify(findings.map(f => [f.id, f.label]).sort()));
         guard();

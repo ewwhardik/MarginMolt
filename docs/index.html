@@ -1182,7 +1182,7 @@ function writeFindings(findings){
  lineBtn.onclick=()=>jumpToEditorLine(item.line);
  top.append(lineBtn);
  const bottom=node("div",null,"evidence-bottom"),btns=node("div",null,"btn-group");
- if(item.sourceUrl){const a=node("a","Open official record ↗");a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";bottom.append(node("strong",item.noticeType),a)}else bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Editorial notice"));
+ if(item.kind==="rag"){bottom.append(node("strong","Chunk instruction review"));}else if(item.sourceUrl){const a=node("a","Open official record ↗");a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";bottom.append(node("strong",item.noticeType),a)}else bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Editorial notice"));
  const copyBtn=node("button","Copy DOI","btn quiet");
  copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(item.doi);copyBtn.textContent="Copied ✓";showToast("Copied "+item.doi);setTimeout(()=>copyBtn.textContent="Copy DOI",1400);}catch{copyBtn.textContent=item.doi;}};
  const bibBtn=node("button","Copy BibTeX","btn quiet");
@@ -1208,7 +1208,8 @@ function writeFindings(findings){
    if(item.noticeTitle)box.append(node("small",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));
    li.append(box);
  } else if(item.noticeTitle){li.append(node("p",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));}
- if(item.replacements?.length){
+ if(item.fixed)li.append(node("div","Verified upgrade · "+item.fixed,"sig-pill"));
+ if(item.replacements?.length && (!item.domain||item.domain==="scholarly")){
    const altBox=node("div",null,"replacements");altBox.append(node("div","Verified non-retracted alternatives","replacements-title"));
    for(const r of item.replacements){
      const entry=node("div",null,"replacement-item"),row=node("div",null,"replacement-row"),meta=node("div",null,"rep-meta");
@@ -1220,10 +1221,10 @@ function writeFindings(findings){
    }
    li.append(altBox);
  }
- if(item.safePatch){
+ if(item.safePatch?.diff && !item.chunkMeta && item.change!=="unverified"){
    const pbox=node("div",null,"patch-box");pbox.hidden=true;
    const ph=node("div",null,"patch-head");
-   ph.append(node("strong",item.safePatch.kind==="replace"?"Proposed replacement revision (.diff)":"Proposed historical caveat (.diff)"),node("span","Line "+item.line,"meta"));
+   ph.append(node("strong",item.safePatch.kind==="version"?"Proposed version update (.diff)":item.safePatch.kind==="replace"?"Proposed replacement revision (.diff)":"Proposed review note (.diff)"),node("span","Line "+item.line,"meta"));
    const pre=node("pre",null,"diff-pre");
    for(const ln of item.safePatch.diff.split("\n")){
      const cls=ln.startsWith("- ")?"diff-line del":ln.startsWith("+ ")?"diff-line add":"diff-line";
@@ -1236,12 +1237,12 @@ function writeFindings(findings){
    applyBtn.onclick=()=>{
      const ed=el("editor");if(ed.disabled){showToast("Stop or wait for scan to finish before editing");return;}
      const lines=ed.value.split(/\r?\n/), idx=Math.max(0,(Number(item.line)||1)-1);
-     if(lines[idx]!==undefined&&lines[idx].trim()&&item.safePatch.original&&ed.value.includes(item.safePatch.original)){
-       ed.value=ed.value.replace(item.safePatch.original,item.safePatch.proposed);
-     }else if(lines[idx]!==undefined){
-       lines[idx]=item.safePatch.proposed;
-       ed.value=lines.join("\n");
+     const original=item.safePatch.original;
+     if(!original || !lines[idx]?.includes(original) || lines[idx].indexOf(original)!==lines[idx].lastIndexOf(original)){
+       showToast("This line changed. Run the audit again before applying the revision.");return;
      }
+     lines[idx]=lines[idx].replace(original,()=>item.safePatch.proposed);
+     ed.value=lines.join("\n");
      if(item.safePatch.bibtex&&el("bib-editor").value.trim()&&!el("bib-editor").value.includes(item.safePatch.bibtex.split("{")[1]?.split(",")[0]||"mm_")){
        el("bib-editor").value=el("bib-editor").value.trimEnd()+"\n\n"+item.safePatch.bibtex;
        el("bib-editor").dispatchEvent(new Event("input"));
@@ -1265,7 +1266,7 @@ function interchange(format,ws){
   const items=ws.findings||[],run=ws.report?.run||ws.run||"review";
   if(format==="openvex")return {"@context":"https://openvex.dev/ns/v0.2.0","@id":"urn:marginmolt:"+run,author:"MarginMolt",timestamp:new Date().toISOString(),version:1,statements:items.filter(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory").map(f=>{
     const affected=f.label==="dependent"&&!f.range&&!f.unverified&&f.change!=="unverified";
-    return {vulnerability:{name:f.notice},products:[{"@id":f.targetId}],status:affected?"affected":"under_investigation",...(affected?{action_statement:f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment."}:{})};
+    return {vulnerability:{"@id":f.sourceUrl||"https://api.osv.dev/v1/vulns/"+encodeURIComponent(f.notice),name:f.notice},products:[{"@id":f.targetId}],status:affected?"affected":"under_investigation",...(affected?{action_statement:f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment."}:{})};
   })};
   const map=Object.create(null),unknown=new Set();
   for(const f of items)if(f.chunkMeta) (map[f.chunkMeta.id]??=[]).push({target:f.doi,risk:f.risk,notice:f.notice});
@@ -1276,11 +1277,11 @@ function interchange(format,ws){
 
 let inputFilename="";
 const allDomains=["scholarly","software","clinical","regulatory","rag"];
-const selectedDomains=()=>["all","rag"].includes(el("domain-profile").value)?allDomains:[el("domain-profile").value];
+const selectedDomains=()=>el("domain-profile").value==="all"?allDomains:[el("domain-profile").value];
 const examples={
  software:"Production uses lodash@4.17.15.\n\nPost-mortem for CVE-2021-44228.",
  clinical:"Protocol uses NCT03515551.\n\nRecall audit [fda-drug: valsartan].",
- regulatory:"Our memo builds on CIK:320193. Verify its latest amended disclosures.",
+ regulatory:"Our policy uses FR Doc. 2021-01766 as a governing rule.\n\nOur memo builds on CIK:320193. Verify its latest amended disclosures.",
  rag:[{id:"claim",text:"Our model relies on the finding.",source:"https://doi.org/10.1126/science.1256151"},{id:"sdk",text:"Production uses lodash@4.17.15"},{id:"trial",text:"Protocol uses NCT03515551"},{id:"local",text:"Weekly meeting notes."}].map(x=>JSON.stringify(x)).join("\n")
 };
 el("profile-example").onclick=()=>{const profile=el("domain-profile").value;el("editor").value=examples[profile]||DEMO_NOTEBOOK;inputFilename=profile==="rag"?"chunks.jsonl":"";el("source-url").value="";el("editor").dispatchEvent(new Event("input"));};
@@ -1393,11 +1394,12 @@ function drawTrace(trace){
 el("brief").onclick=()=>{
   const {report,findings}=ui.state;
   if(!report)return;
+  const plain=v=>String(v??"").replace(/[\r\n\x00-\x1f<>]/g," ").replace(/([\\\x60*_{}\[\]()#!|])/g,"\\$1");
   const safe=v=>String(v||"").replaceAll('"',"'");
   const lines=["# MarginMolt review brief","Run "+report.run,"","## Direct passage reviews"];
   for(const f of findings){
     if(f.domain && f.domain!=="scholarly"){
-      lines.push("Line "+f.line+" | "+f.domain+" | "+f.risk, f.targetId, f.quote, f.reason, f.sourceUrl||"Local chunk screen");
+      lines.push("Line "+f.line+" | "+f.domain+" | "+f.risk, plain(f.targetId), plain(f.quote), plain(f.reason), f.sourceUrl||"Local chunk screen");
       if(f.fixed)lines.push("Checked upgrade: "+f.fixed);
       continue;
     }
@@ -1407,7 +1409,7 @@ el("brief").onclick=()=>{
     if(f.inferredFrom)lines.push("Inferred from prose reference: "+f.inferredFrom);
     if(f.noticeType||f.retractionReason)lines.push((f.noticeType||"notice")+" · "+(f.retractionReason||""));
     for(const r of f.replacements||[])lines.push("Candidate: "+r.title+" ("+r.year+", "+r.citations+" citations) — https://doi.org/"+r.doi,r.note);
-    if(f.safePatch?.diff)lines.push("```diff",f.safePatch.diff,"```");
+    if(!f.chunkMeta && f.safePatch?.diff)lines.push("```diff",f.safePatch.diff,"```");
     lines.push("");
   }
   for(const issue of report.unresolved||[])lines.push("Unresolved: "+issue.doi+" | lines "+issue.lines.join(", ")+" | "+issue.reason);
@@ -1434,7 +1436,7 @@ if(el("patch-export"))el("patch-export").onclick=()=>{
   const findings=ui.state?.findings||[];
   const diffs=[], bibs=new Set();
   for(const f of findings){
-    if(f.safePatch?.diff)diffs.push(f.safePatch.diff);
+    if(!f.chunkMeta && f.change!=="unverified" && f.safePatch?.diff && !diffs.includes(f.safePatch.diff))diffs.push(f.safePatch.diff);
     if(f.safePatch?.bibtex)bibs.add(f.safePatch.bibtex);
   }
   if(!diffs.length)return;
@@ -1460,7 +1462,7 @@ function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status===
  el("bib-template-btn").disabled=el("fill-sample-url").disabled=el("portal-browse").disabled=!s||running;
  el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-multi").disabled=el("preset-clear").disabled=!s||running;
  el("clear-source").hidden=!el("source-url").value.trim()||running;
- el("export").disabled=!s;el("brief").disabled=!s?.report;el("patch-export").disabled=!(s?.findings||[]).some(x=>x.safePatch);for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
+ el("export").disabled=!s;el("brief").disabled=!s?.report;el("patch-export").disabled=!(s?.findings||[]).some(x=>x.safePatch?.diff && !x.chunkMeta && x.change!=="unverified");for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
 }
 function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)return;ui.accepted=serial;ui.online=true;
  if(!ui.state){if(s.domains)el("domain-profile").value=s.domains.length>1?(s.filename?.endsWith(".jsonl")?"rag":"all"):s.domains[0];inputFilename=s.filename||"";el("source-url").value=s.sourceUrl||"";setScope(s.depth||(s.run?"direct":"deep"));el("allow-groq").checked=s.run?!!s.allowGroq:true}

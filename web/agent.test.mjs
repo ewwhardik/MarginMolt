@@ -785,3 +785,13 @@ test('FDA class I matches exact product names before critical SOP flags',async()
   const result=await auditTargets(tasks,{fetchText:async()=>JSON.stringify({results:[{recall_number:'D-0001-2023',classification:'Class I',status:'Ongoing',openfda:{generic_name:['VALSARTAN']}}]})});
   assert.equal(result.findings[0].risk,'CRITICAL');
 });
+
+test("version suggestions edit only the audited package and preserve ranges", async()=>{
+  const {registryPatch}=await import("../marginmolt/registry.mjs");
+  const f={kind:"pkg",targetId:"pkg:npm/@org/sample@1.0.0",fixed:"1.0.2",path:"package.json",line:2,
+    quote:'  "other": "1.0.0", "@org/sample": "^1.0.0"',label:"ambiguous"};
+  const patch=registryPatch(f);
+  assert.equal(patch.proposed,'  "other": "1.0.0", "@org/sample": "^1.0.2"');
+  assert.equal(registryPatch({...f,chunkMeta:{id:"sdk"}}).diff,"");
+  assert.equal(registryPatch({...f,quote:'"other": "1.0.0"'}).diff,"");
+});

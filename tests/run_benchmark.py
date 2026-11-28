@@ -1,4 +1,4 @@
-"""Run deterministic web classifier (and optional local ONNX MobileBERT) over the 40-case benchmark."""
+"""Run deterministic web classifier (and optional local ONNX MobileBERT) over the multi-domain benchmark."""
 import json
 import subprocess
 import sys

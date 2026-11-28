@@ -1,9 +1,7 @@
-import hashlib
 import json
 import sqlite3
 import time
 from contextlib import closing
-from pathlib import Path
 from uuid import uuid4
 
 from filelock import FileLock
@@ -32,7 +30,8 @@ def scan(folder, state, snapshot=None, reader_factory=Reader):
     state.mkdir(parents=True, exist_ok=True)
     with FileLock(state / "run.lock", timeout=0):
         run = uuid4().hex
-        trace(state, run, "started", source="snapshot" if snapshot else "crossref")
+        trace(state, run, "started", source="snapshot" if snapshot else "crossref",
+              reader=getattr(reader_factory, "__name__", "custom"))
         try:
             stop_check(state)
             return _scan(folder, state, snapshot, reader_factory, run)

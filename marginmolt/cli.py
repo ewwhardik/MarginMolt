@@ -4,7 +4,8 @@ import time
 from pathlib import Path
 
 from .agent import reading_copy, scan, stop_check
-from .model import model_files
+from .cloud import CloudReader
+from .model import Reader, model_files
 
 
 def main():
@@ -16,6 +17,7 @@ def main():
         sub.add_argument("--state", type=Path, default=Path(".marginmolt"))
         if name != "review":
             sub.add_argument("notebook", type=Path)
+            sub.add_argument("--model", choices=("local", "cloudflare"), default="local")
             sub.add_argument("--snapshot", type=Path, help="Use recorded Crossref evidence")
         if name == "watch":
             sub.add_argument("--interval", type=int, default=3600)
@@ -26,12 +28,12 @@ def main():
         elif args.command == "review":
             print(reading_copy(args.state))
         elif args.command == "scan":
-            scan(args.notebook, args.state, args.snapshot)
+            scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader)
         else:
             if args.interval < 10:
                 parser.error("Minimum interval is 10 seconds")
             while True:
-                scan(args.notebook, args.state, args.snapshot)
+                scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader)
                 for _ in range(args.interval):
                     stop_check(args.state)
                     time.sleep(1)

@@ -44,3 +44,5 @@ The CLI, Worker and Pages client share the same JavaScript extraction and verifi
 | RAG | The selected registries and a local instruction-pattern screen | Quarantine and unresolved lists are exported for an operator to inspect. No vector-store mutation occurs. |
 
 OpenVEX uses the v0.2.0 context. Historical prose alone cannot prove vulnerable code is absent in a package. Such statements use under_investigation. Corrections and proposed changes stay in downloadable artifacts. Configure SEC_CONTACT as a real operator contact for server-side SEC requests. Pages clients depend on registry CORS support.
+
+The OpenVEX acceptance tests validate exports against the [upstream v0.2.0 schema](https://github.com/openvex/spec/blob/93139bd2c65390b504e47f82f11c50451289f93a/openvex_json_schema.json), distributed under CC0-1.0 and pinned in tests/fixtures. Install the Python test extra to run schema validation. A run with zero package advisory statements offers no OpenVEX file.

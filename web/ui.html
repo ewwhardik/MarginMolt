@@ -595,7 +595,10 @@ for(const [id,format] of [["vex-export","openvex"],["rag-export","quarantine"]])
 /* RESEARCH_BRIEF */
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  analyzeInputs();
- el("profile-example").disabled=el("domain-profile").disabled=!ready||running||ui.busy;el("rag-export").disabled=el("vex-export").disabled=!s?.report;
+ el("profile-example").disabled=el("domain-profile").disabled=!ready||running||ui.busy;el("rag-export").disabled=!s?.report?.chunks?.length;
+ el("vex-export").disabled=!s?.report||!s.findings?.some(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory");
+ el("vex-export").title=el("vex-export").disabled?"Available after a verified package advisory":"Download verified package impact statements";
+ el("rag-export").title=el("rag-export").disabled?"Available after a corpus audit":"Download chunk decisions";
  el("source-url").disabled=el("depth").disabled=el("allow-groq").disabled=!ready||ui.busy||running;
  for(const b of document.querySelectorAll("[data-depth]"))b.disabled=!ready||ui.busy||running;
  el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!!ui.validationError||!!ui.urlError||(!el("source-url").value.trim()&&!el("editor").value.trim());

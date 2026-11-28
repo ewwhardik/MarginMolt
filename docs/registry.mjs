@@ -73,6 +73,7 @@ export function extract(doc,domains,{filename="",maxChunks=250,ragMarkdown=false
     if(domains.has("regulatory")){
       for(const m of raw.matchAll(/\bCIK[:\s]*(\d{1,10})\b/gi))add("regulatory","cik:"+m[1].padStart(10,"0"),line,text,meta);
       for(const m of raw.matchAll(/\b(?:FR Doc\.?\s*(\d{4}-\d{3,6})|(\d+\s+(?:FR|CFR)\s+[\d.]+))\b/gi))add("regulatory","reg:federalregister:"+m[0],line,text,meta);
+      for(const m of raw.matchAll(/\[reg:federalregister:revoked:([\w .-]{1,100})\]/gi))add("regulatory","reg:federalregister:revoked:"+m[1].trim(),line,text,meta);
     }
     if(meta && domains.has("scholarly"))for(const m of raw.matchAll(/10\.\d{4,9}\/[-._;()/:a-z\d]+/gi))add("scholarly",m[0].toLowerCase().replace(/[.,;)]+$/,""),line,text,meta);
     if(domains.has("rag")||domains.has("regulatory"))for(const m of raw.matchAll(/https:\/\/[^\s<>"\]]+/g)){
@@ -202,16 +203,30 @@ const adapters={
     }).slice(0,5);
   },
   async reg(id,get){
-    const citation=id.slice("reg:federalregister:".length),num=citation.match(/\d{4}-\d{3,6}/)?.[0];
-    const url="https://www.federalregister.gov/api/v1/documents"+(num?"/"+num+".json":".json?"+new URLSearchParams({"conditions[term]":citation,per_page:"5"}));
+    const citation=id.slice("reg:federalregister:".length),num=citation.match(/^FR Doc\.?\s*(\d{4}-\d{3,6})$/i)?.[1];
+    const cfr=citation.match(/^(\d+)\s+CFR\s+(\d+)(?:\.\d+)?$/i),term=citation.startsWith("revoked:")?citation.slice(8):null;
+    const params=new URLSearchParams({per_page:"5"});
+    if(cfr){
+      params.set("conditions[cfr][title]",cfr[1]);params.set("conditions[cfr][part]",cfr[2]);
+    }else params.set("conditions[term]",term||citation);
+    for(const field of ["document_number","citation","cfr_references","title","publication_date","effective_on","disposition_notes","executive_order_number","executive_order_notes"])params.append("fields[]",field);
+    const base="https://www.federalregister.gov/api/v1/documents";
+    const url=num?base+"/"+num+".json":base+".json?"+params;
     const data=await get(url),rows=num?[data]:data?.results;
     if(!Array.isArray(rows))throw Error("Register metadata unavailable");
-    const matches=rows.filter(r=>r && (num?r.document_number===num:r.citation===citation));
+    const matches=rows.filter(r=>{
+      if(!r?.document_number)return false;
+      if(num)return r.document_number===num;
+      if(cfr)return r.cfr_references?.some(ref=>String(ref.title)===cfr[1]&&String(ref.part)===cfr[2]);
+      if(term)return r.title?.toLowerCase()===term.toLowerCase()||("EO "+r.executive_order_number).toLowerCase()===term.toLowerCase();
+      return r.citation?.toLowerCase()===citation.toLowerCase();
+    });
     if(!matches.length)throw Error("Exact Federal Register record could not be verified");
     return matches.map(r=>{
       const revoked=String(r.disposition_notes||r.executive_order_notes||"").match(/(?:^|\n)Revoked by:\s*([^\r\n]+)/i);
-      if(revoked)return issue(r.document_number,"Federal Register revocation","REVOKED_REGULATION",revoked[0].trim(),url,{date:null});
-      return issue(r.document_number,"Federal Register","VERIFY",r.title,url,{date:r.effective_on||r.publication_date});
+      const record=base+"/"+enc(r.document_number)+".json";
+      if(revoked&&!cfr)return issue(r.document_number,"Federal Register revocation","REVOKED_REGULATION",revoked[0].trim(),record,{date:r.effective_on||null});
+      return issue(r.document_number,cfr?"Federal Register · related CFR part":"Federal Register","VERIFY",r.title,record,{date:r.effective_on||r.publication_date});
     });
   },
   async url(id,get){
@@ -310,10 +325,21 @@ export function registryPatch(f){
 }
 export function interchange(format,ws){
   const items=ws.findings||[],run=ws.report?.run||ws.run||"review";
-  if(format==="openvex")return {"@context":"https://openvex.dev/ns/v0.2.0","@id":"urn:marginmolt:"+run,author:"MarginMolt",timestamp:new Date().toISOString(),version:1,statements:items.filter(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory").map(f=>{
-    const affected=f.label==="dependent"&&!f.range&&!f.unverified&&f.change!=="unverified";
-    return {vulnerability:{"@id":f.sourceUrl||"https://api.osv.dev/v1/vulns/"+encodeURIComponent(f.notice),name:f.notice},products:[{"@id":f.targetId}],status:affected?"affected":"under_investigation",...(affected?{action_statement:f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment."}:{})};
-  })};
+  if(format==="openvex"){
+    const statements=new Map();
+    for(const f of items){
+      if(f.kind!=="pkg" || f.noticeType!=="OSV advisory")continue;
+      const product=f.targetId.replace("pkg:npm/@","pkg:npm/%40"),key=JSON.stringify([product,f.notice]);
+      const affected=f.label==="dependent"&&!f.range&&!f.unverified&&f.change!=="unverified";
+      if(statements.has(key)&&!affected)continue;
+      const statement={vulnerability:{"@id":f.sourceUrl||"https://api.osv.dev/v1/vulns/"+encodeURIComponent(f.notice),name:f.notice},
+        products:[{"@id":product}],status:affected?"affected":"under_investigation"};
+      if(affected)statement.action_statement=f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment.";
+      statements.set(key,statement);
+    }
+    if(!statements.size)return null;
+    return {"@context":"https://openvex.dev/ns/v0.2.0","@id":"urn:marginmolt:"+run,author:"MarginMolt",timestamp:new Date().toISOString(),version:1,statements:[...statements.values()]};
+  }
   const map=Object.create(null),unknown=new Set();
   for(const f of items)if(f.chunkMeta) (map[f.chunkMeta.id]??=[]).push({target:f.doi,risk:f.risk,notice:f.notice});
   for(const issue of [...(ws.report?.unresolved||[]),...(ws.report?.registryUnresolved||[])])for(const id of issue.chunkIds||[])unknown.add(id);

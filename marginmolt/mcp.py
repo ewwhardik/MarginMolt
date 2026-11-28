@@ -42,7 +42,7 @@ def _patch_result(finding):
     from .domains import bridge
 
     patch = dict(propose_rewrite(finding))
-    if finding.get("kind") == "pkg":
+    if finding.get("kind") == "pkg" and finding.get("noticeType") == "OSV advisory":
         patch["openvex"] = bridge({"format": "openvex", "workspace": {"findings": [finding]}})
     if finding.get("chunkMeta"):
         chunk_id = finding["chunkMeta"]["id"]

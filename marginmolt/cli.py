@@ -113,7 +113,10 @@ def main():
                 ws=audit(args.state)["workspace"]
                 if args.format in ("openvex","quarantine"):
                     ws["report"]["unresolved"]=ws["report"].get("registryUnresolved",[])
-                    output=json.dumps(bridge({"format":args.format,"workspace":ws}),indent=2)
+                    artifact = bridge({"format": args.format, "workspace": ws})
+                    if artifact is None:
+                        raise ValueError("No package advisory statements available for OpenVEX export.")
+                    output = json.dumps(artifact, indent=2)
                 elif args.format=="json":output=json.dumps(ws,indent=2)
                 else:output=reading_copy(args.state)
                 if args.out:

@@ -1264,10 +1264,21 @@ try{demoMode=sessionStorage.getItem("mm-mode")==="sample";}catch{}
 const drafts=new Map();
 function interchange(format,ws){
   const items=ws.findings||[],run=ws.report?.run||ws.run||"review";
-  if(format==="openvex")return {"@context":"https://openvex.dev/ns/v0.2.0","@id":"urn:marginmolt:"+run,author:"MarginMolt",timestamp:new Date().toISOString(),version:1,statements:items.filter(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory").map(f=>{
-    const affected=f.label==="dependent"&&!f.range&&!f.unverified&&f.change!=="unverified";
-    return {vulnerability:{"@id":f.sourceUrl||"https://api.osv.dev/v1/vulns/"+encodeURIComponent(f.notice),name:f.notice},products:[{"@id":f.targetId}],status:affected?"affected":"under_investigation",...(affected?{action_statement:f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment."}:{})};
-  })};
+  if(format==="openvex"){
+    const statements=new Map();
+    for(const f of items){
+      if(f.kind!=="pkg" || f.noticeType!=="OSV advisory")continue;
+      const product=f.targetId.replace("pkg:npm/@","pkg:npm/%40"),key=JSON.stringify([product,f.notice]);
+      const affected=f.label==="dependent"&&!f.range&&!f.unverified&&f.change!=="unverified";
+      if(statements.has(key)&&!affected)continue;
+      const statement={vulnerability:{"@id":f.sourceUrl||"https://api.osv.dev/v1/vulns/"+encodeURIComponent(f.notice),name:f.notice},
+        products:[{"@id":product}],status:affected?"affected":"under_investigation"};
+      if(affected)statement.action_statement=f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment.";
+      statements.set(key,statement);
+    }
+    if(!statements.size)return null;
+    return {"@context":"https://openvex.dev/ns/v0.2.0","@id":"urn:marginmolt:"+run,author:"MarginMolt",timestamp:new Date().toISOString(),version:1,statements:[...statements.values()]};
+  }
   const map=Object.create(null),unknown=new Set();
   for(const f of items)if(f.chunkMeta) (map[f.chunkMeta.id]??=[]).push({target:f.doi,risk:f.risk,notice:f.notice});
   for(const issue of [...(ws.report?.unresolved||[]),...(ws.report?.registryUnresolved||[])])for(const id of issue.chunkIds||[])unknown.add(id);
@@ -1448,7 +1459,10 @@ if(el("patch-export"))el("patch-export").onclick=()=>{
 
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  analyzeInputs();
- el("profile-example").disabled=el("domain-profile").disabled=!ready||running||ui.busy;el("rag-export").disabled=el("vex-export").disabled=!s?.report;
+ el("profile-example").disabled=el("domain-profile").disabled=!ready||running||ui.busy;el("rag-export").disabled=!s?.report?.chunks?.length;
+ el("vex-export").disabled=!s?.report||!s.findings?.some(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory");
+ el("vex-export").title=el("vex-export").disabled?"Available after a verified package advisory":"Download verified package impact statements";
+ el("rag-export").title=el("rag-export").disabled?"Available after a corpus audit":"Download chunk decisions";
  el("source-url").disabled=el("depth").disabled=el("allow-groq").disabled=!ready||ui.busy||running;
  for(const b of document.querySelectorAll("[data-depth]"))b.disabled=!ready||ui.busy||running;
  el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!!ui.validationError||!!ui.urlError||(!el("source-url").value.trim()&&!el("editor").value.trim());

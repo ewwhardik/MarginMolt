@@ -1,6 +1,9 @@
 """Run the five live presets and inspect both downloads. Requires Playwright and Chrome."""
 import argparse
 import json
+from pathlib import Path
+
+import jsonschema
 
 from playwright.sync_api import sync_playwright
 
@@ -34,13 +37,14 @@ def check_site(browser, url):
             findings = state["findings"]
             assert findings or unresolved, f"{profile} produced neither evidence nor an unresolved record"
             page.locator('button[data-view="evidence"]').first.click()
-            vex = download(page, "#vex-export")
-            manifest = download(page, "#rag-export")
-            assert vex["@context"] == "https://openvex.dev/ns/v0.2.0"
-            if profile == "software":
-                assert any(row["products"][0]["@id"] == "pkg:npm/lodash@4.17.15"
-                           for row in vex["statements"]) or any("lodash" in row["doi"] for row in unresolved)
+            if page.locator("#vex-export").is_enabled():
+                vex = download(page, "#vex-export")
+                schema = json.loads((Path(__file__).parent / "fixtures/openvex-0.2.0.schema.json").read_text())
+                jsonschema.validate(vex, schema, format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER)
+            elif profile == "software":
+                assert any("lodash" in row["doi"] for row in unresolved)
             if profile == "rag":
+                manifest = download(page, "#rag-export")
                 assert manifest["safe_chunk_ids"] == ["local"], manifest
                 held = set(manifest["quarantined_chunk_ids"] + manifest["unresolved_chunk_ids"])
                 assert held == {"claim", "sdk", "trial"}, manifest

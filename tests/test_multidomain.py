@@ -25,6 +25,9 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual((row["fixed"],row["risk"]),("1.2.4","CRITICAL"))
         vex=bridge({"format":"openvex","workspace":{"findings":[row]}})
         self.assertEqual(vex["statements"][0]["status"],"affected")
+        import jsonschema
+        schema = json.loads((Path(__file__).parent / "fixtures/openvex-0.2.0.schema.json").read_text())
+        jsonschema.validate(vex, schema, format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER)
 
     def test_rag_unresolved_and_injection(self):
         io=Mock();io.get.return_value={}
@@ -79,7 +82,7 @@ class RegistryTests(unittest.TestCase):
             self.assertIsInstance(rows, list)
             result = _run_tool("propose_safe_rewrite", {"text": text}, args)
         self.assertEqual(result["proposed"], "Deploy document revision 1.2.3 and example@1.2.4")
-        self.assertEqual(result["openvex"]["statements"], [])
+        self.assertNotIn("openvex", result)
 
     def test_rag_markdown_and_unresolved_metadata(self):
         io = Mock()

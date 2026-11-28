@@ -19,4 +19,5 @@ include = ["marginmolt*"]
 marginmolt = ["*.mjs","data/*.bin", "data/manifest.json"]
 
 [project.optional-dependencies]
+test = ["jsonschema>=4.18,<5"]
 legal = ["eyecite>=2.6,<3"]

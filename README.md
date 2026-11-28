@@ -98,6 +98,7 @@ Hosted public Worker workspaces enforce `24` scans and `32` inferences per brows
 ## Verify & Deploy
 
 ```sh
+python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
 PYTHONPATH=. python tests/run_traps.py
 python tests/run_benchmark.py --local

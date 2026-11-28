@@ -71,6 +71,28 @@ class Investigation:
         self.cache[key]=json.loads(data)
         return self.cache[key]
 
+    def post_json(self,url,payload,extra_headers=None):
+        self.checkpoint()
+        target=urlsplit(url)
+        if target.scheme!="https" or target.hostname not in HOSTS or target.port or target.username or target.password:
+            raise ValueError("Invalid research destination")
+        key=(url,json.dumps(payload,sort_keys=True))
+        if key in self.cache:return self.cache[key]
+        if self.source.records is not None or self.remaining<=0:return {}
+        self.remaining-=1
+        started=time.monotonic()
+        headers={"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)","Content-Type":"application/json"}
+        if extra_headers:headers.update(extra_headers)
+        with self.source.session.post(url,json=payload,headers=headers,timeout=(4,8),allow_redirects=False,stream=True) as response:
+            if response.status_code!=200:return {}
+            data=bytearray()
+            for part in response.iter_content(16384):
+                self.checkpoint()
+                if len(data)+len(part)>320000 or time.monotonic()-started>12:return {}
+                data.extend(part)
+        self.cache[key]=json.loads(data)
+        return self.cache[key]
+
     def resolve(self, identifier):
         if identifier.startswith("pmid:"):
             num=identifier[5:]
@@ -106,6 +128,18 @@ class Investigation:
                 candidate=((row.get("externalIds") or {}).get("DOI") or "").lower()
                 if not re.fullmatch(r"10\.\d{4,9}/[\w./;():-]+",candidate) or candidate==doi:continue
                 candidates.append((candidate,row.get("title") or "",row.get("year"),row.get("citationCount") or 0))
+        if not candidates:
+            kkey=os.getenv("KEENABLE_API_KEY")
+            kurl="https://api.keenable.ai/v1/search" if kkey else "https://api.keenable.ai/v1/search/public"
+            khdr={"X-API-Key":kkey} if kkey else {"X-Keenable-Title":"MarginMolt"}
+            kdata=self.post_json(kurl,{"query":f'"{title[:140]}" replication OR follow-up doi.org',"max_results":6,"disable_cards":True},khdr) or {}
+            for row in kdata.get("results") or []:
+                if not isinstance(row,dict):continue
+                blob=f"{row.get('url','')} {row.get('snippet','')}"
+                m=re.search(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+",blob,re.I)
+                candidate=m.group(0).rstrip(".,;)").lower() if m else ""
+                if not re.fullmatch(r"10\.\d{4,9}/[\w./;():-]+",candidate) or candidate==doi:continue
+                candidates.append((candidate,row.get("title") or candidate,None,0))
         ranked=[]
         for candidate,name,year,citations in candidates:
             overlap=len(terms.intersection(re.findall("[a-z]{5,}",name.lower())))

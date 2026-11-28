@@ -1,26 +1,34 @@
-# Agent design
+# Agent architecture & models
 
-The [hosted service](https://marginmolt.niktan.workers.dev/) runs the research workflow inside Cloudflare Durable Objects, while the [GitHub Pages app](https://ewwhardik.github.io/MarginMolt/) runs the same citation verification and bibliography tracing standalone inside the browser against bundled Retraction Watch shards. In Cloudflare mode, the browser submits a notebook once; an alarm verifies evidence, calls the model, and commits the resulting queue after all passages finish. Closing the page leaves the alarm active. The hourly watch rechecks the saved text or a public GitHub Markdown revision, bounded to 48 hours. Transient source errors can trigger a retry. Researchers inspect decisions and change their review status after the run. Displayed usage estimates use reported token counts when available.
+MarginMolt separates **source retrieval & verification** (strictly code-enforced allowlists, reciprocal Crossref protocol, and SHA-256 compacted Retraction Watch index shards) from **semantic citation-role classification** (three-label allowlist: `dependent`, `historical`, `ambiguous`).
 
-The UI and Worker source are in `web/`. Run `node web/build.mjs` to build both the deployable Cloudflare Worker (`web/dist/worker.mjs`) and the GitHub Pages standalone bundle (`web/pages/`), and `node --test web/agent.test.mjs` to exercise the control protocol. The CLI below also supports keyless local inference (`onnxruntime`, `tokenizers`, `markdown-it-py`).
+## Runtimes
 
-## Local CLI
+1. **Cloudflare Worker (`web/worker.mjs` + `web/dist/worker.mjs`):**
+   Each browser workspace cookie maps to an isolated Durable Object (`Workspace`). An alarm runs verified Crossref lookups, Retraction Watch shard checks (`INDEX` asset binding), optional 2-hop bibliography screening (`traceReferences` up to 128 cited DOIs), Semantic Scholar citation-context extraction, and replacement search (OpenAlex -> Semantic Scholar -> Keenable AI), committing only after the generation `epoch` is validated. Closing the tab leaves alarms active (`1 min`, then hourly for `48h`, ETag `304` support, and midnight UTC deferral on `DailyLimit`). HMAC-verified `/api/webhook/github` pushes trigger incremental scans with allowlisted outbound alerts (`web/delivery.mjs`).
+2. **GitHub Pages Standalone App (`docs/` via `web/client.mjs` + `web/build.mjs`):**
+   When served statically (`*.github.io` or static host returning `404`/`405` on `/api/state`), `ui.html` loads `web/client.mjs`. It reuses `web/citations.mjs`, `web/references.mjs`, and `web/research.mjs` directly in the browser, decompresses `docs/data/0..f.bin` via `DecompressionStream("gzip")`, queries Crossref, OpenAlex, Semantic Scholar, Europe PMC, DataCite, and Keenable AI over CORS, classifies with deterministic citation-role rules (`40/40` on `tests/eval_benchmark.json`) or an optional session-only BYO LLM endpoint (`sessionStorage`), and preserves identical `epoch`/`AbortController` Kill Switch and export guarantees.
+3. **Python CLI, Watcher & MCP Server (`marginmolt/`):**
+   Executes via `marginmolt ...` or `python -m marginmolt ...`. Parses Markdown (`markdown-it-py`), BibTeX (`bibtexparser==1.4.4`), footnotes, PubMed (`PMID:` & URLs), arXiv (`arXiv:` & `arxiv.org` links), and bioRxiv (`10.1101/`), maintains `review.sqlite3` state, emits non-destructive Obsidian callouts (`--emit-sidecars`), monitors changes (`watch`), enforces `STOP` termination (`enforce_stop`), and exposes STDIO JSON-RPC 2.0 MCP tools (`scan_notebook`, `trace_citation_chain`, `suggest_replacements`, `get_audit_trail` in `marginmolt/mcp.py`).
 
-Research & Study. A timer, one-shot scan, or STDIO MCP server (`marginmolt mcp`) runs a read-only pass over English Markdown paragraphs. The parser resolves explicit DOIs, DOI-bearing publisher URLs, Pandoc/Obsidian BibTeX citekeys, Markdown footnote/reference definitions, `PMID:`, `arXiv:`, and bioRxiv preprints (`10.1101/`). Crossref must confirm editorial notices (`retraction`, `expression-of-concern`, `reinstatement`, `correction`) in both directions, enriched by frozen Retraction Watch index shards (`marginmolt/data/`, generated via `scripts/compact_index.py`). With `--deep`, the agent checks up to 128 upstream bibliography entries, classifies Semantic Scholar citation contexts to distinguish reliance from refutation, and queries OpenAlex (with Semantic Scholar fallback) for verified non-retracted replacement studies. Operators can inspect or manage runs via `review`, `mark`, `export`, `stop`, `reset`, and `--emit-sidecars`.
+## Models & Classification Policies
 
-## Models
+- **Hosted Primary:** `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (`citation-role-4` prompt framing cited passages strictly as quoted JSON data) via Workers AI.
+- **Hosted Fallback:** `openai/gpt-oss-120b` via Groq Chat Completions when Workers AI returns HTTP `429` or capacity quota errors (`3036`/`3040`) and `allowGroq` is enabled.
+- **Local CLI Offline NLI:** Quantized MobileBERT uncased MNLI (`Xenova/mobilebert-uncased-mnli` via `onnxruntime`, `tokenizers`, `numpy`) with conservative margin checks, negation guards, and active-reliance/historical calibration (`38/40` on `tests/eval_benchmark.json`).
+- **Standalone Browser Deterministic Classifier:** Zero-key rule engine (`deterministicClassify` in `web/client.mjs`) with prompt-injection quarantine (`ambiguous`), negation blocking (`not/never/no longer rely`), active-reliance cues, and editorial-history cues (`40/40` on `tests/eval_benchmark.json`).
+- **Session BYO Model (optional on GitHub Pages):** User-configured OpenAI-compatible/Groq endpoint (`sessionStorage` only), wrapped inside the exact same code-enforced output allowlist and active-reliance override.
 
-- Llama 3.3 70B Instruct FP8 Fast
-- openai/gpt-oss-120b (Groq hosted quota fallback)
-- MobileBERT uncased MNLI (local ONNX via `onnxruntime`)
-- Deterministic local citation-role classifier (`web/client.mjs`, zero-key GitHub Pages mode with optional session-only BYO LLM key)
+Across all runtimes, model outputs **never** pick tool calls, URLs, file paths, or state transitions; any invalid token, injection pattern (`ignore previous`, `system override`), or `"historical"` prediction paired with active reliance markers is coerced to `"ambiguous"`.
 
-Cloudflare is selectable with `--model cloudflare`. The default local reader uses two entailment hypotheses. A weak or close result goes to review. The local model's scores are heuristic signals. They have not been calibrated on a representative corpus of research notes. Historical labels require an explicit retraction or withdrawal term without active-reliance markers and remain visible in the reading copy. Model outputs cannot choose paths, URLs, transactions or tools.
+## Research Providers & Host Allowlist
 
-## Supported evidence
+Outbound research requests are restricted by code (`HOSTS` in `marginmolt/research.py`, `hosts` in `web/research.mjs`) to HTTPS-only portless hosts with `redirect: "manual"` / `allow_redirects=False` and `22` research calls per scan:
 
-Both engines target-classify each citation using local sentence spans on multi-citation paragraphs and support direct DOIs, publisher URLs, `PMID:`, `arXiv:`, and bioRxiv links. The hosted parser resolves Markdown definitions and companion `.bib` files alongside watched `raw.githubusercontent.com` notebooks, runs 2-hop bibliography chain verification, and supports optional HMAC-verified GitHub push triggers plus allowlisted webhook alerts. The local parser resolves `.bib` files with `bibtexparser` (BSD/LGPLv3) and Markdown footnote definitions. PDFs, title-only matching, and author-year prose remain outside coverage. Retraction Watch metadata (`crossref/retraction-watch-data`, CC0) is compacted into read-only shards for fast screening, while Crossref reciprocal relations remain authoritative. Logs distinguish recorded and live sources.
-
-## Reproducible demo
-
-Open the four example notes, start a scan, inspect the reading copy, then replay and inspect the committed count. Observe the different outcomes for a dependent argument, a historical mention, an ambiguous argument and a title-only match. The supplied trace was recorded against the live API with the local model. A clean clone only needs pip and initial network access.
+- `api.crossref.org` — Canonical work metadata, reciprocal `updated-by` / `update-to` notice verification, and bibliography DOIs.
+- `marginmolt/data/*.bin` — 16 read-only SHA-256 prefix gzipped shards built from [`crossref/retraction-watch-data`](https://gitlab.com/crossref/retraction-watch-data) (CC0) covering `65,139` retracted/concerned DOIs (`scripts/compact_index.py`).
+- `api.openalex.org` — Non-retracted follow-up / replication article candidates (`is_retracted:false,type:article`).
+- `api.semanticscholar.org` — 2-hop citing context snippets (`/references`) and candidate fallback (`/paper/search`).
+- `api.keenable.ai` — Agentic research fallback (`/v1/search` with `KEENABLE_API_KEY`, or keyless `/v1/search/public` with `X-Keenable-Title: MarginMolt`) when OpenAlex and Semantic Scholar yield no replacement matches.
+- `www.ebi.ac.uk` & `api.datacite.org` — `PMID:` (Europe PMC) and `arXiv:` (DataCite) published DOI resolution.
+- `raw.githubusercontent.com` — Watched Markdown notebooks & companion `.bib` files (max `96 KB` / `24,000` chars).

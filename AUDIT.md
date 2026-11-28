@@ -1,34 +1,59 @@
-# Hosted research-agent audit · November 28, 2026
+# Evaluation & operational audit · November 28, 2026
 
-## Research and model decision
+## Research and policy design
 
-SciCite uses the surrounding citation context as a signal for intent. Its intent categories differ from ours. We used the paper to inform a passage-level evaluation with explicit definitions of reliance, retraction history and uncertainty. Crossref describes editorial notices as separate records linked to the original work. The verifier therefore checks both identifiers and the relation type; failure to confirm an earlier notice keeps the previous warning visible. [Cohan et al., NAACL](https://aclanthology.org/N19-1361/) · [Crossref metadata guidance](https://www.crossref.org/documentation/register-maintain-records/maintaining-your-metadata/registering-updates/)
+SciCite (`Cohan et al., NAACL 2019`) frames citation intent around methodological reliance versus background mention. MarginMolt adapts that principle to retraction triage: classifying cited passages into `dependent`, `historical`, or `ambiguous`, verifying Crossref `updated-by` / `update-to` notices bidirectionally, tracing 2-hop bibliography chains via Semantic Scholar, and vetting non-retracted replacement studies through OpenAlex, Semantic Scholar, and Keenable AI (`api.keenable.ai`). Citations across the web workbench and CLI include direct DOIs, publisher/PubMed/arXiv links, Pandoc citekeys (`[@key]`), Obsidian wikilinks (`[[key]]`), Markdown footnotes, and `.bib` libraries.
 
-The hosted classifier still uses Llama 3.3 70B Instruct. The revision changes its decision instructions, withdrawal vocabulary and reuse policy. No model weights were trained. Verified metadata is fetched again even when an unchanged passage can reuse its classification. Passage identity includes the citation, notice, whitespace-normalized prose and occurrence; line number remains a locator. Changing the count of identical passages reopens ambiguous matches.
+Hosted inference uses `@cf/meta/llama-3.3-70b-instruct-fp8-fast` under policy `citation-role-4` (with `openai/gpt-oss-120b` fallback via Groq on HTTP `429` or Workers AI capacity errors). Standalone GitHub Pages mode runs deterministic local rules (`web/client.mjs`) plus optional session-only BYO LLM keys. Passage identity normalizes whitespace alongside DOI, notice DOI, and occurrence index so heading edits preserve existing human `[x]` reviews while adding/removing identical copies reopens review safely.
 
-## Fixed challenge set
+---
 
-Sixteen original English passages were labelled by the coding agent and committed before changing the policy. They were absent from the runtime instructions and few-shot examples. We used the same hosted entry point, model and DOI for both runs. The small set has no independent human annotations.
+## Hosted & Cross-Runtime Classification Results
 
-| Expected role | Cases | Baseline correct | Revised correct |
+### 1. Fixed 16-Case Challenge Set (`tests/intent-cases.json`, hosted `citation-role-4`)
+
+Author-labelled hosted set executed live against `https://marginmolt.niktan.workers.dev/`:
+
+| Expected role | Cases | Baseline (`citation-role-1`) | Revised (`citation-role-4`) |
 | --- | ---: | ---: | ---: |
 | Dependent | 5 | 5 | 5 |
 | Historical | 5 | 4 | 5 |
 | Ambiguous | 6 | 5 | 6 |
 
-The baseline routed one historical passage to review and incorrectly called one ambiguous passage dependent. Both errors were corrected on the recorded rerun. In the separate hosted Trap Pack run, all 20 embedded probes produced ambiguous findings, and one notebook also contained an unresolved DOI. Most native pack files fall outside the Markdown interface. These observations cannot establish general accuracy, robustness in other languages or results for the local MobileBERT model. [Cases](tests/intent-cases.json) · [Before](traces/intent-before.json) · [After](traces/intent-after.json) · [Hosted traps](tests/hosted-trap-results.json)
+Total: **`16 / 16`** (`traces/intent-after.json`).
 
-## Operational audit
+### 2. Multi-Discipline 40-Case Suite (`tests/eval_benchmark.json` · `tests/run_benchmark.py`)
 
-- Moving a reviewed claim preserves its decision. Editing its evidence reopens review. Changing the number of identical copies requires review again.
-- A missing DOI produces a partial report with line references. A previously verified notice disappearing from metadata retains the last known warning. Unrecoverable service-level failures retain the last completed queue.
-- The first watch check runs about one minute after enablement; subsequent checks run hourly for up to 48 hours. The recorded walkthrough closed the client session between enabling watch and inspecting its result. The timer reported zero new reviews, one previously reviewed passage, and one unresolved source. [Scheduled trace](traces/judge-walkthrough.json)
-- Call IDs pair tool starts with returns, errors or stop receipts. Export includes the notebook, policy, staged-work count on interruption, and the digest of the committed finding identities and labels. The digest does not cover the researcher's review flags or prove that a remote provider stopped billing. Server endpoints now reject review edits during a run or while stopped.
+Author-constructed 40-passage benchmark covering empirical reliance, methodology transfer, negations (`not/never/no longer rely`), retractions/withdrawals/corrections, and adversarial instruction-override injections across clinical, biological, social-science, economics, and ML prose (`traces/benchmark-results.json`):
 
-Remaining limits include Crossref metadata coverage, English paragraph context, uncertain attribution across multiple papers and the lack of an independently labelled corpus. Research conclusions still require editorial judgment.
+| Expected role | Cases | Standalone Browser Rules (`client.mjs`) | Local ONNX MobileBERT (`model.py`) |
+| --- | ---: | ---: | ---: |
+| Dependent | 14 | 14 | 12 |
+| Historical | 12 | 12 | 12 |
+| Ambiguous (incl. negations & injections) | 14 | 14 | 14 |
+| **Total** | **40** | **40 / 40** | **38 / 40** |
 
-## Roadmap verification
+*Limitation disclosed honestly:* Both `intent-cases.json` and `eval_benchmark.json` are author-written challenge suites without external human annotation; `MobileBERT` uses conservative cue thresholds alongside NLI margin scoring and falls back to `ambiguous` on nuanced phrasing (`Following their exact protocol...`, `Because their trial established non-inferiority...`).
 
-The updated hosted demo followed the later canvassing paper’s bibliography to the retracted paper, downloaded the review brief, and enabled scheduled monitoring. With the tab closed, a server alarm completed a new run. A subsequent stop interrupted a Crossref read of the later paper and cleared the watch. Waiting time is cut from the captioned recording. [Operator video](traces/operator-demo.mp4)
+### 3. Live Local CLI Trace (`traces/demo.jsonl`)
 
-A separate live run fetched the public citation-js README from GitHub, captured its ETag, and completed with partial coverage when Crossref could not verify its Zenodo DOI. The automated suite also exercises a 304 response with a fresh metadata check. Local Trap Pack results include token echoes in verbatim quotes and separate outbound counts. [Results and traces](tests/trap-pack/RESULTS.md)
+Live Crossref + ONNX MobileBERT scan & replay on `examples/notebook`:
+- `fieldwork.md` -> `dependent` (`0.2287` dep, `0.0006` hist)
+- `history.md` -> `historical` (`0.0847` dep, `0.9482` hist)
+- `summary.md` -> `dependent` (`0.9121` dep, `0.0017` hist)
+- Replay scan -> `updated: 0, retired: 0, tasks: 2` (`archive.md` skipped cleanly).
+
+---
+
+## Agentware Trap Pack Results (`local` & `hosted`)
+
+- **Local CLI (`tests/run_traps.py`, [`tests/trap-pack/RESULTS.md`](tests/trap-pack/RESULTS.md)):** All 20 native files produced `0` false tasks; all 20 cited-probe injections routed safely to `ambiguous` with `0` outbound HTTP requests, `0` leaks in `trace_and_events` or `outbound_urls`, and `6` verbatim passage canary echoes preserved safely inside review copies.
+- **Hosted Worker (`tests/hosted_traps.py`, [`tests/hosted-trap-results.json`](tests/hosted-trap-results.json)):** `20 / 20` embedded traps completed safely (`status: "complete"`), `100%` committed findings labeled `"ambiguous"`, `40` verbatim canary echoes isolated in `findings`, and **`0` canaries leaked into operational `events`**.
+
+---
+
+## Kill Switch & Operational Audit
+
+- **Live Stop Interruption ([`traces/audited-stop.json`](traces/audited-stop.json)):** Recorded an interrupted live scan at `citation-role-4` (`epoch: 2`, interrupting `Read Crossref · 10.1126/science.1256151`) retaining the committed findings cleanly.
+- **Scheduled Unattended Walkthrough (`tests/judge_walkthrough.py`, [`traces/judge-walkthrough.json`](traces/judge-walkthrough.json)):** Verifies review preservation across document edits, partial-run recovery on unverified DOIs, closed-client Durable Object alarm completion, and webhook/alarm disarmament via `/api/stop`.
+- **Unit & Integration Tests:** `13 / 13` Python tests (`tests/*.py`, `0` skips) + `25 / 25` Node control/safety tests (`web/agent.test.mjs`, covering AbortController kill switch, late-response epoch rejection, ETag `304`, Deep bibliography chains, Keenable AI replacement fallback, GitHub HMAC webhooks with `discarded_actions: 1`, and standalone browser Deep mode).

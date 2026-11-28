@@ -104,11 +104,15 @@ def passages(folder):
                             for ax in re.findall(r"(?:^|/)(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?$", path_str, re.I):
                                 parts.append(" arxiv:"+ax+" ")
                                 ids.add("arxiv:"+ax)
+                        if (link.hostname or "").lower() in ("pubmed.ncbi.nlm.nih.gov", "www.ncbi.nlm.nih.gov"):
+                            for pm in re.findall(r"(?:^|/)(?:pubmed/)?(\d{4,9})(?:/|$)", path_str):
+                                parts.append(" PMID:"+pm+" ")
+                                ids.add("pmid:"+pm)
             text = "".join(parts)
             contexts = {}
             for segment in re.split(r"(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bFig\.)(?<!\bDr\.)(?<!\bpp\.)(?<!\bp\.)(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", text):
                 targets = set(map(identifier, DOI.findall(segment)))
-                targets.update("pmid:"+n for n in re.findall(r"\bPMID:\s*(\d{1,9})\b",segment,re.I))
+                targets.update("pmid:"+pm for pair in re.findall(r"\bPMID:\s*(\d{1,9})\b|pubmed\.ncbi\.nlm\.nih\.gov/(\d{4,9})",segment,re.I) for pm in pair if pm)
                 targets.update("arxiv:"+n for n in re.findall(r"(?:\barxiv:\s*|arxiv\.org/abs/)(\d{4}\.\d{4,5})(?:v\d+)?\b",segment,re.I))
                 targets={re.sub(r"(?:v\d+)?(?:\.(?:full|abstract|pdf))+$|v\d+$","",i,flags=re.I) if i.startswith("10.1101/") else i for i in targets}
                 for wiki, bracket in re.findall(r"\[\[([^\]]+)\]\]|\[([^\]]+)\]", segment):

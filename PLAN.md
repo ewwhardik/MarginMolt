@@ -1,18 +1,20 @@
-# MarginMolt
-When a paper is retracted, which passages in our research notebook need another look?
+# MarginMolt — Design & Implementation Plan
 
-## Build milestones
-1. Confirm a primary source, compare prior work and record the project scope.
-2. Index Markdown paragraphs and verify retraction links in both directions by DOI.
-3. Interpret citation context locally, write a recoverable review queue and export annotated reading copies.
-4. Exercise the official hostile-input pack, test replay and verify installation from a clean clone.
+When a paper is retracted, corrected, or flagged with an expression of concern, which claims in your research notebook rely on it?
 
-## Research and reuse
-- [Zotero](https://www.zotero.org/blog/retracted-item-notifications/) flags library entries and warns in word processors. MarginMolt adds paragraph-level triage to Markdown notebooks.
-- [Better BibTeX](https://github.com/retorquere/zotero-better-bibtex) and [`bibtexparser`](https://github.com/sciunto-org/python-bibtexparser) inform citation-key workflows (`[@key]`, `[[key]]`, `.bib` DOI/URL parsing).
-- [Crossref](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) and [`crossref/retraction-watch-data`](https://gitlab.com/crossref/retraction-watch-data) (CC0) supply editorial notices and retraction reasons (`scripts/compact_index.py` builds 16 read-only gzipped shards in `marginmolt/data/`). OpenAlex, Semantic Scholar, Europe PMC, and DataCite support follow-up replacement lookup, 2-hop citation contexts, and PMID/arXiv resolution within strict host/call budgets.
-- [markdown-it-py](https://github.com/executablebooks/markdown-it-py), MIT, provides a CommonMark parser and source line maps. We integrate the library as a dependency.
-- [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers), Apache-2.0, and [ONNX Runtime](https://github.com/microsoft/onnxruntime), MIT, run an English natural-language inference model locally. [Model conversion](https://huggingface.co/Xenova/mobilebert-uncased-mnli) and [upstream model](https://huggingface.co/typeform/mobilebert-uncased-mnli). We link and download pinned model files separately. Our MIT license covers our own project code.
-- [Agentware brief](https://agentwarehack.com/brief/). Track: Research & Study. Judge the actual tool actions, duplicate handling, stop controls and trace.
+## Completed Milestones
 
-The MVP reads English Markdown paragraphs with direct DOI citations. It creates local review tasks with source evidence. Scientific conclusions and decisions to revise claims belong to the researcher.
+1. **Reciprocal Retraction & Citation Parsing (`marginmolt/sources.py`, `web/citations.mjs`, `web/references.mjs`):**
+   Verified bidirectional Crossref `updated-by` / `update-to` relations (`retraction`, `expression-of-concern`, `reinstatement`, `correction`) enriched by `65,139` compacted Retraction Watch records (`marginmolt/data/0..f.bin`). Resolved inline DOIs, publisher links, BibTeX (`[@key]`, `[[key]]`, `.bib`), Markdown footnotes, `PMID:` / PubMed links, `arXiv:` / `arxiv.org` links, and bioRxiv preprints (`10.1101/`).
+2. **Citation-Role Diagnosis & 2-Hop Blast Radius (`marginmolt/research.py`, `web/research.mjs`):**
+   Classified reliance (`dependent`, `historical`, `ambiguous`), mapped retraction reasons and claims to risk levels (`CRITICAL`, `EXPRESSION_OF_CONCERN`, `REINSTATED`, `MODERATE`, `HISTORICAL`), screened up to `128` upstream bibliography DOIs per cited paper with Semantic Scholar citation contexts, and searched vetted non-retracted replacements via OpenAlex, Semantic Scholar, and Keenable AI (`api.keenable.ai`).
+3. **Autonomous Execution, Kill Switch & STDIO MCP (`web/worker.mjs`, `web/delivery.mjs`, `marginmolt/operator.py`, `marginmolt/mcp.py`):**
+   Built Durable Object background scans with hourly/ETag/`304`/HMAC-webhook monitoring, immediate `epoch`/`AbortController` Kill Switch termination with stop receipts and `discarded_actions`, Obsidian sidecars, Review Brief (`review-brief.md` + Mermaid graph), JSON audit exports, and 4 MCP tools.
+4. **Standalone GitHub Pages Workbench & Awwwards/Dribbble UI (`web/client.mjs`, `web/ui.html`, `web/edition.css`, `docs/`):**
+   Shipped a dedicated full-width **Input Studio** (3 intake tabs, line-number gutter, side-by-side `.bib` split view, quick-insert chips, live preflight telemetry), cursor spotlight cards, animated SVG pipeline/chain visualizations, `⌘K` Command Palette, and zero-quota GitHub Pages deployment (`https://ewwhardik.github.io/MarginMolt/`).
+
+## Attribution & Open-Source Dependencies
+
+- `crossref/retraction-watch-data` (CC0), Crossref REST API, OpenAlex, Semantic Scholar, Europe PMC, DataCite, Keenable AI.
+- `markdown-it-py` (MIT), `bibtexparser==1.4.4` (BSD/LGPLv3), `onnxruntime` (MIT), `tokenizers` (Apache-2.0), `filelock` (Unlicense), `requests` (Apache-2.0).
+- Local model weights fetched on demand from `Xenova/mobilebert-uncased-mnli` (`typeform/mobilebert-uncased-mnli`). Project code licensed under MIT.

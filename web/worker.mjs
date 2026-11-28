@@ -363,7 +363,7 @@ export class Workspace {
         if(f.done && occurrences.get(identity(f))!==count){f.done=false;f.change="changed";}
       }
       let trace=null;
-      const researchEnabled=Boolean(this.env.INDEX||this.env.OPENALEX_MAILTO||this.env.SEMANTIC_SCHOLAR_API_KEY);
+      const researchEnabled=Boolean(this.env.INDEX||this.env.OPENALEX_MAILTO||this.env.SEMANTIC_SCHOLAR_API_KEY||this.env.KEENABLE_API_KEY);
       if(this.s.depth==="deep"){
         this.event("Trace cited bibliographies",{type:"reference_plan"});
         trace=await traceReferences(tasks,records,verified,record,researchEnabled?research:null);

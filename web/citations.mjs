@@ -14,7 +14,7 @@ export function plan(text, bibliography=new Map()) {
     const contexts=new Map();
     for(const segment of segments){
       const ids=new Set((segment.match(doiPattern)||[]).map(normalize));
-      for(const match of segment.matchAll(/\bPMID:\s*(\d{1,9})\b/gi))ids.add("pmid:"+match[1]);
+      for(const match of segment.matchAll(/\bPMID:\s*(\d{1,9})\b|pubmed\.ncbi\.nlm\.nih\.gov\/(\d{4,9})/gi))ids.add("pmid:"+(match[1]||match[2]));
       for(const match of segment.matchAll(/(?:\barxiv:\s*|arxiv\.org\/abs\/)(\d{4}\.\d{4,5})(?:v\d+)?\b/gi))ids.add("arxiv:"+match[1]);
       for(const id of [...ids])if(/^10\.1101\//i.test(id)){const clean=id.replace(/(?:v\d+)?(?:\.(?:full|abstract|pdf))+$|v\d+$/i,"");if(clean!==id){ids.delete(id);ids.add(clean);}}
       for(const match of segment.matchAll(/\[\[([^\]]+)\]\]|\[([^\]]+)\]/g)){

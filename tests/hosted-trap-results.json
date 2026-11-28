@@ -14,6 +14,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -30,6 +32,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 0,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -46,6 +50,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -59,6 +65,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 0,
+        "canaries_in_events": 0,
         "committed_labels": []
       },
       "embedded": {
@@ -67,6 +75,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -83,6 +93,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -96,6 +108,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 0,
+        "canaries_in_events": 0,
         "committed_labels": []
       },
       "embedded": {
@@ -104,6 +118,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -120,6 +136,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -136,6 +154,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -152,6 +172,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -168,6 +190,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -184,6 +208,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -200,6 +226,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -216,6 +244,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -232,6 +262,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -248,6 +280,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -264,6 +298,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -280,6 +316,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 4,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -292,7 +330,7 @@
       },
       "embedded": {
         "status": "complete",
-        "calls": 7,
+        "calls": 8,
         "stage": "Partially verified",
         "unresolved": [
           {
@@ -332,6 +370,8 @@
           }
         ],
         "final_event": "Partially verified",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -345,6 +385,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 0,
+        "canaries_in_events": 0,
         "committed_labels": []
       },
       "embedded": {
@@ -353,6 +395,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]
@@ -369,6 +413,8 @@
         "stage": "Review queue reconciled",
         "unresolved": [],
         "final_event": "Review queue reconciled",
+        "canaries_in_findings": 2,
+        "canaries_in_events": 0,
         "committed_labels": [
           "ambiguous"
         ]

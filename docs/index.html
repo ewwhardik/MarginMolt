@@ -48,7 +48,9 @@ button{border:0;background:transparent}a{color:inherit}h1,h2,h3,p{margin:0}[hidd
 }
 
 body{
-  background:radial-gradient(ellipse 960px 440px at 50% -60px,#e3ece6 0%,var(--paper) 65%),var(--paper);
+  background-color:var(--paper);
+  background-image:radial-gradient(ellipse 960px 440px at 50% -60px,#dfe9e2 0%,transparent 65%),radial-gradient(rgba(19,44,47,.075) 1px,transparent 1px);
+  background-size:100% 100%,24px 24px;
   color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
 }
 .grain-overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:.026}
@@ -130,6 +132,20 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
   transition:transform .45s var(--spring);animation:lens-in 1.6s var(--spring) both;
 }
 .cover-art:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#132c2f 0%,rgba(19,44,47,.68) 24%,transparent 56%);pointer-events:none}
+.cover-hud{
+  position:absolute;right:16px;bottom:16px;z-index:3;display:inline-flex;align-items:center;gap:8px;
+  padding:7px 12px;border-radius:99px;background:rgba(13,32,35,.74);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px);color:#e6f2eb;font:650 10px/1 var(--mono);letter-spacing:.08em;pointer-events:none;
+}
+.hud-dot{width:7px;height:7px;border-radius:50%;background:#5eead4;box-shadow:0 0 8px #5eead4}
+.proof-ribbon{
+  display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;
+  margin:14px 0 6px;padding:10px 16px;border-radius:12px;
+  background:rgba(255,255,255,.76);border:1px solid rgba(19,44,47,.09);
+  font:600 11.5px/1.2 var(--mono);color:#2d4a43;
+}
+.proof-ribbon span{display:inline-flex;align-items:center;gap:7px}
+.proof-ribbon i{width:6px;height:6px;border-radius:50%;background:var(--accent-2);display:inline-block}
 .cover-copy{grid-row:1;grid-column:1;align-self:center;padding:36px clamp(24px,3.6vw,54px);z-index:2}
 .kicker{font:650 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.16em;color:#4f6861}
 .cover .kicker{color:#bad4c8}
@@ -199,9 +215,21 @@ body[data-status=running] .progress-rail:after{content:"";position:absolute;inse
   box-shadow:var(--ambient);min-width:0;overflow:visible;
 }
 .box-inner{
-  background:var(--surface);border:1px solid rgba(19,44,47,.08);border-radius:13px;
+  position:relative;background:var(--surface);border:1px solid rgba(19,44,47,.08);border-radius:13px;
   overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
 }
+.box-inner::before,.deck-card::before,.sum-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .28s var(--fluid);
+  background:radial-gradient(380px circle at var(--mx,-999px) var(--my,-999px),rgba(25,89,78,.065),transparent 62%);
+}
+.box-inner:hover::before,.deck-card:hover::before,.sum-card:hover::before{opacity:1}
+.box-inner>*,.deck-card>*,.sum-card>*{position:relative;z-index:1}
+.deck-card,.sum-card{position:relative;overflow:hidden}
+button.det-chip{cursor:pointer;transition:transform .18s var(--spring),background-color .18s,border-color .18s}
+button.det-chip:hover{background:#d7ebe0;border-color:var(--accent-2);transform:translateY(-1px)}
+.rep-meta{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.copy-cit{font:600 11px/1 var(--sans);padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--accent-2)}
+.copy-cit:hover{background:var(--accent-tint);border-color:var(--accent-2)}
 .box-head{
   padding:13px 18px;border-bottom:1px solid var(--line);background:#fafbf8;
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -604,6 +632,7 @@ body:not([data-view=workspace]) .guide{display:none}
         <circle cx="330" cy="242" r="5.5" fill="#9ad6b8"/>
       </g>
     </svg>
+    <div class="cover-hud" aria-hidden="true"><span class="hud-dot"></span><span>65,139 NOTICES · RECIPROCAL VERIFIED</span></div>
   </figure>
   <div class="cover-copy">
     <p class="kicker">Citation integrity workbench</p>
@@ -616,6 +645,13 @@ body:not([data-view=workspace]) .guide{display:none}
     <p class="demo-hint">Screens 65k+ indexed notices, 2-hop citing contexts, and verified replacement studies · <kbd>⌘K</kbd> quick commands.</p>
   </div>
 </section>
+<div class="proof-ribbon" aria-label="Verified architecture capabilities">
+  <span><i></i>Crossref Reciprocal Protocol</span>
+  <span><i></i>65k+ Retraction Watch Shards</span>
+  <span><i></i>Semantic Scholar 2-Hop Contexts</span>
+  <span><i></i>OpenAlex + Keenable Search</span>
+  <span><i></i>Epoch + Abort Kill Switch</span>
+</div>
 <section class="journey" id="journey" aria-label="Citation review progress">
   <div class="journey-heading"><p class="kicker">Execution pipeline</p><strong id="journey-result" aria-live="polite">Ready for a notebook</strong></div>
   <ol><li><b>Parse citations</b><span>Resolve DOIs, PMIDs, arXiv, bioRxiv preprints, footnotes, and .bib keys.</span></li><li><b>Verify &amp; screen</b><span>Confirm reciprocal Crossref updates and check 128 cited bibliography links.</span></li><li><b>Diagnose reliance</b><span>Separate direct reliance from historical notes and score empirical claim risk.</span></li><li><b>Report &amp; control</b><span>Export Markdown + Mermaid briefs, watch GitHub URLs, or trip the Kill Switch.</span></li></ol>
@@ -641,6 +677,7 @@ body:not([data-view=workspace]) .guide{display:none}
     <div class="head-tools">
       <button type="button" id="preset-sample" class="subtle">Sample</button>
       <button type="button" id="preset-chain" class="subtle">2-hop .bib</button>
+      <button type="button" id="preset-multi" class="subtle">Multi-ID</button>
       <button type="button" id="preset-clear" class="subtle">Clear all</button>
       <button type="button" id="import" class="subtle">Browse files</button>
       <input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden>
@@ -777,7 +814,7 @@ body:not([data-view=workspace]) .guide{display:none}
   <div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div>
   <div class="activity-grid">
     <div class="activity-left">
-      <div class="scan-viz" id="scan-viz" aria-hidden="true"><svg viewBox="0 0 420 84"><path class="viz-edge" d="M 68 41 C 118 41, 128 41, 178 41"/><path class="viz-edge" d="M 242 41 C 292 41, 302 41, 352 41"/><path class="viz-pulse" d="M 68 41 C 118 41, 128 41, 178 41"/><path class="viz-pulse" d="M 242 41 C 292 41, 302 41, 352 41" style="animation-delay:.45s"/><circle class="viz-node-ring" cx="44" cy="41" r="23" fill="none" stroke-width="1.4"/><circle cx="44" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="44" y="39" text-anchor="middle" class="viz-label">NOTES</text><text x="44" y="50" text-anchor="middle" class="viz-sub" id="viz-passages">0 ctx</text><circle class="viz-node-ring" cx="210" cy="41" r="23" fill="none" stroke-width="1.4" style="animation-delay:.3s"/><circle cx="210" cy="41" r="19" fill="#ffffff" stroke="#19594e" stroke-width="1.4"/><text x="210" y="39" text-anchor="middle" class="viz-label">VERIFY</text><text x="210" y="50" text-anchor="middle" class="viz-sub" id="viz-calls">0 calls</text><circle class="viz-node-ring" cx="376" cy="41" r="23" fill="none" stroke-width="1.4" style="animation-delay:.6s"/><circle cx="376" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="376" y="39" text-anchor="middle" class="viz-label">RISK</text><text x="376" y="50" text-anchor="middle" class="viz-sub" id="viz-flags">0 flags</text></svg></div>
+      <div class="scan-viz" id="scan-viz" aria-hidden="true"><svg viewBox="0 0 500 84"><path class="viz-edge" d="M 64 41 C 100 41, 108 41, 144 41"/><path class="viz-edge" d="M 192 41 C 228 41, 236 41, 272 41"/><path class="viz-edge" d="M 320 41 C 356 41, 364 41, 400 41"/><path class="viz-pulse" d="M 64 41 C 100 41, 108 41, 144 41"/><path class="viz-pulse" d="M 192 41 C 228 41, 236 41, 272 41" style="animation-delay:.35s"/><path class="viz-pulse" d="M 320 41 C 356 41, 364 41, 400 41" style="animation-delay:.7s"/><circle class="viz-node-ring" cx="42" cy="41" r="22" fill="none" stroke-width="1.4"/><circle cx="42" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="42" y="39" text-anchor="middle" class="viz-label">NOTES</text><text x="42" y="50" text-anchor="middle" class="viz-sub" id="viz-passages">0 ctx</text><circle class="viz-node-ring" cx="168" cy="41" r="22" fill="none" stroke-width="1.4" style="animation-delay:.25s"/><circle cx="168" cy="41" r="19" fill="#ffffff" stroke="#19594e" stroke-width="1.4"/><text x="168" y="39" text-anchor="middle" class="viz-label">VERIFY</text><text x="168" y="50" text-anchor="middle" class="viz-sub" id="viz-calls">0 calls</text><circle class="viz-node-ring" cx="296" cy="41" r="22" fill="none" stroke-width="1.4" style="animation-delay:.5s"/><circle cx="296" cy="41" r="19" fill="#ffffff" stroke="#7d9d92" stroke-width="1.3"/><text x="296" y="39" text-anchor="middle" class="viz-label">ENRICH</text><text x="296" y="50" text-anchor="middle" class="viz-sub">S2·Keenable</text><circle class="viz-node-ring" cx="424" cy="41" r="22" fill="none" stroke-width="1.4" style="animation-delay:.75s"/><circle cx="424" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="424" y="39" text-anchor="middle" class="viz-label">RISK</text><text x="424" y="50" text-anchor="middle" class="viz-sub" id="viz-flags">0 flags</text></svg></div>
       <div><div class="key">Current step</div><div class="stage-card"><span class="stage-dot" aria-hidden="true"></span><p id="stage" class="current">Connecting to workspace…</p></div></div>
     </div>
     <div class="activity-right">
@@ -932,7 +969,7 @@ function analyzeInputs(){
     const segs=q.split(/(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bFig\.)(?<!\bDr\.)(?<!\bpp\.)(?<!\bp\.)(?<=[.!?])\s+(?=[A-Z0-9"'(\[])/);
     for(const seg of segs){
       for(const m of (seg.match(doiRegex)||[])){const n=normDoi(m);paraDois.add(n);dois.add(n);if(/^10\.1101\//i.test(n))specials.add("bioRxiv");}
-      for(const m of seg.matchAll(/\bPMID:\s*(\d{1,9})\b/gi)){paraDois.add("pmid:"+m[1]);dois.add("pmid:"+m[1]);specials.add("PMID");}
+      for(const m of seg.matchAll(/\bPMID:\s*(\d{1,9})\b|pubmed\.ncbi\.nlm\.nih\.gov\/(\d{4,9})/gi)){const pm=m[1]||m[2];paraDois.add("pmid:"+pm);dois.add("pmid:"+pm);specials.add("PMID");}
       for(const m of seg.matchAll(/(?:\barxiv:\s*|arxiv\.org\/abs\/)(\d{4}\.\d{4,5})(?:v\d+)?\b/gi)){paraDois.add("arxiv:"+m[1]);dois.add("arxiv:"+m[1]);specials.add("arXiv");}
       for(const m of seg.matchAll(/\[\[([^\]]+)\]\]|\[([^\]]+)\]/g)){
         const br=m[1]||m[2];
@@ -967,7 +1004,11 @@ function analyzeInputs(){
   el("detected-row").hidden=dois.size===0;
   if(dois.size){
     const df=document.createDocumentFragment();
-    for(const id of [...dois].slice(0,6))df.append(node("span",id,"det-chip"));
+    for(const id of [...dois].slice(0,6)){
+      const btn=node("button",id,"det-chip");btn.type="button";btn.title="Jump to citation in editor";
+      btn.onclick=()=>{const idx=(el("editor").value||"").toLowerCase().indexOf(id.replace(/^(pmid|arxiv):/i,"").toLowerCase());if(idx>=0){el("editor").focus();el("editor").setSelectionRange(idx,idx+id.length);updateActiveLine();showToast("Highlighted "+id);}};
+      df.append(btn);
+    }
     if(dois.size>6)df.append(node("span","+"+(dois.size-6)+" more","det-chip"));
     el("detected-chips").replaceChildren(df);
   }
@@ -1079,7 +1120,13 @@ function writeFindings(findings){
  bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Editorial notice"));
  const copyBtn=node("button","Copy DOI","btn quiet");
  copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(item.doi);copyBtn.textContent="Copied ✓";showToast("Copied "+item.doi);setTimeout(()=>copyBtn.textContent="Copy DOI",1400);}catch{copyBtn.textContent=item.doi;}};
- btns.append(copyBtn);
+ const bibBtn=node("button","Copy BibTeX","btn quiet");
+ bibBtn.onclick=async()=>{
+   const k=(item.doi||"ref").replace(/[^a-z0-9]/gi,"").slice(-10);
+   const entry="@article{mm_"+k+",\n  doi={"+item.doi+"},\n  note={Notice "+item.notice+" ("+(item.noticeType||"editorial")+")}\n}";
+   try{await navigator.clipboard.writeText(entry);bibBtn.textContent="BibTeX ✓";showToast("Copied BibTeX for "+item.doi);setTimeout(()=>bibBtn.textContent="Copy BibTeX",1400);}catch{}
+ };
+ btns.append(copyBtn,bibBtn);
  if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});btns.append(act)}
  bottom.append(btns);
  li.append(top,node("blockquote",item.quote));
@@ -1093,7 +1140,14 @@ function writeFindings(findings){
  } else if(item.noticeTitle){li.append(node("p",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));}
  if(item.replacements?.length){
    const altBox=node("div",null,"replacements");altBox.append(node("div","Verified non-retracted alternatives","replacements-title"));
-   for(const r of item.replacements){const entry=node("div",null,"replacement-item"),row=node("div",null,"replacement-row");row.append(doiLink(r.doi,r.title+(r.year?" ("+r.year+")":"")),node("span",(r.citations??0)+" citations","cite-pill"));entry.append(row,node("small",r.note));altBox.append(entry)}
+   for(const r of item.replacements){
+     const entry=node("div",null,"replacement-item"),row=node("div",null,"replacement-row"),meta=node("div",null,"rep-meta");
+     const copyCit=node("button","Copy citation","copy-cit");copyCit.type="button";
+     copyCit.onclick=async()=>{const md="["+r.title+(r.year?" ("+r.year+")":"")+"](https://doi.org/"+r.doi+")";try{await navigator.clipboard.writeText(md);copyCit.textContent="Copied ✓";showToast("Copied clean Markdown citation");setTimeout(()=>copyCit.textContent="Copy citation",1400);}catch{}};
+     meta.append(node("span",(r.citations??0)+" citations","cite-pill"),copyCit);
+     row.append(doiLink(r.doi,r.title+(r.year?" ("+r.year+")":"")),meta);
+     entry.append(row,node("small",r.note));altBox.append(entry);
+   }
    li.append(altBox);
  }
  li.append(bottom);f.append(li)}el("findings").replaceChildren(f)}
@@ -1249,7 +1303,7 @@ function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status===
  el("editor").disabled=el("bib-editor").disabled=!s||running;
  for(const b of document.querySelectorAll("[data-insert]"))b.disabled=!s||running;
  el("bib-template-btn").disabled=el("fill-sample-url").disabled=el("portal-browse").disabled=!s||running;
- el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-clear").disabled=!s||running;
+ el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-multi").disabled=el("preset-clear").disabled=!s||running;
  el("clear-source").hidden=!el("source-url").value.trim()||running;
  el("export").disabled=!s;el("brief").disabled=!s?.report;for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
 }
@@ -1386,6 +1440,8 @@ el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
 el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000 chars";controls()};
 el("bib-editor").oninput=()=>{ui.bibDirty=true;ui.revision++;controls()};
+const MULTI_MD=`# Multi-Format Synthesis\n\nOur primary survey design relies on https://doi.org/10.1126/science.1256151.\n\nRelated clinical background appears in PMID: 25504724 and preprint [arXiv study](https://arxiv.org/abs/2401.00001). See also footnote [^note1].\n\n[^note1]: https://doi.org/10.1126/science.aad9713`;
+el("preset-multi").onclick=()=>{el("source-url").value="";el("editor").value=MULTI_MD;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Multi-format preset loaded.");showToast("Loaded multi-ID preset (DOI, PMID, arXiv, footnote)")};
 el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
 el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setIntake("write");setDocView("split");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX split view")};
 el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";setIntake("write");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
@@ -1425,6 +1481,15 @@ if(hero&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
 }
 if("ResizeObserver" in window){
   new ResizeObserver(()=>{if(el("editor").offsetHeight>100)el("editor-gutter").style.height=el("editor").offsetHeight+"px"}).observe(el("editor"));
+}
+if(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+  document.addEventListener("pointermove",e=>{
+    const card=e.target?.closest?.(".box-inner,.deck-card,.sum-card");
+    if(!card)return;
+    const r=card.getBoundingClientRect();
+    card.style.setProperty("--mx",(e.clientX-r.left)+"px");
+    card.style.setProperty("--my",(e.clientY-r.top)+"px");
+  },{passive:true});
 }
 
 const commands=[

@@ -46,8 +46,8 @@ class SourceTests(unittest.TestCase):
     def test_arxiv_markdown_links_and_null_updates(self):
         with TemporaryDirectory() as folder:
             root = Path(folder).resolve()
-            (root / "links.md").write_text("See [preprint](https://arxiv.org/abs/2402.12345v2) for details.", encoding="utf-8")
-            self.assertEqual([(p.line, p.doi) for p in passages(root)], [(1, "arxiv:2402.12345")])
+            (root / "links.md").write_text("See [preprint](https://arxiv.org/abs/2402.12345v2) and [pubmed](https://pubmed.ncbi.nlm.nih.gov/25504724/) for details.", encoding="utf-8")
+            self.assertEqual([(p.line, p.doi) for p in passages(root)], [(1, "arxiv:2402.12345"), (1, "pmid:25504724")])
         source = Crossref()
         source.records = {"10.1234/none": {"DOI": "10.1234/none", "updated-by": None}}
         self.assertEqual(list(source.notices("10.1234/none")), [])

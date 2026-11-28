@@ -658,3 +658,28 @@ test('createStaticClient completes deep scan via researchTools without signature
   assert.equal(latest.findings.length,1);
   assert.equal(latest.report.trace.sources.find(x=>x.doi===retracted).chains[0].verdict,'chain_dependent');
 });
+
+test('keenable.ai fallback supplies verified replacement studies when OpenAlex and S2 return empty',async t=>{
+  const { researchTools } = await import('./research.mjs');
+  const controller=new AbortController();
+  const calls=[];
+  const workspace={controller,guard(){},tool:(_e,_n,c)=>c(),env:{}};
+  const paper={'DOI':'10.1126/science.1256151','title':['When contact changes minds: experiment on attitudes']};
+  const rep={'DOI':'10.1000/keen-follow','title':['Contact changes minds experiment replication']};
+  const read=async d=>d==='10.1000/keen-follow'?rep:null;
+  t.mock.method(globalThis,'fetch',async(url,init={})=>{
+    const u=new URL(url);calls.push(u.hostname);
+    if(u.hostname==='api.openalex.org')return Response.json({results:[]});
+    if(u.hostname==='api.semanticscholar.org')return Response.json({data:[]});
+    if(u.hostname==='api.keenable.ai'){
+      assert.equal(init.method,'POST');
+      return Response.json({results:[{title:'Contact changes minds experiment replication',url:'https://doi.org/10.1000/keen-follow',snippet:'Replication'}]});
+    }
+    throw new Error('Unexpected '+u.hostname);
+  });
+  const rt=researchTools(workspace,1,read);
+  const alts=await rt.replacements('10.1126/science.1256151',paper);
+  assert.deepEqual(alts.map(x=>x.doi),['10.1000/keen-follow']);
+  assert.ok(calls.includes('api.keenable.ai'));
+  assert.ok(plan('Check [study](https://pubmed.ncbi.nlm.nih.gov/25504724/).').some(x=>x.doi==='pmid:25504724'));
+});

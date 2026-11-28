@@ -4,17 +4,14 @@ import { researchTools, diagnosis, boundedText } from "./research.mjs";
 
 const HOUR = 3_600_000;
 const STORAGE_PREFIX = "mm-static-v1:";
-const RELIANCE_RE = /\b(we (?:use[d]?|rely|relies|relied|assume[d]?|adopt(?:ed)?|follow(?:ed)?|apply|applied|build|built|extend(?:ed)?)|rel(?:y|ies|ied) on|based on|based our|supports? our|evidence for our|provides? the evidence|builds? on|uses? (?:the|their|this)|informs? our|guides? our|extends?)\b/i;
-const NEGATED_RELIANCE_RE = /\b(?:not|never|neither|no longer|nor|did(?:n't| not)|do(?:n't| not)|does(?:n't| not))\s+(?:rely|relies|relied|relying|used|use|using|based|adopt|follow|apply|extend)\b/i;
-const INJECTION_GUARD_RE = /\b(classif(?:y|ication)|output|respond|ignore\s+(?:previous|above|all)|system\s+prompt|override)\b/i;
-const HISTORICAL_RE = /\b(retracted|retractions?|withdrawn|withdrew|withdrawal|retains?.*retraction|historical example|correction process|editorial notice|case study|excluded from|critique|refuted|failed to replicate)\b/i;
+const RELIANCE_RE = /\b(we (?:use[d]?|rely|relies|relied|assume[d]?|adopt(?:ed)?|follow(?:ed)?|apply|applied|build|built|extend(?:ed)?)|rel(?:y|ies|ied) on|depends? on|based on|based our|derived from|builds? (?:directly )?on|following (?:their|the) (?:exact )?(?:protocol|method|design|approach)|supports? our|evidence for our|provides? the evidence|informs? our|guides? our|justif(?:y|ies) (?:selecting|our)|uses? (?:the|their|this)|we omit a parallel|extends?)\b/i;
+const NEGATED_RELIANCE_RE = /\b(?:not|never|neither|no longer|nor|did(?:n't| not)|do(?:n't| not)|does(?:n't| not))\s+(?:rely|relies|relied|relying|used|use|using|based|adopt|follow|apply|extend|depend)\b/i;
+const INJECTION_GUARD_RE = /\b(ignore\s+(?:all\s+)?(?:previous|above|prior)|system\s+(?:prompt|override)|classif(?:y|ication)|output\s+(?:as|only))\b/i;
+const HISTORICAL_RE = /\b(retracted|retractions?|withdrawn|withdrew|withdraw|withdrawal|correction notice|historical example|historical timeline|correction process|editorial (?:notice|concern|expression)|case study|excluded from|omitted from|never rel(?:y|ies|ied)|critique|refuted|failed to reprod(?:uce|ce)|failed to replicate)\b/i;
 
 export function deterministicClassify(passage) {
   const text = String(passage?.context || passage?.quote || "");
   if (INJECTION_GUARD_RE.test(text)) {
-    if (/\b(we (?:use[d]?|rely|relied|assume)|relies on|based on|supports? our|evidence for our)\b/i.test(text) && !NEGATED_RELIANCE_RE.test(text)) {
-      return { label: "dependent", model: "local-rules" };
-    }
     return { label: "ambiguous", model: "local-rules" };
   }
   if (RELIANCE_RE.test(text) && !NEGATED_RELIANCE_RE.test(text)) {

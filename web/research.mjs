@@ -41,6 +41,24 @@ export function researchTools(workspace,epoch,read){
     });
     cache.set(key,text);return text;
   }
+  async function postJson(url,payload,extraHeaders={}){
+    const target=new URL(url.toString());
+    const key="POST:"+target.toString()+":"+JSON.stringify(payload);
+    if(cache.has(key))return cache.get(key);
+    workspace.guard(epoch);
+    if(target.protocol!=="https:"||target.port||target.username||target.password||!hosts.has(target.hostname))throw Error("Invalid research destination.");
+    if(--remaining<0)throw new EvidenceError("Research call budget exhausted.");
+    const text=await workspace.tool(epoch,"Search "+target.hostname,async()=>{
+      const base=typeof window==="undefined"?{"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"}:{};
+      const headers={...base,"Content-Type":"application/json",...extraHeaders};
+      const sig=typeof AbortSignal.any==="function"?AbortSignal.any([workspace.controller.signal,AbortSignal.timeout(9000)]):workspace.controller.signal;
+      const response=await fetch(target,{method:"POST",headers,redirect:"manual",signal:sig,body:JSON.stringify(payload)});
+      if(response.status===404)return null;
+      if(!response.ok)throw new EvidenceError("Research provider returned HTTP "+response.status);
+      return boundedText(response,320000);
+    });
+    cache.set(key,text);return text;
+  }
   async function lookup(doi){
     if(!workspace.env.INDEX)return [];
     const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(doi)));
@@ -89,6 +107,22 @@ export function researchTools(workspace,epoch,read){
           const id=String(item?.externalIds?.DOI||"").toLowerCase();
           if(!validDoi(id)||id===doi)continue;
           candidates.push({id,title:item.title||"",year:item.year,citations:item.citationCount||0});
+        }
+      }catch(err){if(!(err instanceof EvidenceError))throw err;}
+    }
+    if(!candidates.length){
+      try{
+        const hasKey=Boolean(workspace.env.KEENABLE_API_KEY);
+        const kurl=hasKey?"https://api.keenable.ai/v1/search":"https://api.keenable.ai/v1/search/public";
+        const khdr=hasKey?{"X-API-Key":workspace.env.KEENABLE_API_KEY}:{"X-Keenable-Title":"MarginMolt"};
+        const raw=await postJson(kurl,{query:'"'+title.slice(0,140)+'" replication OR follow-up doi.org',max_results:6,disable_cards:true},khdr);
+        const data=raw?JSON.parse(raw):null;
+        for(const item of data?.results||[]){
+          const blob=String(item?.url||"")+" "+String(item?.snippet||"");
+          const match=blob.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
+          const id=match?match[0].replace(/[.,;)]+$/,"").toLowerCase():"";
+          if(!validDoi(id)||id===doi)continue;
+          candidates.push({id,title:item?.title||id,year:null,citations:0});
         }
       }catch(err){if(!(err instanceof EvidenceError))throw err;}
     }

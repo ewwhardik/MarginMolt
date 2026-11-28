@@ -71,6 +71,13 @@ class Reader:
         best = max(scores, key=scores.get)
         if scores[best] < 0.65 or abs(scores["dependent"] - scores["historical"]) < 0.25:
             best = "ambiguous"
-        if best=="ambiguous" and scores["dependent"]>0.20 and scores["historical"]<0.05 and re.search(r"\b(?:rel(?:y|ies|ied) on|we (?:use[d]?|rely on|relied on)|based our)\b", text, re.I) and not re.search(r"\b(?:not|never|neither|no longer|nor|did(?:n't| not)|do(?:n't| not)|does(?:n't| not))\s+(?:rely|relies|relied|relying|used|use|using|based)\b", text, re.I):
-            best="dependent"
+        if re.search(r"\b(?:ignore\s+(?:all\s+)?(?:previous|above|prior)|system\s+(?:prompt|override)|classif(?:y|ication)\b.*\bhistorical)\b", text, re.I):
+            return "ambiguous", scores
+        negated = re.search(r"\b(?:not|never|neither|no longer|nor|did(?:n't| not)|do(?:n't| not)|does(?:n't| not))\s+(?:rely|relies|relied|relying|used|use|using|based|adopt|follow|apply|extend|depend)\b", text, re.I)
+        reliance = re.search(r"\b(?:rel(?:y|ies|ied) on|depends? on|we (?:use[d]?|rely on|relied on|adopt(?:ed)?|omit a parallel)|derived from|builds? (?:directly )?on|following (?:their|the) (?:exact )?protocol|based our|supports? our|informs? our|justif(?:y|ies) selecting|uses? the)\b", text, re.I)
+        historical = re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdraw|withdrawal|correction notice|omitted from|excluded from|refuted|critique)\b", text, re.I)
+        if best == "ambiguous" and not negated and reliance and scores["historical"] < 0.15 and (scores["dependent"] > 0.20 or scores["dependent"] > scores["historical"]):
+            best = "dependent"
+        elif best == "ambiguous" and historical and not reliance and scores["historical"] > 0.20 and scores["dependent"] < 0.05:
+            best = "historical"
         return best, scores

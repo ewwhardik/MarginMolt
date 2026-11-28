@@ -175,3 +175,14 @@ class ResearchAndOperatorTests(unittest.TestCase):
         self.assertEqual(inv.resolve("arxiv:2401.00001"), ["10.48550/arxiv.2401.00001"])
         self.assertEqual(inv.replacements("10.1234/p"), [])
         self.assertEqual(inv.chains(Passage("a.md", 1, "text", "10.1234/p"), Mock()), [])
+
+        # Keenable fallback when OpenAlex and Semantic Scholar yield nothing
+        source2 = Crossref()
+        source2.records = {
+            "10.1126/science.1256151": {"DOI": "10.1126/science.1256151", "title": ["When contact changes minds: an experiment on attitudes"]},
+            "10.1000/keenable-rep": {"DOI": "10.1000/keenable-rep", "title": ["Contact changes minds experiment replication"]},
+        }
+        inv2 = Investigation(source2, lambda: None)
+        inv2.get = lambda url, params=None: {}
+        inv2.post_json = lambda url, payload, extra_headers=None: {"results": [{"title": "Contact changes minds experiment replication", "url": "https://doi.org/10.1000/keenable-rep", "snippet": "Replication study"}]} if "keenable.ai" in url else {}
+        self.assertEqual([r["doi"] for r in inv2.replacements("10.1126/science.1256151")], ["10.1000/keenable-rep"])

@@ -237,7 +237,8 @@ export default {
     const reads=["/api/state","/api/export"],writes=["/api/start","/api/stop","/api/reset","/api/review","/api/watch"];
     if(!reads.includes(path) && !writes.includes(path))return json({error:"Unknown route."},404);
     if(req.method!==(reads.includes(path)?"GET":"POST"))return json({error:"Method not allowed."},405);
-    const cookie=req.headers.get("cookie")?.match(/(?:^|;\s*)__Host-mm=([0-9a-f-]{36})(?:;|$)/)?.[1];
+    const cookieName=url.searchParams.get("sample")==="1"?"__Host-mm-sample":"__Host-mm";
+    const cookie=req.headers.get("cookie")?.match(new RegExp("(?:^|;\\s*)"+cookieName+"=([0-9a-f-]{36})(?:;|$)"))?.[1];
     if(writes.includes(path) && (!cookie || req.headers.get("origin")!==url.origin || !req.headers.get("content-type")?.startsWith("application/json")))return json({error:"Open your workspace first."},403);
     const id=cookie || crypto.randomUUID();
     const stub=env.WORKSPACES.get(env.WORKSPACES.idFromName(id));
@@ -257,7 +258,7 @@ export default {
       try{await stub.fetch("https://workspace/internal/terminate",{method:"POST",body:JSON.stringify({epoch:stopped.epoch})});}catch{/* Runtime hard reset disconnects the control request. */}
     }
     const res=new Response(r.body,r);for(const [k,v] of Object.entries(security))res.headers.set(k,v);
-    if(!cookie)res.headers.set("Set-Cookie","__Host-mm="+id+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800");
+    if(!cookie)res.headers.set("Set-Cookie",cookieName+"="+id+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800");
     return res;
   }
 };

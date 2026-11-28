@@ -11,11 +11,14 @@ export default {
     if (request.method==="POST" && request.headers.get("origin")!==url.origin)return new Response(null,{status:403});
     const forward=new Headers();
     if(request.headers.has("content-type"))forward.set("content-type",request.headers.get("content-type"));
-    const cookie=request.headers.get("cookie")?.match(/(?:^|;\s*)(__Host-mm=[0-9a-f-]{36})(?:;|$)/)?.[1];
-    if(cookie)forward.set("cookie",cookie);
+    const cookieName=url.searchParams.get("sample")==="1"?"__Host-mm-sample":"__Host-mm";
+    const cookie=request.headers.get("cookie")?.match(new RegExp("(?:^|;\\s*)"+cookieName+"=([0-9a-f-]{36})(?:;|$)"))?.[1];
+    if(cookie)forward.set("cookie","__Host-mm="+cookie);
     if(request.method==="POST")forward.set("origin",engine);
     const response=await fetch(engine+url.pathname,{method:request.method,headers:forward,body:request.body,redirect:"manual"});
     const result=new Response(response.body,response);
+    const issued=result.headers.get("set-cookie");
+    if(issued)result.headers.set("set-cookie",issued.replace(/^__Host-mm=/,cookieName+"="));
     for(const [key,value] of Object.entries(headers))result.headers.set(key,value);
     return result;
   }

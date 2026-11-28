@@ -7,16 +7,15 @@
 <style>/* MARGINMOLT_STUDIO_CSS */</style>
 </head><body><a class="skip" href="#workspace">Skip to workspace</a>
 <header class="top"><div class="top-inner wrap"><a href="#workspace" class="brand" aria-label="MarginMolt workspace"><span class="mark" aria-hidden="true"><i></i></span>MarginMolt</a><nav class="nav" aria-label="Workspace views"><button data-view="workspace" aria-current="page">Workspace</button><button data-view="evidence">Evidence</button><button data-view="audit">Audit trail</button></nav><div class="row"><button class="btn stop" id="kill" disabled><span class="stop-icon" aria-hidden="true"></span><span id="kill-label">Kill switch</span></button></div></div></header>
-<main class="wrap" id="main"><div class="overview"><section class="hero" aria-labelledby="hero-title"><h1 id="hero-title">Follow the <em>evidence.</em></h1><p class="deck">Find the claims in your research notebook that rely on retracted papers.</p></section>
-<section class="studio" aria-labelledby="studio-title"><div class="studio-copy"><h2 id="studio-title">Citation review studio</h2><p>Run the sample notebook, or open the editor to check your own sources.</p><div class="hero-actions"><button class="btn primary" id="start" disabled><span class="play" aria-hidden="true"></span><span id="start-label">Run agent</span></button><button class="subtle" data-jump="editor">Edit notebook</button></div></div>
-<div class="studio-art" aria-hidden="true"><div class="sheets"><div class="sheet" style="--i:0"><b>Research notebook</b>10.1126/science.1256151<i></i><i></i><i></i></div><div class="sheet" style="--i:1"><b>Research notebook</b>10.1126/science.1256151<i></i><i></i><i></i></div><div class="sheet" style="--i:2"><b>Research notebook</b>10.1126/science.1256151<i></i><i></i><i></i></div><div class="sheet" style="--i:3"><b>Research notebook</b>10.1126/science.1256151<i></i><i></i><i></i></div><div class="sheet" style="--i:4"><b>Research notebook</b>10.1126/science.1256151<i></i><i></i><i></i></div><div class="lens"></div></div></div></section>
+<main class="wrap" id="main"><div class="overview"><!-- COVER -->
 <div class="strip" aria-label="Agent metrics"><div class="strip-cell"><div><div class="strip-label">Agent state</div><div class="strip-value"><i class="pip" id="pip"></i><span id="run-status">Connecting</span></div></div></div><div class="strip-cell"><div><div class="strip-label">Tool calls</div><div class="strip-value" id="calls">—</div></div></div><div class="strip-cell"><div><div class="strip-label">Open reviews</div><div class="strip-value" id="open-count">—</div></div></div><div class="strip-cell"><div><div class="strip-label">Monitoring</div><div class="strip-value" id="watch-state">—</div></div></div></div>
 </div><div id="receipt" class="banner" hidden></div><div id="error" role="alert" class="banner" hidden></div><div class="sr" role="status" id="feedback"></div>
 <section id="workspace" class="tab-panel" tabindex="-1"><div class="section-title"><h2>Operator workspace</h2><span class="health" id="connection">Connecting</span></div>
-<div class="cols"><article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">▤</span><h3>Research notebook</h3></div><button id="import" class="subtle">Import .md</button><input type="file" id="file" accept=".md,.markdown,text/markdown,text/plain" hidden></div><div class="editor"><div class="file-line"><label for="editor" class="filename">Notebook.md</label><span class="meta" id="edit-status">Markdown</span></div><textarea id="editor" spellcheck="false" placeholder="Paste a research passage with a DOI or import a Markdown notebook." disabled></textarea></div><p class="disclosure">Running this notebook checks DOIs with Crossref and sends matched passages to Workers AI.</p><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></article>
+<div class="cols"><article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">▤</span><h3>Research notebook</h3></div><button id="import" class="subtle">Import .md</button><input type="file" id="file" accept=".md,.markdown,text/markdown,text/plain" hidden></div><div class="editor"><div class="file-line"><label for="editor" class="filename">Notebook.md</label><span class="meta" id="edit-status">Markdown</span></div><textarea id="editor" spellcheck="false" placeholder="Paste a research passage with a DOI or import a Markdown notebook." disabled></textarea></div><p class="disclosure">Running this notebook checks DOIs with Crossref and sends matched passages to Workers AI.</p><div class="runbar"><button class="btn primary" id="start" disabled><span id="start-label">Run notebook</span></button><span class="work-hint" id="mode-label">Your browser workspace</span></div><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></article>
 <article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Run trace</span></div><div class="monitor"><div class="key">Current step</div><p id="stage" class="current">Connecting to workspace…</p><ul id="recent" class="feed"></ul><p id="recent-empty" class="empty">Run the agent to see its decisions here.</p></div><div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div></article></div></section>
 <section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><span id="find-count" class="meta"></span></div><article class="box"><div class="box-head"><h3>Passage annotations</h3><span class="meta">Source-linked</span></div><ul class="evidence-list" id="findings"></ul><p class="blank empty" id="finding-empty">Reviewed passages appear here after the agent verifies a retraction. Each annotation links back to the paper and notice.</p></article></section>
 <section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Audit trail</h2><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p class="empty" id="audit-empty">Events appear as the agent runs or you change its controls.</p></div></article></section>
+<!-- GUIDE -->
 </main><footer class="footer wrap"><span>MarginMolt / Research operations</span><a href="https://github.com/adimataprabhata/MarginMolt" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
 <script>
 "use strict";
@@ -24,6 +23,7 @@ const el=id=>document.getElementById(id);
 const ui={state:null, dirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", eventsKey:"", findingsKey:""};
 const fmt=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const names={idle:"Ready",running:"Running",complete:"Complete",stopped:"Stopped",error:"Needs attention"};
+const DEMO_NOTEBOOK=/* SAMPLE_NOTEBOOK */;
 function date(value){const n=Number(value);return new Date(n>0&&n<1e11?n*1000:n)}
 function time(value){const d=date(value);return Number.isFinite(d.valueOf())?fmt.format(d):"—"}
 function message(text){el("feedback").textContent=text}
@@ -48,9 +48,11 @@ function writeFindings(findings){
  bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Retraction notice"));
  if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});bottom.append(act)}
  li.append(top,node("blockquote",item.quote),bottom);f.append(li)}el("findings").replaceChildren(f)}
+let demoMode=false;
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!el("editor").value.trim()||el("editor").value.length>24000;
- el("start-label").textContent=running?"Agent running":stopped?"Agent stopped":"Run agent";
+ el("demo").disabled=!ready||ui.busy||ui.stopping||running||(!demoMode&&ui.dirty)||stopped;
+ el("start-label").textContent=running?"Agent running":stopped?"Agent stopped":"Run notebook";
  el("kill").disabled=ui.stopping||(!s&&!ui.online)||(stopped&&ui.busy);
  el("kill-label").textContent=ui.stopping?"Stopping…":stopped?"Re-arm agent":"Kill switch";
  el("watch").disabled=!ready||ui.busy||stopped||!s.text||ui.dirty||running;el("editor").disabled=!s||running;el("import").disabled=!s||running;
@@ -69,8 +71,17 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000";
  el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("finding-empty").hidden=findings.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
  const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,4))}
+ const activeEv=events.filter(event=>event.run===s.run);
+ const progress= s.status==="complete"?4:activeEv.some(event=>event.type==="decision"||event.message==="Assess citation context")?2:activeEv.some(event=>event.type==="tool_start")?1:0;
+ document.querySelectorAll("#journey li").forEach((step,i)=>{step.dataset.done=String(i<progress);if(i===progress&&s.status==="running")step.setAttribute("aria-current","step");else step.removeAttribute("aria-current")});
+ el("journey-result").textContent=s.status==="complete"?findings.filter(f=>f.label!=="historical"&&!f.done).length+" passages to review":s.stage;
+ el("demo-actions").hidden=!demoMode&&s.status!=="complete";
+ el("return-main").hidden=!demoMode;el("return-main").disabled=s.status==="running";
+ el("result-link").disabled=!findings.length;
+ el("mode-label").textContent=demoMode?"Sample workspace":"Your browser workspace";
+ el("demo").textContent=demoMode?"Run sample again":"Run live demo";
  if(fk!==ui.findingsKey){ui.findingsKey=fk;writeFindings(findings)}controls()}
-async function api(route,body){const response=await fetch("/api/"+route,{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
+async function api(route,body){const response=await fetch("/api/"+route+(demoMode?"?sample=1":""),{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Service returned "+response.status+". Try again.");return data}
 async function refresh(){if(ui.checking||ui.busy||ui.stopping)return;ui.checking=true;const serial=++ui.serial;
  try{const s=await api("state");render(s,serial);if(el("error").dataset.poll==="yes"){error("");delete el("error").dataset.poll}}
@@ -82,6 +93,19 @@ async function command(route,data){const stopping=route==="stop";if(stopping?ui.
  if(response.status)render(response,serial);message(({stop:"Stop acknowledged.",reset:"Agent re-armed.",start:"Run accepted.",watch:"Schedule updated.",review:"Review updated."})[route])}
  catch(err){error(err.message||"Request failed. Try again.")}
  finally{if(stopping)ui.stopping=false;else ui.busy=false;controls();refresh()}}
+async function switchMode(sample){
+ ui.accepted=++ui.serial;demoMode=sample;ui.state=null;ui.dirty=false;ui.eventsKey=ui.findingsKey="";el("editor").value="";controls();
+ const serial=++ui.serial;
+ const state=await api("state");render(state,serial);return state;
+}
+el("demo").onclick=async()=>{
+ try{const state=await switchMode(true);getView("workspace",false);el("journey").scrollIntoView({block:"start"});
+ if(state.status==="stopped"){error("Sample workspace stopped. Re-arm it to run the example again.");return;}
+ if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK});
+ }catch(e){error(e.message)}
+};
+el("return-main").onclick=async()=>{try{await switchMode(false);getView("workspace",true)}catch(e){error(e.message)}};
+el("result-link").onclick=()=>getView("evidence",true);
 el("start").onclick=()=>command("start",{text:el("editor").value});
 el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
@@ -92,14 +116,4 @@ el("file").onchange=async()=>{const file=el("file").files[0];if(!file)return;
 el("export").onclick=async()=>{try{const d=await api("export"),link=node("a"),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));link.href=url;link.download="marginmolt-audit.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(err){error(err.message)}};
 async function poll(){await refresh();setTimeout(poll,document.hidden?6500:ui.state?.status==="running"?650:2000)}poll();window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 </script>
-<script>
-const exhibit=document.querySelector(".studio-art");
-const still=matchMedia("(prefers-reduced-motion: reduce)");
-exhibit.addEventListener("pointermove", e=>{
- if(still.matches)return;
- const rect=exhibit.getBoundingClientRect();
- exhibit.style.setProperty("--rz",((e.clientX-rect.left)/rect.width-.5)*28+"deg");
- exhibit.style.setProperty("--rx",((e.clientY-rect.top)/rect.height-.5)*15+"deg");
-});
-exhibit.addEventListener("pointerleave",()=>{exhibit.style.removeProperty("--rz");exhibit.style.removeProperty("--rx");});
-</script></body></html>
+</body></html>

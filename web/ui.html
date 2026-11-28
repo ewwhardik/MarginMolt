@@ -6,14 +6,14 @@
 <title>MarginMolt — Citation observatory</title>
 <style>/* MARGINMOLT_STUDIO_CSS */</style>
 </head><body><a class="skip" href="#workspace">Skip to workspace</a>
-<header class="top"><div class="top-inner wrap"><a href="#workspace" class="brand" aria-label="MarginMolt workspace"><span class="mark" aria-hidden="true"><i></i></span>MarginMolt</a><nav class="nav" aria-label="Workspace views"><button data-view="workspace" aria-current="page">Workspace</button><button data-view="evidence">Evidence</button><button data-view="audit">Audit trail</button></nav><div class="row"><button class="btn stop" id="kill" disabled><span class="stop-icon" aria-hidden="true"></span><span id="kill-label">Kill switch</span></button></div></div></header>
+<header class="top"><div class="top-inner wrap"><a href="#workspace" class="brand" aria-label="MarginMolt workspace"><span class="brand-glyph" aria-hidden="true">M</span>MarginMolt</a><nav class="nav" aria-label="Workspace views"><button data-view="workspace" aria-current="page">Workspace</button><button data-view="evidence">Evidence</button><button data-view="audit">Audit trail</button></nav><div class="row"><span id="workspace-scope" class="scope">Notebook</span><button class="btn stop" id="kill" disabled><span class="stop-icon" aria-hidden="true"></span><span id="kill-label">Kill switch</span></button></div></div></header>
 <main class="wrap" id="main"><div class="overview"><!-- COVER -->
 <div class="strip" aria-label="Agent metrics"><div class="strip-cell"><div><div class="strip-label">Agent state</div><div class="strip-value"><i class="pip" id="pip"></i><span id="run-status">Connecting</span></div></div></div><div class="strip-cell"><div><div class="strip-label">Tool calls</div><div class="strip-value" id="calls">—</div></div></div><div class="strip-cell"><div><div class="strip-label">Open reviews</div><div class="strip-value" id="open-count">—</div></div></div><div class="strip-cell"><div><div class="strip-label">Monitoring</div><div class="strip-value" id="watch-state">—</div></div></div></div>
 </div><div id="receipt" class="banner" hidden></div><div id="error" role="alert" class="banner" hidden></div><div class="sr" role="status" id="feedback"></div>
-<section id="workspace" class="tab-panel" tabindex="-1"><div class="section-title"><h2>Operator workspace</h2><span class="health" id="connection">Connecting</span></div>
+<section id="workspace" class="tab-panel" tabindex="-1"><div class="section-title"><h2>Research workspace</h2><span class="health" id="connection">Connecting</span></div>
 <aside id="changes" class="banner" aria-live="polite" hidden></aside><div class="cols"><article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">▤</span><h3>Research notebook</h3></div><button id="import" class="subtle">Import .md</button><input type="file" id="file" accept=".md,.markdown,text/markdown,text/plain" hidden></div><div class="editor"><div class="file-line"><label for="editor" class="filename">Notebook.md</label><span class="meta" id="edit-status">Markdown</span></div><textarea id="editor" spellcheck="false" placeholder="Paste a research passage with a DOI or import a Markdown notebook." disabled></textarea></div><p class="disclosure">Running this notebook checks DOIs with Crossref and sends matched passages to Workers AI.</p><div class="runbar"><button class="btn primary" id="start" disabled><span id="start-label">Run notebook</span></button><span class="work-hint" id="mode-label">Your browser workspace</span></div><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></article>
 <article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Run trace</span></div><div class="monitor"><div class="key">Current step</div><p id="stage" class="current">Connecting to workspace…</p><ul id="recent" class="feed"></ul><p id="recent-empty" class="empty">Run the agent to see its decisions here.</p></div><div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div></article></div></section>
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><span id="find-count" class="meta"></span></div><article class="box"><div class="box-head"><h3>Passage annotations</h3><span class="meta">Source-linked</span></div><ul class="evidence-list" id="findings"></ul><p class="blank empty" id="finding-empty">Reviewed passages appear here after the agent verifies a retraction. Each annotation links back to the paper and notice.</p></article></section>
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><span id="find-count" class="meta"></span></div><article class="box"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><p class="blank empty" id="finding-empty">Reviewed passages appear here after the agent verifies a retraction. Each annotation links back to the paper and notice.</p></article></section>
 <section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Audit trail</h2><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p class="empty" id="audit-empty">Events appear as the agent runs or you change its controls.</p></div></article></section>
 <!-- GUIDE -->
 </main><footer class="footer wrap"><span>MarginMolt / Research operations</span><a href="https://github.com/adimataprabhata/MarginMolt" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
@@ -32,26 +32,43 @@ function node(tag,text,className){const n=document.createElement(tag);if(classNa
 function getView(view,scroll){if(!["workspace","evidence","audit"].includes(view))return;ui.tab=view;document.body.dataset.view=view;
  for(const key of ["workspace","evidence","audit"])el(key).hidden=view!==key;
  for(const btn of document.querySelectorAll("[data-view]")){if(btn.dataset.view===view)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")}
- if(scroll){const target=el(view);target.focus({preventScroll:true});target.scrollIntoView({block:"start",behavior:"instant"})}}
+ if(scroll){if(location.hash!=="#"+view)history.pushState(null,"","#"+view);const target=el(view);target.focus({preventScroll:true});target.scrollIntoView({block:"start",behavior:"instant"})}}
 for(const btn of document.querySelectorAll("[data-view]"))btn.onclick=()=>{getView(btn.dataset.view,true);history.replaceState(null,"","#"+btn.dataset.view)};
 document.querySelector(".brand").onclick=e=>{e.preventDefault();getView("workspace",false);window.scrollTo({top:0,behavior:"instant"});history.replaceState(null,"","#workspace")};
 document.querySelector(".skip").onclick=e=>{e.preventDefault();getView("workspace",true)};
-document.querySelector('[data-jump="editor"]').onclick=()=>{getView("workspace",true);el("editor").focus()};
+document.querySelector('[data-jump="editor"]').onclick=async()=>{if(demoMode){try{await switchMode(false)}catch(err){error(err.message);return;}}getView("workspace",true);el("editor").focus()};
 document.querySelector('[data-jump="audit"]').onclick=()=>getView("audit",true);
-getView(location.hash.slice(1)||"workspace",false);
+function readLocation(){const view=location.hash.slice(1);getView(["workspace","audit","evidence"].includes(view)?view:"workspace",false)}
+readLocation();window.addEventListener("hashchange",readLocation);
 function writeFeed(id,events){const list=el(id), fragment=document.createDocumentFragment();
  for(const event of events){const item=node("li"),stamp=node("time",time(event.time));stamp.title=date(event.time).toLocaleString();item.append(stamp,node("span",event.message));fragment.append(item)}list.replaceChildren(fragment)}
 function doiLink(doi,title){const a=node("a",title+" ↗");if(typeof doi==="string"&&/^10\.\d{4,9}\//i.test(doi)){a.href="https://doi.org/"+doi.split("/").map(encodeURIComponent).join("/");a.target="_blank";a.rel="noopener noreferrer"}return a}
+let queueFilter="all";
 function writeFindings(findings){
+ const group=item=>item.label==="historical"?"historical":item.done?"done":"open";
+ for(const button of document.querySelectorAll("[data-filter]")){
+   const filter=button.dataset.filter;
+   const count=filter==="all"?findings.length:findings.filter(item=>group(item)===filter).length;
+   button.dataset.count=count;
+   button.setAttribute("aria-pressed",String(queueFilter===filter));
+   button.onclick=()=>{queueFilter=filter;writeFindings(ui.state?.findings||[])};
+ }
+ const total=findings.length;
+ findings=findings.filter(item=>queueFilter==="all"||group(item)===queueFilter);
+ el("finding-empty").hidden=findings.length>0;
+ el("finding-empty").textContent=total?"No passages in this view.":"Run a notebook to see its verified citations here.";
+
  const f=document.createDocumentFragment();for(const item of findings){const li=node("li"),top=node("div",null,"finding-top"),tag=node("span",item.label,"tag "+(item.label==="historical"?"history":item.label==="ambiguous"?"ambiguous":""));
- top.append(tag,node("span",(item.change==="unverified"?"Previous evidence · last verified line ":item.change==="added"?"New · line ":item.change==="changed"?"Changed · line ":"Line ")+item.line,"meta"));const bottom=node("div",null,"evidence-bottom");
+ li.dataset.queue=group(item);top.append(tag,node("span",(item.change==="unverified"?"Previous evidence · last verified line ":item.change==="added"?"New · line ":item.change==="changed"?"Changed · line ":"Line ")+item.line,"meta"));const bottom=node("div",null,"evidence-bottom");
  bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Retraction notice"));
  if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});bottom.append(act)}
  li.append(top,node("blockquote",item.quote),bottom);f.append(li)}el("findings").replaceChildren(f)}
 let demoMode=false;
+try{demoMode=sessionStorage.getItem("mm-mode")==="sample";}catch{}
+const drafts=new Map();
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!el("editor").value.trim()||el("editor").value.length>24000;
- el("demo").disabled=!ready||ui.busy||ui.stopping||running||(!demoMode&&ui.dirty)||stopped;
+ el("demo").disabled=!ready||ui.busy||ui.stopping||running||stopped;
  el("start-label").textContent=running?"Agent running":stopped?"Agent stopped":"Run notebook";
  el("kill").disabled=ui.stopping||(!s&&!ui.online)||(stopped&&ui.busy);
  el("kill-label").textContent=ui.stopping?"Stopping…":stopped?"Re-arm agent":"Kill switch";
@@ -67,9 +84,9 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("stage").textContent=s.stage||(s.status==="idle"?"Ready for a notebook.":names[s.status]);el("event-count").textContent=events.length+(events.length===1?" event":" events");
  if(s.estimatedUsd!=null&&Number.isFinite(Number(s.estimatedUsd)))el("usage").textContent="Estimated usage $"+Number(s.estimatedUsd).toFixed(5);
  else el("usage").textContent="Usage estimate pending";
- const receipt=s.receipt;el("receipt").hidden=!receipt;if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
+ const receipt=s.receipt;el("receipt").hidden=!receipt||s.status!=="stopped";if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
  if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000";
- el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("finding-empty").hidden=findings.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
+ el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
  const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,4))}
  const activeEv=events.filter(event=>event.run===s.run);
  const progress= s.status==="complete"?4:activeEv.some(event=>event.type==="decision"||event.message==="Assess citation context")?2:activeEv.some(event=>event.type==="tool_start")?1:0;
@@ -86,7 +103,7 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("demo-actions").hidden=!demoMode&&s.status!=="complete";
  el("return-main").hidden=!demoMode;el("return-main").disabled=s.status==="running";
  el("result-link").disabled=!findings.length;
- el("mode-label").textContent=demoMode?"Sample workspace":"Your browser workspace";
+ el("workspace-scope").textContent=demoMode?"Sample":"Personal";el("mode-label").textContent=demoMode?"Sample workspace":"Your browser workspace";
  el("demo").textContent=demoMode?"Run sample again":"Run live demo";
  if(fk!==ui.findingsKey){ui.findingsKey=fk;writeFindings(findings)}controls()}
 async function api(route,body){const response=await fetch("/api/"+route+(demoMode?"?sample=1":""),{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
@@ -102,9 +119,15 @@ async function command(route,data){const stopping=route==="stop";if(stopping?ui.
  catch(err){error(err.message||"Request failed. Try again.")}
  finally{if(stopping)ui.stopping=false;else ui.busy=false;controls();refresh()}}
 async function switchMode(sample){
- ui.accepted=++ui.serial;demoMode=sample;ui.state=null;ui.dirty=false;ui.eventsKey=ui.findingsKey="";el("editor").value="";controls();
+ if(sample!==demoMode){
+   if(ui.dirty)drafts.set(demoMode,el("editor").value);else drafts.delete(demoMode);
+ }
+ ui.accepted=++ui.serial;demoMode=sample;try{sessionStorage.setItem("mm-mode",sample?"sample":"personal")}catch{}
+ ui.state=null;ui.dirty=false;queueFilter="all";ui.eventsKey=ui.findingsKey="";el("editor").value="";controls();
  const serial=++ui.serial;
- const state=await api("state");render(state,serial);return state;
+ const state=await api("state");render(state,serial);
+ if(drafts.has(sample)){el("editor").value=drafts.get(sample);drafts.delete(sample);el("editor").dispatchEvent(new Event("input"));}
+ return state;
 }
 el("demo").onclick=async()=>{
  try{const state=await switchMode(true);getView("workspace",false);el("journey").scrollIntoView({block:"start"});

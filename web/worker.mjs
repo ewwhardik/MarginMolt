@@ -41,7 +41,8 @@ export function plan(text) {
     const mark = line.match(/^ {0,3}(`{3,}|~{3,})/);
     if (mark && !fence) {flush(); fence = mark[1]; return;}
     if (fence) {if (line.trim().startsWith(fence) && /^(`+|~+)$/.test(line.trim())) fence=""; return;}
-    if (!line.trim() || /^\s*#/.test(line)) {flush(); return;}
+    if (!line.trim() || /^ {0,3}#{1,6}(?:\s|$)/.test(line)) {flush(); return;}
+    if (/^\s*(?:[-+*]|\d{1,9}[.)])\s+/.test(line)) flush();
     if (!lines.length) first = i+1;
     lines.push(line.replace(/`[^`]*`/g,""));
   });

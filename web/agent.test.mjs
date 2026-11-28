@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 
-import edge, { Workspace } from './worker.mjs';
+import edge, { Workspace, plan } from './worker.mjs';
 
 const notebook = 'We rely on the study for our conclusion. [Source](https://doi.org/10.1126/science.1256151)';
 const records = JSON.parse(await readFile(new URL('../examples/crossref.json', import.meta.url)));
@@ -328,4 +328,11 @@ test('lost metadata retains prior evidence and commits independent work',async t
   const s=await state(w);
   assert.equal(s.stage,'Partially verified');assert.equal(s.findings[0].change,'unverified');
   assert.equal(s.report.unresolved.length,2);assert.equal(s.report.retained,1);
+});
+
+test('separate Markdown list items keep independent citations and source lines',()=>{
+  const items=plan('# Notebook\n\n- First claim 10.1234/one\n  with context\n- Next claim 10.1234/two');
+  assert.deepEqual(items.map(x=>[x.line,x.doi,x.mixed]),[[3,'10.1234/one',false],[5,'10.1234/two',false]]);
+  assert.match(items[0].quote,/with context/);
+  assert.equal(plan('#fieldnotes 10.1234/one').length,1);
 });

@@ -13,7 +13,7 @@ Keep the state directory outside the source tree. Output files use exclusive cre
 
 
 
-**[Open GitHub Pages App (standalone, zero daily cap)](https://ewwhardik.github.io/MarginMolt/)** · **[Hosted Cloudflare Worker](https://marginmolt.niktan.workers.dev/)** · **[Watch Operator Demo](https://github.com/ewwhardik/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)** · **[Audit & Benchmarks](AUDIT.md)** · **[Near Miss Report](NEAR_MISS.md)**
+**[Open GitHub Pages App (standalone, zero daily cap)](https://ewwhardik.github.io/MarginMolt/)** · **[Hosted Cloudflare Worker](https://marginmolt.niktan.workers.dev/)** · **[Watch the narrated product demo (3:32)](https://github.com/ewwhardik/MarginMolt/raw/refs/heads/main/traces/marginmolt-product-demo.mp4)** · **[Watch Operator Demo](https://github.com/ewwhardik/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)** · **[Audit & Benchmarks](AUDIT.md)** · **[Near Miss Report](NEAR_MISS.md)**
 
 When a cited study is retracted, corrected, or flagged with an expression of concern, **MarginMolt** pinpoints which paragraphs in your manuscript **rely on its findings**, distinguishes reliance from historical notes, traces **2-hop upstream citation chains**, surfaces integrity signals (`CRITICAL`, `EXPRESSION_OF_CONCERN`, `CORRECTION_ON_RECORD`, `REPLICATION_AVAILABLE`, `POST_PUBLICATION_COMMENTARY`), generates **1-click non-destructive unified `.diff` patches & BibTeX alternatives** via OpenAlex, Semantic Scholar, and Keenable Search, and monitors topics, ORCIDs, GitHub PRs, and Zotero vaults — all under an immediate **Kill switch** and code-enforced host/budget boundaries.
 

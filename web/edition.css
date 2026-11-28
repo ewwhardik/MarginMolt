@@ -120,12 +120,12 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 }
 .hud-dot{width:7px;height:7px;border-radius:50%;background:#5eead4;box-shadow:0 0 8px #5eead4}
 .proof-ribbon{
-  display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;
-  margin:14px 0 6px;padding:10px 16px;border-radius:12px;
-  background:rgba(255,255,255,.76);border:1px solid rgba(19,44,47,.09);
-  font:600 11.5px/1.2 var(--mono);color:#2d4a43;
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;
+  margin:14px 0 6px;padding:10px 14px;border-radius:12px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(19,44,47,.09);
+  font:600 10.5px/1.2 var(--mono);color:#2d4a43;
 }
-.proof-ribbon span{display:inline-flex;align-items:center;gap:7px}
+.proof-ribbon span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .proof-ribbon i{width:6px;height:6px;border-radius:50%;background:var(--accent-2);display:inline-block}
 .cover-copy{grid-row:1;grid-column:1;align-self:center;padding:36px clamp(24px,3.6vw,54px);z-index:2}
 .kicker{font:650 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.16em;color:#4f6861}

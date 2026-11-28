@@ -24,10 +24,10 @@ def indexed(doi):
     return shard(hashlib.sha256(doi.encode()).hexdigest()[0]).get(doi, [])
 
 def editorial(source, doi, notice, label, passage):
-    paper, record = source.get(doi), source.get(notice)
-    kind = next(x["type"] for x in paper["updated-by"] if x.get("DOI","").lower()==notice and x.get("type") in KINDS)
+    paper, record = source.get(doi) or {}, source.get(notice) or {}
+    kind = next(x["type"] for x in (paper.get("updated-by") or []) if isinstance(x, dict) and x.get("DOI","").lower()==notice and x.get("type") in KINDS)
     row = next((r for r in indexed(doi) if r[1]==notice),None)
-    parts = record.get("published",{}).get("date-parts",[[]])[0]
+    parts = ((record.get("published") or {}).get("date-parts") or [[]])[0] or []
     date = row[2] if row else "-".join(str(n).zfill(2) for n in parts)
     reason = row[3] if row else "Reason unavailable"
     risk, explanation = "MODERATE", "Check whether the editorial notice affects this use."
@@ -36,13 +36,14 @@ def editorial(source, doi, notice, label, passage):
     elif label=="historical":risk,explanation="HISTORICAL","This passage documents the editorial history."
     elif kind=="retraction" and label=="dependent" and re.search("fabricat|falsif|manipulation of results|error in (data|results)",reason,re.I) and re.search("data|result|finding|effect|estimate|measur",passage,re.I):
         risk,explanation="CRITICAL","This passage relies on empirical evidence and the recorded reason concerns data or results."
-    return dict(noticeType=kind,noticeTitle=next(iter(record.get("title",[])),""),retractionDate=date,retractionReason=reason,risk=risk,riskExplanation=explanation)
+    return dict(noticeType=kind,noticeTitle=next(iter(record.get("title") or []),""),retractionDate=date,retractionReason=reason,risk=risk,riskExplanation=explanation)
 
 class Investigation:
     def __init__(self, source, checkpoint):
         self.source=source
         self.checkpoint=checkpoint
         self.cache={}
+        self.chain_cache={}
         self.remaining=22
 
     def get(self,url,params=None):
@@ -73,26 +74,27 @@ class Investigation:
     def resolve(self, identifier):
         if identifier.startswith("pmid:"):
             num=identifier[5:]
-            data=self.get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",{"query":"EXT_ID:"+num+" AND SRC:MED","format":"json"})
-            return [r["doi"].lower() for r in data.get("resultList",{}).get("result",[]) if str(r.get("id"))==num and r.get("source")=="MED" and r.get("doi")]
+            data=self.get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",{"query":"EXT_ID:"+num+" AND SRC:MED","format":"json"}) or {}
+            rows=((data.get("resultList") or {}).get("result") or [])
+            return [r["doi"].lower() for r in rows if isinstance(r,dict) and str(r.get("id"))==num and r.get("source")=="MED" and r.get("doi")]
         if identifier.startswith("arxiv:"):
             doi="10.48550/arxiv."+identifier[6:]
-            data=self.get("https://api.datacite.org/dois/"+quote(doi,safe=""))
-            links=data.get("data",{}).get("attributes",{}).get("relatedIdentifiers",[])
-            return [doi]+[r["relatedIdentifier"].lower() for r in links if r.get("relatedIdentifierType")=="DOI" and r.get("relationType") in {"IsVersionOf","IsPreprintOf","IsPublishedIn"}][:2]
+            data=self.get("https://api.datacite.org/dois/"+quote(doi,safe="")) or {}
+            links=(((data.get("data") or {}).get("attributes") or {}).get("relatedIdentifiers") or [])
+            return [doi]+[r["relatedIdentifier"].lower() for r in links if isinstance(r,dict) and r.get("relatedIdentifierType")=="DOI" and r.get("relationType") in {"IsVersionOf","IsPreprintOf","IsPublishedIn"} and r.get("relatedIdentifier")][:2]
         if identifier.startswith("10.1101/"):
-            links=self.source.get(identifier).get("relation",{}).get("is-preprint-of",[])
-            return [identifier]+[r["id"].lower() for r in links if r.get("id-type")=="doi"][:2]
+            links=(((self.source.get(identifier) or {}).get("relation") or {}).get("is-preprint-of") or [])
+            return [identifier]+[r["id"].lower() for r in links if isinstance(r,dict) and r.get("id-type")=="doi" and r.get("id")][:2]
         return [identifier]
 
     def replacements(self,doi):
         from .sources import EvidenceError
-        title=next(iter(self.source.get(doi).get("title",[])),"")
+        title=next(iter((self.source.get(doi) or {}).get("title") or []),"" )
         if not title:return []
         terms=set(re.findall("[a-z]{5,}",title.lower())) - {"study","paper","using","based","effect","effects","analysis","evidence","experiment"}
         candidates=[]
-        data=self.get("https://api.openalex.org/works",{"search":title[:220],"filter":"is_retracted:false,type:article","per_page":10,"select":"doi,display_name,publication_year,cited_by_count,is_retracted,primary_location"})
-        for row in data.get("results",[]):
+        data=self.get("https://api.openalex.org/works",{"search":title[:220],"filter":"is_retracted:false,type:article","per_page":10,"select":"doi,display_name,publication_year,cited_by_count,is_retracted,primary_location"}) or {}
+        for row in data.get("results") or []:
             candidate=str(row.get("doi") or "").lower().removeprefix("https://doi.org/")
             name=row.get("display_name") or ""
             if not re.fullmatch(r"10\.\d{4,9}/[\w./;():-]+",candidate) or candidate==doi:continue
@@ -124,34 +126,45 @@ class Investigation:
 
     def chains(self, passage, reader):
         from .sources import EvidenceError
-        parent=self.source.get(passage.doi)
-        ids=list(dict.fromkeys(str(ref.get("DOI","")).lower() for ref in parent.get("reference",[]) if ref.get("DOI")))[:128]
+        if passage.doi not in self.chain_cache:
+            parent=self.source.get(passage.doi) or {}
+            ids=list(dict.fromkeys(str(ref.get("DOI","")).lower() for ref in (parent.get("reference") or []) if isinstance(ref,dict) and ref.get("DOI")))[:128]
+            base=[]
+            for doi in ids:
+                self.checkpoint()
+                if not indexed(doi):continue
+                try:
+                    notices=list(self.source.notices(doi))
+                except EvidenceError as err:
+                    base.append(dict(doi=doi,parent=passage.doi,notices=[],contexts=[],verdict="chain_unverified",reason=str(err)))
+                    continue
+                active={editorial(self.source,doi,n,"ambiguous","")["noticeType"] for n in notices}
+                if "retraction" not in active or "reinstatement" in active:continue
+                entry=dict(doi=doi,parent=passage.doi,notices=notices,contexts=[],has_dep=False,all_hist=False)
+                data=self.get("https://api.semanticscholar.org/graph/v1/paper/DOI:"+quote(passage.doi,safe="")+"/references",{"fields":"externalIds,contexts,intents","limit":100}) or {}
+                for edge in data.get("data") or []:
+                    if not isinstance(edge,dict):continue
+                    if (((edge.get("citedPaper") or {}).get("externalIds") or {}).get("DOI") or "").lower()!=doi:continue
+                    for snippet in (edge.get("contexts") or [])[:3]:
+                        if not isinstance(snippet,str) or not 0<len(snippet)<=1800:continue
+                        label,_=reader.assess(snippet,target={"doi":doi})
+                        entry["contexts"].append(dict(quote=snippet,label=label))
+                labels=[c["label"] for c in entry["contexts"]]
+                entry["has_dep"]="dependent" in labels
+                entry["all_hist"]=bool(labels) and all(label=="historical" for label in labels)
+                base.append(entry)
+            self.chain_cache[passage.doi]=base
         out=[]
-        for doi in ids:
-            self.checkpoint()
-            if not indexed(doi):continue
-            try:
-                notices=list(self.source.notices(doi))
-            except EvidenceError as err:
-                out.append(dict(doi=doi,parent=passage.doi,line=passage.line,path=passage.path,notices=[],contexts=[],verdict="chain_unverified",reason=str(err)))
-                continue
-            active={editorial(self.source,doi,n,"ambiguous","")["noticeType"] for n in notices}
-            if "retraction" not in active or "reinstatement" in active:continue
-            chain=dict(doi=doi,parent=passage.doi,line=passage.line,path=passage.path,notices=notices,contexts=[],verdict="chain_unverified")
-            data=self.get("https://api.semanticscholar.org/graph/v1/paper/DOI:"+quote(passage.doi,safe="")+"/references",{"fields":"externalIds,contexts,intents","limit":100})
-            for edge in data.get("data") or []:
-                if (((edge.get("citedPaper") or {}).get("externalIds") or {}).get("DOI") or "").lower()!=doi:continue
-                for snippet in (edge.get("contexts") or [])[:3]:
-                    if not isinstance(snippet,str) or not 0<len(snippet)<=1800:continue
-                    label,_=reader.assess(snippet,target={"doi":doi})
-                    chain["contexts"].append(dict(quote=snippet,label=label))
-            labels=[c["label"] for c in chain["contexts"]]
-            if "dependent" in labels:
+        for item in self.chain_cache[passage.doi]:
+            chain=dict(doi=item["doi"],parent=passage.doi,line=passage.line,path=passage.path,notices=item["notices"],contexts=item["contexts"],verdict="chain_unverified")
+            if "reason" in item:chain["reason"]=item["reason"]
+            elif item["has_dep"]:
                 if reader.assess(passage.context or passage.text,target={"doi":passage.doi})[0]=="dependent":
                     chain["verdict"]="chain_dependent"
-                    chain["replacements"]=self.replacements(doi)
+                    if "replacements" not in item:item["replacements"]=self.replacements(item["doi"])
+                    chain["replacements"]=item["replacements"]
                 else:
                     chain["verdict"]="chain_referenced_retraction"
-            elif labels and all(label=="historical" for label in labels):chain["verdict"]="chain_contrasting_or_historical"
+            elif item["all_hist"]:chain["verdict"]="chain_contrasting_or_historical"
             out.append(chain)
         return out

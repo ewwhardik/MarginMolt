@@ -2,33 +2,154 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#12150f"><meta name="description" content="Monitor retracted citations, inspect the evidence, and stop an autonomous review in one action.">
-<title>MarginMolt — Citation observatory</title>
+<meta name="theme-color" content="#132c2f"><meta name="description" content="Monitor retracted citations, inspect the evidence, trace 2-hop bibliographies, and stop an autonomous review in one action.">
+<title>MarginMolt — Citation integrity workbench</title>
 <style>/* MARGINMOLT_STUDIO_CSS */</style>
 </head><body><a class="skip" href="#workspace">Skip to workspace</a>
-<header class="top"><div class="top-inner wrap"><a href="#workspace" class="brand" aria-label="MarginMolt workspace"><span class="brand-glyph" aria-hidden="true">M</span>MarginMolt</a><nav class="nav" aria-label="Workspace views"><button data-view="workspace" aria-current="page">Workspace</button><button data-view="evidence">Evidence</button><button data-view="audit">Audit trail</button></nav><div class="row"><span id="workspace-scope" class="scope">Notebook</span><button class="btn stop" id="kill" disabled><span class="stop-icon" aria-hidden="true"></span><span id="kill-label">Kill switch</span></button></div></div></header>
+<header class="top"><div class="top-inner wrap"><a href="#workspace" class="brand" aria-label="MarginMolt workspace"><span class="brand-glyph" aria-hidden="true">M</span>MarginMolt</a><nav class="nav" aria-label="Workspace views"><button data-view="workspace" aria-current="page">Workspace</button><button data-view="evidence">Evidence <span id="nav-open-badge" class="nav-count" hidden>0</span></button><button data-view="audit">Audit trail</button></nav><div class="row"><span id="runtime-chip" class="scope">Connecting</span><span id="workspace-scope" class="scope">Personal</span><button class="btn stop" id="kill" title="Revoke authority & halt immediately" disabled><span class="stop-icon" aria-hidden="true"></span><span id="kill-label">Kill switch</span></button></div></div></header>
 <main class="wrap" id="main"><div class="overview"><!-- COVER -->
-<div class="strip" aria-label="Agent metrics"><div class="strip-cell"><div><div class="strip-label">Agent state</div><div class="strip-value"><i class="pip" id="pip"></i><span id="run-status">Connecting</span></div></div></div><div class="strip-cell"><div><div class="strip-label">Tool calls</div><div class="strip-value" id="calls">—</div></div></div><div class="strip-cell"><div><div class="strip-label">Open reviews</div><div class="strip-value" id="open-count">—</div></div></div><div class="strip-cell"><div><div class="strip-label">Monitoring</div><div class="strip-value" id="watch-state">—</div></div></div></div>
+<div class="strip" aria-label="Agent metrics"><div class="strip-cell"><div class="strip-label">Agent state</div><div class="strip-value"><i class="pip" id="pip"></i><span id="run-status">Connecting</span></div></div><div class="strip-cell"><div class="strip-label">Tool calls</div><div class="strip-value" id="calls">—</div></div><div class="strip-cell"><div class="strip-label">Needs review</div><div class="strip-value" id="open-count">—</div></div><div class="strip-cell"><div class="strip-label">Monitoring</div><div class="strip-value" id="watch-state">—</div></div><div class="progress-rail" id="run-progress" aria-hidden="true"></div></div>
 </div><div id="receipt" class="banner" hidden></div><div id="error" role="alert" class="banner" hidden></div><div class="sr" role="status" id="feedback"></div>
 <section id="workspace" class="tab-panel" tabindex="-1"><div class="section-title"><h2>Research workspace</h2><span class="health" id="connection">Connecting</span></div>
-<aside id="changes" class="banner" aria-live="polite" hidden></aside><div class="cols"><article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">▤</span><h3>Research notebook</h3></div><button id="import" class="subtle">Import .md</button><input type="file" id="file" accept=".md,.markdown,text/markdown,text/plain" hidden></div><div class="editor"><div class="file-line"><label for="editor" class="filename">Notebook.md</label><span class="meta" id="edit-status">Markdown</span></div><textarea id="editor" spellcheck="false" placeholder="Paste a research passage with a DOI or import a Markdown notebook." disabled></textarea></div><fieldset class="review-options"><legend>Investigation settings</legend><label for="source-url">Watch a public GitHub notebook</label><div class="source-url-row"><input id="source-url" type="url" placeholder="https://raw.githubusercontent.com/owner/repo/branch/notes.md"><button type="button" class="subtle" id="clear-source" hidden>Clear</button></div><small>When set, this URL and any companion <code>.bib</code> supply the notebook on each scan (overriding the editor above).</small><label for="depth">Review scope</label><select id="depth"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select><small>Deep review screens up to 128 bibliography references against Retraction Watch and checks citing context.</small><label class="check-row"><input type="checkbox" id="allow-groq" checked> Use Groq fallback if Workers AI reaches capacity</label></fieldset><p class="disclosure">Crossref receives DOIs. Workers AI and the enabled fallback receive the passages selected for classification.</p><div class="runbar"><button class="btn primary" id="start" disabled><span id="start-label">Run notebook</span></button><span class="work-hint" id="mode-label">Your browser workspace</span></div><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></article>
-<article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Run trace</span></div><div class="monitor"><div class="key">Current step</div><p id="stage" class="current">Connecting to workspace…</p><ul id="recent" class="feed"></ul><p id="recent-empty" class="empty">Run the agent to see its decisions here.</p></div><div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div></article></div></section>
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div><article class="box" id="reference-box" hidden><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">Citation blast radius</span></div><div class="reference-body" id="reference-body"></div></article><article class="box"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><p class="blank empty" id="finding-empty">Reviewed passages appear here after the agent verifies a retraction. Each annotation links back to the paper and notice.</p></article></section>
-<section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Audit trail</h2><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p class="empty" id="audit-empty">Events appear as the agent runs or you change its controls.</p></div></article></section>
+<aside id="changes" class="banner" aria-live="polite" hidden></aside><div class="cols"><article class="box workbench-box"><div class="box-head"><div class="doc-tabs" role="tablist" aria-label="Workspace inputs"><button type="button" id="tab-md" role="tab" aria-selected="true" aria-controls="md-pane">Notebook.md</button><button type="button" id="tab-bib" role="tab" aria-selected="false" aria-controls="bib-pane">Companion .bib <span id="bib-badge" class="doc-badge" hidden>0</span></button></div><div class="head-tools"><button type="button" id="preset-sample" class="subtle">Sample</button><button type="button" id="preset-chain" class="subtle">2-hop .bib</button><button type="button" id="preset-clear" class="subtle">Clear</button><button type="button" id="import" class="subtle">Import .md / .bib</button><input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden></div></div>
+<div class="editor-wrap"><div id="dropzone" class="dropzone"><div class="drop-overlay" aria-hidden="true">Drop Markdown (.md) or BibTeX (.bib) file to load</div><div class="file-line"><label for="editor" id="editor-label" class="filename">Notebook.md</label><div class="row" style="gap:8px"><span id="url-override-pill" class="override-chip" hidden>GitHub URL overrides editor</span><span class="meta" id="edit-status">0 / 24,000</span></div></div><div class="editor-frame"><div id="md-pane"><textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown research notes with inline DOIs, [citation links](https://doi.org/...), [@bibKeys], [^footnotes], PMID:, arXiv:, or drop a .md / .bib file here..." disabled></textarea></div><div id="bib-pane" hidden><label for="bib-editor" class="sr">Companion BibTeX definitions</label><textarea id="bib-editor" spellcheck="false" placeholder="@article{lacour2014,&#10;  title={When contact changes minds},&#10;  doi={10.1126/science.1256151}&#10;}" disabled></textarea><small>Defines <code>@citationKey</code> and <code>[[wikilink]]</code> DOIs cleanly for pasted notes and GitHub notebooks.</small></div></div></div>
+<div class="telemetry-bar"><div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div><div class="telemetry-row"><div class="tel-pills" id="doi-telemetry"><span class="tel-pill" id="tel-dois">0 / 6 DOIs</span><span class="tel-pill" id="tel-ctx">0 / 12 contexts</span><span class="tel-pill" id="tel-bib" hidden>0 .bib keys</span><span class="tel-pill" id="tel-special" hidden></span></div><span class="meta">Markdown · up to 24k chars</span></div><small id="editor-validation" class="field-error" hidden></small></div></div>
+<div class="controls-panel"><div class="control-group"><span class="control-label" id="scope-label">Review scope <span class="opt-pill">Deep traces up to 128 cited DOIs</span></span><select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select><div class="seg-group" role="radiogroup" aria-labelledby="scope-label"><button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + upstream 128-ref blast radius &amp; S2 context</span></button><button type="button" class="seg-btn" data-depth="direct" role="radio" aria-checked="false"><strong>Direct citations only</strong><span>Fast verification of matched DOIs, PMIDs, arXiv &amp; preprints</span></button></div></div>
+<div class="control-group"><label class="control-label" for="source-url">Watch a public GitHub Markdown URL <span class="opt-pill">Optional override</span></label><div class="input-shell" id="url-shell"><span class="input-prefix">raw.github</span><input id="source-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://raw.githubusercontent.com/owner/repo/main/notes.md" aria-describedby="url-hint url-validation"><span id="url-badge" class="url-badge" hidden></span><button type="button" class="icon-clear" id="clear-source" aria-label="Clear source URL" hidden>×</button></div><small id="url-hint" class="control-help">When set, this public file and companion <code>.bib</code> override the editor above on each scan.</small><small id="url-validation" class="field-error" hidden></small></div>
+<div class="engine-card"><label class="check-row"><input type="checkbox" id="allow-groq" checked> <span id="fallback-label">Use Groq fallback if Workers AI reaches capacity</span></label><details id="byo-panel" class="byo-panel" hidden><summary>Optional session API key for LLM classification (Groq / OpenAI-compatible)</summary><div class="byo-fields"><div class="byo-row"><label>API endpoint<input id="byo-endpoint" type="url" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label><label>Model name<input id="byo-model" type="text" value="llama-3.3-70b-versatile" autocomplete="off"></label></div><label>Bearer API key (stored in <code>sessionStorage</code> only, never persisted on GitHub)<input id="byo-key" type="password" placeholder="Leave blank to use zero-key deterministic classification" autocomplete="off"></label></div></details></div></div>
+<p class="disclosure" id="privacy-note">Crossref receives DOIs. Workers AI and enabled fallback receive matched citation passages for classification.</p><div class="runbar"><button class="btn primary" id="start" disabled><span id="start-label">Run notebook</span> <span class="kbd-hint">Ctrl+Enter</span></button><span class="work-hint" id="mode-label">Your browser workspace</span></div><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></article>
+<article class="box"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div><div class="monitor"><div class="key">Current step</div><div class="stage-card"><span class="stage-dot" aria-hidden="true"></span><p id="stage" class="current">Connecting to workspace…</p></div><ul id="recent" class="feed"></ul><p id="recent-empty" class="empty">Run the agent to observe tool calls, Crossref verifications, and classifications in real time.</p></div><div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail ↗</button></div></article></div></section>
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
+<div class="evidence-summary"><div class="sum-card"><span>Needs review</span><strong id="sum-open">0</strong></div><div class="sum-card"><span>Critical empirical</span><strong id="sum-critical">0</strong></div><div class="sum-card"><span>Upstream chain flags</span><strong id="sum-chains">0</strong></div><div class="sum-card"><span>Reviewed</span><strong id="sum-done">0</strong></div></div>
+<article class="box" id="reference-box" hidden><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">2-hop citation blast radius</span></div><div class="reference-body" id="reference-body"></div></article><article class="box"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><div class="empty-panel" id="finding-empty"><p class="empty" id="finding-empty-text" style="padding:0">Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.</p><button type="button" class="subtle" id="empty-run-demo">Run sample demo ↗</button></div></article></section>
+<section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Audit trail</h2><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></article></section>
 <!-- GUIDE -->
-</main><footer class="footer wrap"><span>MarginMolt / Research operations</span><a href="https://github.com/ewwhardik/MarginMolt" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
+</main><footer class="footer wrap"><span>MarginMolt / Citation integrity workbench</span><a href="https://github.com/ewwhardik/MarginMolt" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
 <script>
 "use strict";
 const el=id=>document.getElementById(id);
-const ui={state:null, dirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", eventsKey:"", findingsKey:""};
+const ui={state:null, dirty:false, bibDirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", eventsKey:"", findingsKey:"", staticMode:false, client:null, validationError:"", urlError:""};
 const fmt=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const names={idle:"Ready",running:"Running",complete:"Complete",stopped:"Stopped",error:"Needs attention"};
 const DEMO_NOTEBOOK=/* SAMPLE_NOTEBOOK */;
+const CHAIN_BIB=`@article{broockman2016,\n  title={Durably reducing transphobia: A field experiment on door-to-door canvassing},\n  doi={10.1126/science.aad9713}\n}`;
+const CHAIN_MD=`# 2-Hop Bibliography Trace\n\nOur intervention adapts the door-to-door canvassing experimental design reported in [@broockman2016].`;
+const doiRegex=/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/ig;
+
+function normDoi(v){let id=v.toLowerCase().replace(/[.,;:]+$/,"");while(id.endsWith(")")&&id.split(")").length>id.split("(").length)id=id.slice(0,-1);return id}
+function extractBibKeys(text){
+  const keys=new Map();
+  for(const record of String(text||"").split(/(?=@[a-z]+\s*[{(])/gim)){
+    const key=record.match(/^\s*@\w+\s*[{(]\s*([\w:.-]+)\s*,/i)?.[1];
+    if(!key)continue;
+    const doiField=record.match(/(?:^|,)\s*doi\s*=\s*[{"]([^}"]+)/i);
+    const urlField=record.match(/(?:^|,)\s*url\s*=\s*[{"]([^}"]+)/i);
+    const doi=doiField?.[1].match(doiRegex)?.map(normDoi)[0] || urlField?.[1].match(doiRegex)?.map(normDoi)[0];
+    if(doi)keys.set("@"+key.toLowerCase(),doi);
+  }
+  return keys;
+}
+function analyzeInputs(){
+  const text=el("editor").value||"", bib=el("bib-editor").value||"", srcUrl=el("source-url").value.trim();
+  const keys=extractBibKeys(bib);
+  el("bib-badge").textContent=String(keys.size);el("bib-badge").hidden=keys.size===0&&!bib.trim();
+  el("tel-bib").textContent=keys.size+" .bib key"+(keys.size===1?"":"s");el("tel-bib").hidden=!bib.trim()&&keys.size===0;
+  let totalCtx=0, longPara=false, fence="";
+  const dois=new Set(), specials=new Set(), defs=new Map(keys), defLines=new Set();
+  const srcLines=text.split(/\r?\n/);
+  let block="";
+  for(const line of srcLines){
+    const m=line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if(block){if(line.trim().startsWith(block)&&/^(`+|~+)$/.test(line.trim()))block="";continue;}
+    if(m){block=m[1];continue;}
+    const def=line.match(/^ {0,3}\[(\^?[\w.-]+|@[\w.:-]+)\]:\s+(.*)$/);
+    if(def){const ids=[...new Set((def[2].match(doiRegex)||[]).map(normDoi))];if(ids.length===1){defs.set(def[1].toLowerCase(),ids[0]);defLines.add(line);}}
+  }
+  let buf=[];
+  const flush=()=>{
+    if(!buf.length)return;
+    const q=buf.join(" ").trim();
+    const paraDois=new Set();
+    const segs=q.split(/(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bFig\.)(?<!\bDr\.)(?<!\bpp\.)(?<!\bp\.)(?<=[.!?])\s+(?=[A-Z0-9"'(\[])/);
+    for(const seg of segs){
+      for(const m of (seg.match(doiRegex)||[])){const n=normDoi(m);paraDois.add(n);dois.add(n);if(/^10\.1101\//i.test(n))specials.add("bioRxiv");}
+      for(const m of seg.matchAll(/\bPMID:\s*(\d{1,9})\b/gi)){paraDois.add("pmid:"+m[1]);dois.add("pmid:"+m[1]);specials.add("PMID");}
+      for(const m of seg.matchAll(/(?:\barxiv:\s*|arxiv\.org\/abs\/)(\d{4}\.\d{4,5})(?:v\d+)?\b/gi)){paraDois.add("arxiv:"+m[1]);dois.add("arxiv:"+m[1]);specials.add("arXiv");}
+      for(const m of seg.matchAll(/\[\[([^\]]+)\]\]|\[([^\]]+)\]/g)){
+        const br=m[1]||m[2];
+        for(const k of [br,...Array.from(br.matchAll(/@([\w:.-]+)/g),x=>"@"+x[1])]){
+          const d=defs.get(k.toLowerCase())||defs.get("@"+k.toLowerCase());
+          if(d){paraDois.add(d);dois.add(d);}
+        }
+      }
+    }
+    if(paraDois.size){totalCtx+=paraDois.size;if(q.length>4000)longPara=true;}
+    buf=[];
+  };
+  srcLines.forEach((line,i)=>{
+    if(line.match(/^ {0,3}\[(\^?[\w.-]+|@[\w.:-]+)\]:\s+(.*)$/)&&defs.size&&!fence){flush();return;}
+    const m=line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if(m&&!fence){flush();fence=m[1];return;}
+    if(fence){if(line.trim().startsWith(fence)&&/^(`+|~+)$/.test(line.trim()))fence="";return;}
+    if(!line.trim()||/^ {0,3}#{1,6}(?:\s|$)/.test(line)){flush();return;}
+    if(/^\s*(?:[-+*]|\d{1,9}[.)])\s+/.test(line))flush();
+    buf.push(line.replace(/`[^`]*`/g,""));
+  });
+  flush();
+
+  const pct=Math.min(100,Math.round((text.length/24000)*100));
+  el("budget-fill").style.width=pct+"%";
+  el("budget-fill").dataset.level=text.length>24000?"over":text.length>20400?"warn":"";
+  el("tel-dois").textContent=dois.size+" / 6 DOIs";el("tel-dois").dataset.level=dois.size>6?"over":"";
+  el("tel-ctx").textContent=totalCtx+" / 12 contexts";el("tel-ctx").dataset.level=totalCtx>12?"over":"";
+  el("tel-special").textContent=[...specials].join(" · ");el("tel-special").hidden=specials.size===0;
+
+  let valErr="";
+  if(!srcUrl){
+    if(text.length>24000)valErr="Notebook exceeds 24,000 characters ("+text.length.toLocaleString()+"). Trim before scanning.";
+    else if(bib.length>48000)valErr="Companion .bib exceeds 48,000 characters.";
+    else if(dois.size>6)valErr="Detected "+dois.size+" distinct identifiers (limit 6 per web run). Use the Python CLI for up to 100.";
+    else if(totalCtx>12)valErr="Detected "+totalCtx+" citation contexts (limit 12 per web run). Split large drafts.";
+    else if(longPara)valErr="A cited paragraph exceeds 4,000 characters. Add a blank line to split it.";
+  }
+  ui.validationError=valErr;
+  el("editor-validation").hidden=!valErr;el("editor-validation").textContent=valErr;
+
+  let urlErr="";
+  if(srcUrl){
+    const validRaw=/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.md$/i.test(srcUrl) && srcUrl.length<=1500 && !srcUrl.split("/").some(x=>x==="."||x==="..");
+    if(!validRaw)urlErr="Must start with https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md";
+    el("url-badge").hidden=false;el("url-badge").dataset.state=validRaw?"valid":"invalid";el("url-badge").textContent=validRaw?"Valid .md":"Check URL";
+    el("url-shell").dataset.valid=String(validRaw);
+  }else{
+    el("url-badge").hidden=true;delete el("url-shell").dataset.valid;
+  }
+  ui.urlError=urlErr;
+  el("url-validation").hidden=!urlErr;el("url-validation").textContent=urlErr;
+  el("url-override-pill").hidden=!srcUrl;
+}
+
 function date(value){const n=Number(value);return new Date(n>0&&n<1e11?n*1000:n)}
 function time(value){const d=date(value);return Number.isFinite(d.valueOf())?fmt.format(d):"—"}
 function message(text){el("feedback").textContent=text}
 function error(text){el("error").hidden=!text;el("error").textContent=text||""}
 function node(tag,text,className){const n=document.createElement(tag);if(className)n.className=className;if(text!=null)n.textContent=text;return n}
+function setDocTab(tab){
+  const isBib=tab==="bib";
+  el("tab-md").setAttribute("aria-selected",String(!isBib));
+  el("tab-bib").setAttribute("aria-selected",String(isBib));
+  el("md-pane").hidden=isBib;el("bib-pane").hidden=!isBib;
+  el("editor-label").textContent=isBib?"Companion.bib":"Notebook.md";
+  el("editor-label").htmlFor=isBib?"bib-editor":"editor";
+}
+el("tab-md").onclick=()=>setDocTab("md");
+el("tab-bib").onclick=()=>setDocTab("bib");
+function setScope(val){
+  el("depth").value=val;
+  for(const b of document.querySelectorAll("[data-depth]"))b.setAttribute("aria-checked",String(b.dataset.depth===val));
+}
+for(const b of document.querySelectorAll("[data-depth]"))b.onclick=()=>{if(!el("depth").disabled)setScope(b.dataset.depth)};
+
 function getView(view,scroll){if(!["workspace","evidence","audit"].includes(view))return;ui.tab=view;document.body.dataset.view=view;
  for(const key of ["workspace","evidence","audit"])el(key).hidden=view!==key;
  for(const btn of document.querySelectorAll("[data-view]")){if(btn.dataset.view===view)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")}
@@ -38,6 +159,7 @@ document.querySelector(".brand").onclick=e=>{e.preventDefault();getView("workspa
 document.querySelector(".skip").onclick=e=>{e.preventDefault();getView("workspace",true)};
 document.querySelector('[data-jump="editor"]').onclick=async()=>{if(demoMode){try{await switchMode(false)}catch(err){error(err.message);return;}}getView("workspace",true);el("editor").focus()};
 document.querySelector('[data-jump="audit"]').onclick=()=>getView("audit",true);
+el("empty-run-demo").onclick=()=>el("demo").click();
 function readLocation(){const view=location.hash.slice(1);getView(["workspace","audit","evidence"].includes(view)?view:"workspace",false)}
 readLocation();window.addEventListener("hashchange",readLocation);
 function writeFeed(id,events){const list=el(id), fragment=document.createDocumentFragment();
@@ -56,14 +178,20 @@ function writeFindings(findings){
  const total=findings.length;
  findings=findings.filter(item=>queueFilter==="all"||group(item)===queueFilter);
  el("finding-empty").hidden=findings.length>0;
- el("finding-empty").textContent=total?"No passages in this view.":"Run a notebook to see its verified citations here.";
+ el("finding-empty-text").textContent=total?"No passages match this filter.":"Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.";
+ el("empty-run-demo").hidden=total>0;
 
  const f=document.createDocumentFragment();for(const item of findings){const li=node("li"),top=node("div",null,"finding-top"),tag=node("span",item.label,"tag "+(item.label==="historical"?"history":item.label==="ambiguous"?"ambiguous":""));
  li.dataset.queue=group(item);top.append(tag);
  if(item.mixed)top.append(node("span","Targeted · "+item.doi,"tag history"));
- top.append(node("span",(item.change==="unverified"?"Previous evidence · last verified line ":item.change==="added"?"New · line ":item.change==="changed"?"Changed · line ":"Line ")+item.line,"meta"));const bottom=node("div",null,"evidence-bottom");
+ top.append(node("span",(item.change==="unverified"?"Previous evidence · last verified line ":item.change==="added"?"New · line ":item.change==="changed"?"Changed · line ":"Line ")+item.line,"meta"));
+ const bottom=node("div",null,"evidence-bottom"),btns=node("div",null,"btn-group");
  bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Editorial notice"));
- if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});bottom.append(act)}
+ const copyBtn=node("button","Copy DOI","btn quiet");
+ copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(item.doi);copyBtn.textContent="Copied";setTimeout(()=>copyBtn.textContent="Copy DOI",1400);}catch{copyBtn.textContent=item.doi;}};
+ btns.append(copyBtn);
+ if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});btns.append(act)}
+ bottom.append(btns);
  li.append(top,node("blockquote",item.quote));
  if(item.risk){
    const box=node("div",null,"risk-box");box.dataset.risk=item.risk;
@@ -84,32 +212,49 @@ try{demoMode=sessionStorage.getItem("mm-mode")==="sample";}catch{}
 const drafts=new Map();
 /* RESEARCH_BRIEF */
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
+ analyzeInputs();
  el("source-url").disabled=el("depth").disabled=el("allow-groq").disabled=!ready||ui.busy||running;
- el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||(!el("source-url").value.trim()&&!el("editor").value.trim())||el("editor").value.length>24000;
+ for(const b of document.querySelectorAll("[data-depth]"))b.disabled=!ready||ui.busy||running;
+ el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!!ui.validationError||!!ui.urlError||(!el("source-url").value.trim()&&!el("editor").value.trim());
  el("demo").disabled=!ready||ui.busy||ui.stopping||running||stopped;
  el("start-label").textContent=running?"Agent running":stopped?"Agent stopped":"Run notebook";
  el("kill").disabled=ui.stopping||(!s&&!ui.online)||(stopped&&ui.busy);
  el("kill-label").textContent=ui.stopping?"Stopping…":stopped?"Re-arm agent":"Kill switch";
- el("watch").disabled=!ready||ui.busy||stopped||!s.text||ui.dirty||el("source-url").value.trim()!==(s.sourceUrl||"")||running;el("editor").disabled=!s||running;el("import").disabled=!s||running;
+ el("watch").disabled=!ready||ui.busy||stopped||!s.text||ui.dirty||ui.bibDirty||el("source-url").value.trim()!==(s.sourceUrl||"")||running;
+ el("editor").disabled=el("bib-editor").disabled=!s||running;
+ el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-clear").disabled=!s||running;
  el("clear-source").hidden=!el("source-url").value.trim()||running;
  el("export").disabled=!s;el("brief").disabled=!s?.report;for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
 }
 function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)return;ui.accepted=serial;ui.online=true;
- if(!ui.state){el("source-url").value=s.sourceUrl||"";el("depth").value=s.depth||(s.run?"direct":"deep");el("allow-groq").checked=s.run?!!s.allowGroq:true}
+ if(!ui.state){el("source-url").value=s.sourceUrl||"";setScope(s.depth||(s.run?"direct":"deep"));el("allow-groq").checked=s.run?!!s.allowGroq:true}
  if(!ui.state || ui.state.report?.run!==s.report?.run)drawTrace(s.report?.trace);
- ui.state=s;document.body.dataset.status=s.status;el("connection").textContent="Connected";el("connection").dataset.good=true;
+ ui.state=s;document.body.dataset.status=s.status;
+ el("runtime-chip").textContent=ui.staticMode?"Browser Standalone":"Cloudflare Worker";
+ el("connection").textContent=ui.staticMode?"Standalone (GitHub Pages)":"Connected";
+ el("connection").dataset.good=true;
  if(!ui.dirty&&document.activeElement!==el("editor")&&typeof s.text==="string")el("editor").value=s.text;
+ if(!ui.bibDirty&&document.activeElement!==el("bib-editor")&&typeof s.bib==="string")el("bib-editor").value=s.bib;
  const findings=Array.isArray(s.findings)?s.findings:[],events=Array.isArray(s.events)?s.events:[];
+ const openCount=findings.filter(f=>f.label!=="historical"&&!f.done).length;
+ const critCount=findings.filter(f=>f.risk==="CRITICAL").length;
+ const chainFlags=(s.report?.trace?.sources||[]).filter(src=>src.notices?.length).length;
+ const doneCount=findings.filter(f=>f.label!=="historical"&&f.done).length;
+ el("nav-open-badge").textContent=String(openCount);el("nav-open-badge").hidden=openCount===0;
+ el("sum-open").textContent=String(openCount);el("sum-critical").textContent=String(critCount);
+ el("sum-chains").textContent=String(chainFlags);el("sum-done").textContent=String(doneCount);
  el("run-status").textContent=names[s.status]||s.status;el("pip").classList.toggle("red",["stopped","error"].includes(s.status));el("calls").textContent=String(s.calls??0);
- el("open-count").textContent=findings.filter(f=>f.label!=="historical"&&!f.done).length;el("watch-state").textContent=s.watch?"Hourly":"Manual";
- el("watch").setAttribute("aria-checked",String(!!s.watch));el("schedule-detail").textContent=s.watch?(s.nextAt?"Next check "+date(s.nextAt).toLocaleString(): "Hourly checks enabled."):"First automatic check in one minute, then hourly for 48 hours.";
+ el("open-count").textContent=openCount;el("watch-state").textContent=s.watch?"Hourly":"Manual";
+ el("watch").setAttribute("aria-checked",String(!!s.watch));
+ el("schedule-detail").textContent=ui.staticMode?(s.watch?(s.nextAt?"Next browser check "+date(s.nextAt).toLocaleString():"Hourly watch active while tab is open."):"Repeat checks every hour while this tab stays open."):(s.watch?(s.nextAt?"Next check "+date(s.nextAt).toLocaleString():"Hourly checks enabled."):"First automatic check in one minute, then hourly for 48 hours.");
  el("stage").textContent=s.stage||(s.status==="idle"?"Ready for a notebook.":names[s.status]);el("event-count").textContent=events.length+(events.length===1?" event":" events");
  if(s.estimatedUsd!=null&&Number.isFinite(Number(s.estimatedUsd)))el("usage").textContent="Estimated usage $"+Number(s.estimatedUsd).toFixed(5);
- else el("usage").textContent=s.usedGroq?"Tokens · "+s.tokens.input+" input / "+s.tokens.output+" output":"Usage estimate pending";
+ else if(s.usedGroq)el("usage").textContent="Tokens · "+s.tokens.input+" input / "+s.tokens.output+" output";
+ else el("usage").textContent=ui.staticMode?"Browser local rules (zero cost)":"Usage estimate pending";
  const receipt=s.receipt;el("receipt").hidden=!receipt||s.status!=="stopped";if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
  if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000";
  el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
- const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,4))}
+ const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,5))}
  const activeEv=events.filter(event=>event.run===s.run);
  const progress= s.status==="complete"?4:activeEv.some(event=>event.type==="decision"||event.message==="Assess citation context")?2:activeEv.some(event=>event.type==="tool_start")?1:0;
  document.querySelectorAll("#journey li").forEach((step,i)=>{step.dataset.done=String(i<progress);if(i===progress&&s.status==="running")step.setAttribute("aria-current","step");else step.removeAttribute("aria-current")});
@@ -125,22 +270,56 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
    if(report.run!==s.run)title.textContent="Last completed review report";
    el("changes").replaceChildren(title,summary,...details);
  }
- el("journey-result").textContent=s.status==="complete"&&s.report?.unresolved?.length?"Partially verified · "+s.report.unresolved.length+" unresolved":s.status==="complete"?findings.filter(f=>f.label!=="historical"&&!f.done).length+" passages to review":s.stage;
+ el("journey-result").textContent=s.status==="complete"&&s.report?.unresolved?.length?"Partially verified · "+s.report.unresolved.length+" unresolved":s.status==="complete"?openCount+" passages to review":s.stage;
  el("demo-actions").hidden=!demoMode&&s.status!=="complete";
  el("return-main").hidden=!demoMode;el("return-main").disabled=s.status==="running";
  el("result-link").disabled=!findings.length&&!s.report?.trace;
- el("workspace-scope").textContent=demoMode?"Sample":"Personal";el("mode-label").textContent=demoMode?"Sample workspace":el("source-url").value.trim()?"GitHub source (overrides editor)":"Your browser workspace";
+ el("workspace-scope").textContent=demoMode?"Sample":"Personal";
+ el("mode-label").textContent=el("source-url").value.trim()?"GitHub source (overrides editor)":demoMode?"Sample workspace":ui.staticMode?"Browser standalone workspace":"Your Worker workspace";
  el("demo").textContent=demoMode?"Run sample again":"Run live demo";
  if(fk!==ui.findingsKey){ui.findingsKey=fk;writeFindings(findings)}controls()}
-async function api(route,body){const response=await fetch("/api/"+route+(demoMode?"?sample=1":""),{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
- const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Service returned "+response.status+". Try again.");return data}
+
+async function initStaticClient(){
+  if(ui.client)return ui.client;
+  const mod=await import("./client.mjs");
+  ui.staticMode=true;
+  el("byo-panel").hidden=false;
+  el("fallback-label").textContent="Use session API key for LLM classification when configured (else deterministic local rules)";
+  el("privacy-note").textContent="GitHub Pages standalone mode: notes remain in browser storage; DOIs query Crossref/OpenAlex/S2 & bundled shards directly.";
+  try{
+    el("byo-key").value=sessionStorage.getItem("mm-byo-key")||"";
+    el("byo-endpoint").value=sessionStorage.getItem("mm-byo-endpoint")||el("byo-endpoint").value;
+    el("byo-model").value=sessionStorage.getItem("mm-byo-model")||el("byo-model").value;
+  }catch{}
+  ui.client=mod.createStaticClient(DEMO_NOTEBOOK,(mode,snapshot)=>{
+    if((mode==="sample")!==demoMode)return;
+    render(snapshot,++ui.serial);
+  });
+  return ui.client;
+}
+
+const preferStatic=(location.hostname.endsWith(".github.io")||location.protocol==="file:");
+async function api(route,body){
+  if(preferStatic||ui.staticMode){
+    const c=await initStaticClient();
+    return c.request(demoMode,route,body);
+  }
+  const response=await fetch("/api/"+route+(demoMode?"?sample=1":""),{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
+  if((response.status===404||response.status===405)&&route==="state"){
+    const c=await initStaticClient();
+    return c.request(demoMode,route,body);
+  }
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Service returned "+response.status+". Try again.");
+  return data;
+}
 async function refresh(){if(ui.switching||ui.checking||ui.busy||ui.stopping)return;ui.checking=true;const serial=++ui.serial;
  try{const s=await api("state");render(s,serial);if(el("error").dataset.poll==="yes"){error("");delete el("error").dataset.poll}}
  catch(err){if(serial>=ui.accepted){ui.online=false;el("connection").textContent="Reconnecting";el("connection").dataset.good=false;el("error").dataset.poll="yes";error("Live connection interrupted. Retrying automatically.");controls()}}
  finally{ui.checking=false}}
 async function command(route,data){const stopping=route==="stop";if(stopping?ui.stopping:ui.busy)return;if(stopping)ui.stopping=true;else ui.busy=true;
  const serial=++ui.serial, rev=ui.revision;ui.accepted=serial;controls();delete el("error").dataset.poll;error("");
- try{const response=await api(route,data);if(route==="start"&&rev===ui.revision)ui.dirty=false;
+ try{const response=await api(route,data);if(route==="start"&&rev===ui.revision){ui.dirty=false;ui.bibDirty=false;}
  if(response.status)render(response,serial);message(({stop:"Stop acknowledged.",reset:"Agent re-armed.",start:"Run accepted.",watch:"Schedule updated.",review:"Review updated."})[route])}
  catch(err){error(err.message||"Request failed. Try again.")}
  finally{if(stopping)ui.stopping=false;else ui.busy=false;controls();refresh()}}
@@ -149,35 +328,62 @@ async function switchMode(sample){
  ui.switching=true;
  try{
  if(sample!==demoMode){
-   if(ui.dirty)drafts.set(demoMode,el("editor").value);else drafts.delete(demoMode);
+   if(ui.dirty||ui.bibDirty)drafts.set(demoMode,{text:el("editor").value,bib:el("bib-editor").value});else drafts.delete(demoMode);
  }
  ui.accepted=++ui.serial;demoMode=sample;try{sessionStorage.setItem("mm-mode",sample?"sample":"personal")}catch{}
- ui.state=null;ui.dirty=false;queueFilter="all";ui.eventsKey=ui.findingsKey="";el("editor").value="";controls();
+ ui.state=null;ui.dirty=false;ui.bibDirty=false;queueFilter="all";ui.eventsKey=ui.findingsKey="";el("editor").value="";el("bib-editor").value="";controls();
  const serial=++ui.serial;
  const state=await api("state");render(state,serial);
- if(drafts.has(sample)){el("editor").value=drafts.get(sample);drafts.delete(sample);el("editor").dispatchEvent(new Event("input"));}
+ if(drafts.has(sample)){const d=drafts.get(sample);el("editor").value=d.text;el("bib-editor").value=d.bib;drafts.delete(sample);el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));}
  return state;
  }finally{ui.switching=false}
 }
 el("demo").onclick=async()=>{
  try{const state=await switchMode(true);getView("workspace",false);el("journey").scrollIntoView({block:"start"});
  if(state.status==="stopped"){error("Sample workspace stopped. Re-arm it to run the example again.");return;}
- el("depth").value="deep";el("allow-groq").checked=true;
- if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK,depth:"deep",allowGroq:true});
+ setScope("deep");el("allow-groq").checked=true;
+ if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK,bib:"",depth:"deep",allowGroq:true});
  }catch(e){error(e.message)}
 };
 el("return-main").onclick=async()=>{try{await switchMode(false);getView("workspace",true)}catch(e){error(e.message)}};
 el("result-link").onclick=()=>getView("evidence",true);
 el("source-url").oninput=controls;
 el("clear-source").onclick=()=>{el("source-url").value="";controls();el("source-url").focus()};
-el("start").onclick=()=>command("start",{text:el("editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked});
+el("byo-key").oninput=()=>{try{sessionStorage.setItem("mm-byo-key",el("byo-key").value.trim())}catch{}};
+el("byo-endpoint").oninput=()=>{try{sessionStorage.setItem("mm-byo-endpoint",el("byo-endpoint").value.trim())}catch{}};
+el("byo-model").oninput=()=>{try{sessionStorage.setItem("mm-byo-model",el("byo-model").value.trim())}catch{}};
+el("start").onclick=()=>command("start",{text:el("editor").value,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked});
 el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
 el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000";controls()};
+el("bib-editor").oninput=()=>{ui.bibDirty=true;ui.revision++;controls()};
+el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setDocTab("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.")};
+el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setDocTab("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.")};
+el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.")};
+async function loadUploadedFile(file){
+ if(!file)return;
+ const isBib=/\.bib$/i.test(file.name);
+ if(file.size>(isBib?192000:96000))throw Error(isBib?"Use a .bib file up to 48,000 characters.":"Use a notebook up to 24,000 characters.");
+ const t=await file.text();
+ if(isBib){
+   if(t.length>48000)throw Error("Use a .bib file up to 48,000 characters.");
+   el("bib-editor").value=t;setDocTab("bib");el("bib-editor").dispatchEvent(new Event("input"));el("bib-editor").focus();
+   message("Companion .bib imported ("+extractBibKeys(t).size+" keys).");
+ }else{
+   if(t.length>24000)throw Error("Use a notebook up to 24,000 characters.");
+   el("editor").value=t;setDocTab("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
+   message("Markdown notebook imported.");
+ }
+ error("");
+}
 el("import").onclick=()=>el("file").click();
-el("file").onchange=async()=>{const file=el("file").files[0];if(!file)return;
- try{if(file.size>96000)throw Error("Use a notebook up to 24,000 characters.");const t=await file.text();if(t.length>24000)throw Error("Use a notebook up to 24,000 characters.");el("editor").value=t;el("editor").dispatchEvent(new Event("input"));el("editor").focus();message("Markdown notebook imported.");error("")}catch(err){error(err.message)}finally{el("file").value=""}};
+el("file").onchange=async()=>{try{await loadUploadedFile(el("file").files[0])}catch(err){error(err.message)}finally{el("file").value=""}};
+const dz=el("dropzone");
+dz.addEventListener("dragover",e=>{e.preventDefault();if(!el("editor").disabled)dz.classList.add("dragover")});
+dz.addEventListener("dragleave",e=>{if(!dz.contains(e.relatedTarget))dz.classList.remove("dragover")});
+dz.addEventListener("drop",async e=>{e.preventDefault();dz.classList.remove("dragover");if(el("editor").disabled)return;try{await loadUploadedFile(e.dataTransfer?.files?.[0])}catch(err){error(err.message)}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!el("start").disabled&&ui.tab==="workspace"){e.preventDefault();el("start").click();}});
 el("export").onclick=async()=>{try{const d=await api("export"),link=node("a"),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));link.href=url;link.download="marginmolt-audit.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(err){error(err.message)}};
-async function poll(){await refresh();setTimeout(poll,document.hidden?6500:ui.state?.status==="running"?650:2000)}poll();window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+async function poll(){await refresh();setTimeout(poll,document.hidden?6500:ui.staticMode?(ui.state?.status==="running"?300:2500):ui.state?.status==="running"?650:2000)}poll();window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 </script>
 </body></html>

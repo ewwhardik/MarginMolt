@@ -96,9 +96,14 @@ def passages(folder):
                     href = child.attrGet("href") or ""
                     link = urlsplit(href)
                     if link.scheme in ("http", "https"):
-                        for match in DOI.findall(unquote(link.path)):
+                        path_str = unquote(link.path)
+                        for match in DOI.findall(path_str):
                             parts.append(" "+identifier(match)+" ")
                             ids.add(identifier(match))
+                        if (link.hostname or "").lower() in ("arxiv.org", "www.arxiv.org"):
+                            for ax in re.findall(r"(?:^|/)(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?$", path_str, re.I):
+                                parts.append(" arxiv:"+ax+" ")
+                                ids.add("arxiv:"+ax)
             text = "".join(parts)
             contexts = {}
             for segment in re.split(r"(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bFig\.)(?<!\bDr\.)(?<!\bpp\.)(?<!\bp\.)(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", text):
@@ -139,25 +144,33 @@ class Crossref:
                 raise EvidenceError(f"DOI missing from recorded source: {doi}")
             record = self.records[doi]
         else:
-            response = self.session.get("https://api.crossref.org/works/" + quote(doi, safe=""), timeout=12, allow_redirects=False)
-            if response.status_code == 404:
-                raise EvidenceError(f"No Crossref record for {doi}")
-            response.raise_for_status()
-            record = response.json()["message"]
-        if record.get("DOI", "").lower() != doi:
+            with self.session.get("https://api.crossref.org/works/" + quote(doi, safe=""), timeout=12, allow_redirects=False, stream=True) as response:
+                if response.status_code == 404:
+                    raise EvidenceError(f"No Crossref record for {doi}")
+                response.raise_for_status()
+                raw = bytearray()
+                for part in response.iter_content(16384):
+                    if len(raw) + len(part) > 1_600_000:
+                        raise EvidenceError(f"Crossref record too large for {doi}")
+                    raw.extend(part)
+                payload = json.loads(raw)
+                record = payload.get("message") if isinstance(payload, dict) else None
+        if not isinstance(record, dict) or record.get("DOI", "").lower() != doi:
             raise EvidenceError(f"Source identifier mismatch for {doi}")
         self.cache[doi] = record
         return record
 
     def notices(self, doi):
-        for link in self.get(doi).get("updated-by", []):
+        for link in self.get(doi).get("updated-by") or []:
+            if not isinstance(link, dict):
+                continue
             kind = link.get("type")
             if kind not in KINDS:
                 continue
             notice=str(link.get("DOI","")).lower()
             if not DOI.fullmatch(notice):
                 raise EvidenceError("Malformed editorial notice identifier")
-            reverse=self.get(notice).get("update-to",[])
-            if not any(r.get("type")==kind and r.get("DOI","").lower()==doi for r in reverse):
+            reverse=self.get(notice).get("update-to") or []
+            if not any(isinstance(r, dict) and r.get("type")==kind and r.get("DOI","").lower()==doi for r in reverse):
                 raise EvidenceError(f"Unconfirmed notice relation: {notice} -> {doi}")
             yield notice

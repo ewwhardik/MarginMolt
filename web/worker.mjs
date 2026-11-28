@@ -28,7 +28,7 @@ The study provides the evidence for our conclusion that a brief conversation cha
 Compare the bibliography of the later door-to-door canvassing experiment. https://doi.org/10.1126/science.aad9713`;
 
 const json = (value, status = 200) => Response.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
-const fresh = () => ({status:"idle", stage:"Ready to scan", text:SAMPLE, watch:false, events:[], findings:[],
+const fresh = () => ({status:"idle", stage:"Ready to scan", text:SAMPLE, bib:"", watch:false, events:[], findings:[],
   calls:0, run:"", epoch:0, stoppedAt:null, nextAt:null, receipt:null, active:null,
   tokens:{input:0,output:0}, estimatedUsd:null, retries:0});
 function identity(f) {
@@ -47,7 +47,7 @@ export class Budget {
     const day = new Date().toISOString().slice(0,10);
     const bucket = this.kv.get(lane) || {};
     const count = bucket.day===day ? bucket.count : 0;
-    if (count >= (lane==="scan"?240:160)) return json({error:"Hosted daily limit reached."},429);
+    if (count >= (lane==="scan"?600:600)) return json({error:"Hosted daily limit reached."},429);
     this.kv.put(lane,{day,count:count+1});
     return json({ok:true});
   }
@@ -76,26 +76,30 @@ export class Workspace {
       events:this.s.events.filter(e=>e.run===this.s.run)});
     this.kv.put("history",[...history,this.s.run]);
   }
-  begin(text,trigger="operator",depth="direct",allowGroq=false,sourceUrl="") {
+  begin(text,trigger="operator",depth="direct",allowGroq=false,sourceUrl="",bib="") {
     if (!["direct","deep"].includes(depth) || typeof allowGroq!=="boolean") throw Error("Invalid review settings.");
+    if(typeof bib!=="string" || bib.length>48000) throw Error("Companion .bib exceeds 48,000 characters.");
     if(typeof sourceUrl!=="string" || (sourceUrl && !/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.md$/i.test(sourceUrl)))throw Error("Use a public raw.githubusercontent.com Markdown file URL.");
     if(sourceUrl && (sourceUrl.length>1500 || sourceUrl.split("/").some(x=>x==="." || x==="..")))throw Error("Invalid GitHub file path.");
-    const tasks=sourceUrl?[]:plan(text);
+    const bibMap=new Map();
+    if(bib.trim())bibKeys(bib,bibMap);
+    const tasks=sourceUrl?[]:plan(text,bibMap);
     if(sourceUrl!==this.s.sourceUrl)this.s.sourceEtag=null;
-    Object.assign(this.s,{text:sourceUrl?(sourceUrl===this.s.sourceUrl?this.s.text:""):text,sourceUrl,trigger,depth,allowGroq,status:"running",stage:"Planning citation checks",run:crypto.randomUUID(),
+    Object.assign(this.s,{text:sourceUrl?(sourceUrl===this.s.sourceUrl?this.s.text:""):text,bib,sourceUrl,trigger,depth,allowGroq,status:"running",stage:"Planning citation checks",run:crypto.randomUUID(),
       epoch:this.s.epoch+1,active:null,activeCall:null,calls:0,tokens:{input:0,output:0},estimatedUsd:null,usedGroq:false,retries:0,nextAt:null});
     this.event(sourceUrl?"Fetch public Markdown notebook.":"Planned "+tasks.length+" citation checks.",{type:"plan",epoch:this.s.epoch});
   }
   async fetch(req) {
     const key=req.headers.get("x-workspace-key");
-    if(key && this.s.workspaceKey!==key){this.s.workspaceKey=key;this.save();}
+    if(key && this.s.workspaceKey!==key){this.s.workspaceKey=key;if(req.method!=="GET")this.save();}
     const path=new URL(req.url).pathname;
     if (path==="/api/state") return json(this.s);
     if (path==="/api/export") return json({workspace:this.s,history:(this.kv.get("history") || []).map(id=>this.kv.get("run:"+id))});
     const body=await req.json();
     if(path==="/internal/push"){
       if(!this.s.watch || this.s.status==="stopped" || Date.now()>this.s.watchUntil)return json({accepted:false},202);
-      if(!this.s.sourceUrl?.startsWith("https://raw.githubusercontent.com/"+body.repo+"/"+body.branch+"/"))return json({accepted:false},202);
+      const repoPrefix="https://raw.githubusercontent.com/"+body.repo+"/";
+      if(!this.s.sourceUrl?.startsWith(repoPrefix+body.branch+"/") && !this.s.sourceUrl?.startsWith(repoPrefix+"refs/heads/"+body.branch+"/"))return json({accepted:false},202);
       const seen=this.kv.get("pushes")||[];
       if(seen.includes(body.delivery))return json({accepted:false},202);
       this.kv.put("pushes",[...seen.slice(-39),body.delivery]);
@@ -127,7 +131,7 @@ export class Workspace {
       this.event("Operator re-armed the workspace.",{type:"reset"});
     } else if (path==="/api/start") {
       if(["running","stopped"].includes(this.s.status)) return json({error:"Stop or re-arm the current workspace first."},409);
-      try {this.begin(body.text,"operator",body.depth,body.allowGroq,body.sourceUrl);} catch(e){return json({error:e.message},400);}
+      try {this.begin(body.text,"operator",body.depth,body.allowGroq,body.sourceUrl,body.bib||"");} catch(e){return json({error:e.message},400);}
       await this.ctx.storage.setAlarm(Date.now()+25);
     } else if(path==="/api/watch") {
       if(this.s.status==="stopped" || typeof body.enabled!=="boolean") return json({error:"Re-arm before changing the schedule."},409);
@@ -226,7 +230,7 @@ export class Workspace {
       if(!this.s.watch || Date.now()>this.s.watchUntil){this.s.watch=false;this.s.nextAt=null;this.save();return;}
       if(this.s.nextAt && Date.now()<this.s.nextAt){await this.ctx.storage.setAlarm(this.s.nextAt);return;}
       const trigger=this.s.pendingPush?"push":"timer";this.s.pendingPush=false;
-      this.begin(this.s.text,trigger,this.s.depth,this.s.allowGroq,this.s.sourceUrl);
+      this.begin(this.s.text,trigger,this.s.depth||"direct",Boolean(this.s.allowGroq),this.s.sourceUrl||"",this.s.bib||"");
     }
     if(this.controller) return;
     const epoch=this.s.epoch, result=[], records=new Map(), unresolved=new Map(), occurrences=new Map();
@@ -276,10 +280,17 @@ export class Workspace {
         this.event(snapshot?"Loaded source revision.":"Source unchanged; recheck citation metadata.",{type:"source",etag:this.s.sourceEtag});
       }
       const keys=new Map();
+      if(this.s.bib?.trim())bibKeys(this.s.bib,keys);
       if(this.s.sourceUrl && /\[.*(?:@|\[)/.test(this.s.text)){
         for(const file of new Set([this.s.sourceUrl.replace(/\.md$/i,".bib"),new URL("references.bib",this.s.sourceUrl).href])){
-          const bib=await research.fetchText(new URL(file),96000);
-          if(bib)bibKeys(bib,keys);
+          try{
+            const bib=await research.fetchText(new URL(file),96000);
+            if(bib)bibKeys(bib,keys);
+          }catch(err){
+            this.guard(epoch);
+            if(!(err instanceof EvidenceError))throw err;
+            this.event("Companion .bib unavailable ("+(file.split("/").pop()||"references.bib")+").",{type:"bib_warning"});
+          }
         }
       }
       const tasks=[];
@@ -305,17 +316,22 @@ export class Workspace {
           if(indexed.length && !notices.length)throw new EvidenceError("Indexed notice lacks reciprocal verification.");
           if(this.s.findings.some(f=>f.doi===p.doi && !notices.includes(f.notice)))throw new EvidenceError("Previously verified notice missing from current metadata.");
           if(!notices.length) this.event("No deposited retraction relation.",{doi:p.doi,line:p.line});
+          const noticeDateOf=n=>{
+            const rec=records.get(n), parts=rec?.published?.["date-parts"]?.[0]||[];
+            const d=parts.slice(0,3).map((part,i)=>i?String(part).padStart(2,"0"):String(part)).join("-");
+            return indexed.find(r=>r[1]===n)?.[2]||d;
+          };
+          const latestReinstatement=notices.filter(n=>noticeType(paper,n)==="reinstatement").map(noticeDateOf).filter(Boolean).sort().pop()||"";
           for(const notice of notices) {
             const key=identity({...p,notice}), index=occurrences.get(key)||0;
             occurrences.set(key,index+1);
             const old=previous.get(key)?.[index];
             const reusable=old?.policy===POLICY && old.change!=="unverified";
-            const {label,model}=reusable?{label:old.label,model:old.model===undefined?(p.mixed?null:MODEL):old.model}:await this.classify(epoch,p,paper);
+            let {label,model}=reusable?{label:old.label,model:old.model===undefined?(p.mixed?null:MODEL):old.model}:await this.classify(epoch,p,paper);
             this.guard(epoch);
             if(reusable)this.event("Reused verified passage assessment.",{type:"reuse",line:p.line,doi:p.doi});
             const id=old?.id || await digest(JSON.stringify([key,index]));
             this.guard(epoch);
-            const change=!old?"added":old.label!==label?"changed":"unchanged";
             const noticeRecord=records.get(notice);
             const noticeTitle=String(noticeRecord?.title?.[0]||"").slice(0,300);
             const dateParts=noticeRecord?.published?.["date-parts"]?.[0] || [];
@@ -323,8 +339,13 @@ export class Workspace {
             const type=noticeType(paper,notice);
             const row=indexed.find(r=>r[1]===notice);
             const reason=row?.[3]||"Reason unavailable";
-            const [risk,riskExplanation]=diagnosis(type,reason,label,p.context||p.quote);
-            result.push({...p,notice,noticeType:type,retractionReason:reason,retractionDate:row?.[2]||noticeDate,risk,riskExplanation,noticeTitle,noticeDate,label,model,id,policy:POLICY,done:change==="unchanged" && !!old?.done,change});
+            const itemDate=row?.[2]||noticeDate;
+            let [risk,riskExplanation]=diagnosis(type,reason,label,p.context||p.quote);
+            if(type==="retraction" && latestReinstatement && itemDate && latestReinstatement>itemDate){
+              risk="REINSTATED";riskExplanation="A later verified reinstatement supersedes this retraction.";label="historical";
+            }
+            const change=!old?"added":old.label!==label?"changed":"unchanged";
+            result.push({...p,notice,noticeType:type,retractionReason:reason,retractionDate:itemDate,risk,riskExplanation,noticeTitle,noticeDate,label,model,id,policy:POLICY,done:change==="unchanged" && !!old?.done,change});
             this.pending=result.length;this.event("Classified passage as "+label+".",{type:"decision",doi:p.doi,notice,line:p.line,label,model});
           }
         } catch(err) {
@@ -332,11 +353,6 @@ export class Workspace {
           if(!(err instanceof EvidenceError))throw err;
           unresolved.set(p.doi,{doi:p.doi,lines:[p.line],reason:err.message});
           this.event(err.message,{type:"unresolved",doi:p.doi,line:p.line});
-        }
-      }
-      for(const f of result){
-        if(f.noticeType==="retraction" && result.some(r=>r.doi===f.doi && r.noticeType==="reinstatement" && r.retractionDate && f.retractionDate && r.retractionDate>f.retractionDate)){
-          f.risk="REINSTATED";f.riskExplanation="A later verified reinstatement supersedes this retraction.";f.label="historical";
         }
       }
       const verified=result.filter(f=>!unresolved.has(f.doi));
@@ -370,7 +386,7 @@ export class Workspace {
                   }
                   if(chain.verdict!=="chain_dependent")chain.verdict="chain_referenced_retraction";
                 }else if(snippets.length && chain.contexts.every(x=>x.label==="historical"))chain.verdict="chain_contrasting_or_historical";
-              }catch(e){this.guard(epoch);if(!(e instanceof EvidenceError))throw e;chain.reason=e.message;}
+              }catch(e){this.guard(epoch);if(e instanceof DailyLimit){chain.reason="Daily classification capacity reached for chain context.";}else if(e instanceof EvidenceError){chain.reason=e.message;}else throw e;}
               src.chains.push(chain);
             }
           }

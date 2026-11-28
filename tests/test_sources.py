@@ -42,3 +42,12 @@ class SourceTests(unittest.TestCase):
             self.assertIn((3, "10.1101/2020.01.02.345678", True, "Preprint https://www.biorxiv.org/content/10.1101/2020.01.02.345678v2.full.pdf and [^fn]."), found)
             self.assertIn((3, "10.1234/foot", True, "Preprint https://www.biorxiv.org/content/10.1101/2020.01.02.345678v2.full.pdf and [^fn]."), found)
             self.assertIn((6, "arxiv:2401.00001", False, "See arXiv:2401.00001v1."), found)
+
+    def test_arxiv_markdown_links_and_null_updates(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "links.md").write_text("See [preprint](https://arxiv.org/abs/2402.12345v2) for details.", encoding="utf-8")
+            self.assertEqual([(p.line, p.doi) for p in passages(root)], [(1, "arxiv:2402.12345")])
+        source = Crossref()
+        source.records = {"10.1234/none": {"DOI": "10.1234/none", "updated-by": None}}
+        self.assertEqual(list(source.notices("10.1234/none")), [])

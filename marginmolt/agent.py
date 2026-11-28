@@ -35,10 +35,10 @@ def scan(folder, state, snapshot=None, reader_factory=Reader, deep=False):
     state.mkdir(parents=True, exist_ok=True)
     with FileLock(state / "run.lock", timeout=0):
         run = uuid4().hex
-        trace(state, run, "started", source="snapshot" if snapshot else "crossref",
-              reader=getattr(reader_factory, "__name__", "custom"))
         try:
             stop_check(state)
+            trace(state, run, "started", source="snapshot" if snapshot else "crossref",
+                  reader=getattr(reader_factory, "__name__", "custom"))
             return _scan(folder, state, snapshot, reader_factory, run, deep)
         except Exception as err:
             trace(state, run, "stopped", reason=str(err))
@@ -171,12 +171,18 @@ def _scan(folder, state, snapshot, reader_factory, run, deep):
     return result
 
 
+def _core_evidence(raw):
+    data = json.loads(raw)
+    data.pop("unverified", None)
+    return json.dumps(data, sort_keys=True)
+
+
 def reading_copy(state):
     db_path = state.resolve() / "review.sqlite3"
     with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
         tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         marked=dict(db.execute("SELECT id,evidence FROM reviewed")) if "reviewed" in tables else {}
-        items=[dict(json.loads(body),done=marked.get(key)==body) for key,body in db.execute("SELECT id,finding FROM findings")]
+        items=[dict(json.loads(body),done=key in marked and _core_evidence(marked[key])==_core_evidence(body)) for key,body in db.execute("SELECT id,finding FROM findings")]
         report_row = db.execute("SELECT body FROM report").fetchone() if "report" in tables else None
         report = json.loads(report_row[0]) if report_row else {}
     lines = ["# MarginMolt review", ""]

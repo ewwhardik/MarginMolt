@@ -71,6 +71,6 @@ class Reader:
         best = max(scores, key=scores.get)
         if scores[best] < 0.65 or abs(scores["dependent"] - scores["historical"]) < 0.25:
             best = "ambiguous"
-        if best=="ambiguous" and scores["dependent"]>0.25 and scores["historical"]<0.05 and re.search(r"\b(?:relies on|we used|based our|we rely on)\b", text, re.I) and not re.search(r"\b(?:not|never|neither|no longer|nor)\s+(?:rely|relying|used|use|based)\b", text, re.I):
+        if best=="ambiguous" and scores["dependent"]>0.20 and scores["historical"]<0.05 and re.search(r"\b(?:rel(?:y|ies|ied) on|we (?:use[d]?|rely on|relied on)|based our)\b", text, re.I) and not re.search(r"\b(?:not|never|neither|no longer|nor|did(?:n't| not)|do(?:n't| not)|does(?:n't| not))\s+(?:rely|relies|relied|relying|used|use|using|based)\b", text, re.I):
             best="dependent"
         return best, scores

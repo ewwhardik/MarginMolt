@@ -46,3 +46,28 @@ class AgentTests(unittest.TestCase):
         post.return_value.status_code = 403
         with self.assertRaisesRegex(ValueError, "403"):
             CloudReader().assess("Passage")
+
+    def test_reviewed_mark_preserved_during_unverified_and_historical_sidecar(self):
+        import json
+        from marginmolt.operator import audit, mark, sidecars
+        with TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            notes, state, out = root / "notes", root / "state", root / "sidecars"
+            bad_snap = root / "empty.json"
+            bad_snap.write_text(json.dumps({}), encoding="utf-8")
+            notes.mkdir()
+            note = notes / "sample.md"
+            note.write_text("Our plan relies on the finding in 10.1126/science.1256151.\n\nHistorically retracted 10.1126/science.1256151.", encoding="utf-8")
+            reader = Mock()
+            reader.assess.side_effect = lambda txt, **kw: ("historical", {}) if "Historically" in txt else ("dependent", {})
+            scan(notes, state, SNAP, lambda: reader)
+            findings = audit(state)["workspace"]["findings"]
+            dep = next(f for f in findings if f["label"] == "dependent")
+            mark(state, dep["id"], True)
+            # Re-scan with snapshot missing the DOI -> forces unresolved/unverified retention.
+            res = scan(notes, state, bad_snap, lambda: reader)
+            self.assertEqual(res["unresolved"], ["10.1126/science.1256151"])
+            self.assertIn("[x] Review (dependent)", reading_copy(state))
+            sc_text = sidecars(state, notes, out).read_text(encoding="utf-8")
+            self.assertIn("[!note] HISTORICAL", sc_text)
+            self.assertIn("[!danger] CRITICAL", sc_text)

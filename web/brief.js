@@ -58,7 +58,8 @@ el("brief").onclick=()=>{
   }
   for(const issue of report.unresolved||[])lines.push("Unresolved: "+issue.doi+" | lines "+issue.lines.join(", ")+" | "+issue.reason);
   if(report.trace){
-    lines.push("","## Bibliography investigation","Inspect in-text citations to determine reliance.");
+    const hasChains=(report.trace.sources||[]).some(s=>s.chains?.length);
+    lines.push("","## Bibliography investigation",hasChains?"Semantic Scholar citation context and 2-hop reliance audit.":"Inspect in-text citations to determine reliance.");
     for(const row of traceRows(report.trace))lines.push(row.text+(row.doi?" | https://doi.org/"+row.doi:""));
     lines.push("","```mermaid","flowchart LR");
     let edge=0;

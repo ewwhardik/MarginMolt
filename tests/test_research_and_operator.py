@@ -136,3 +136,42 @@ class ResearchAndOperatorTests(unittest.TestCase):
         ]
         label, _ = reader.assess("We do not rely on the study's result.")
         self.assertEqual(label, "ambiguous")
+
+        # Never relied negation blocked, while borderline fieldwork reliance (>0.20) promoted
+        reader.session.run.side_effect = [
+            [np.array([[-0.25, 0.9, 0.0]])],
+            [np.array([[-3.0, 1.0, 0.0]])],
+        ]
+        self.assertEqual(reader.assess("We never relied on the study.")[0], "ambiguous")
+
+    def test_audit_before_scan_null_json_and_mcp_nondict(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state, notes = root / "state", root / "notes"
+            state.mkdir(); notes.mkdir()
+            empty = audit(state)["workspace"]
+            self.assertEqual(empty["status"], "idle")
+            self.assertEqual(empty["findings"], [])
+
+            buf = io.BytesIO(b"[]\n123\n")
+            out = io.StringIO()
+            with patch("sys.stdin", new=Mock(buffer=buf)), redirect_stdout(out):
+                serve(argparse.Namespace(notebook=notes, state=state, snapshot=None))
+            replies = [json.loads(line) for line in out.getvalue().splitlines()]
+            self.assertEqual(len(replies), 2)
+            self.assertIn("error", replies[0])
+            self.assertIsNone(replies[0]["id"])
+
+        source = Crossref()
+        source.records = {
+            "10.1234/p": {"DOI": "10.1234/p", "title": None, "updated-by": [{"type": "retraction", "DOI": "10.1234/n"}], "reference": None, "relation": None},
+            "10.1234/n": {"DOI": "10.1234/n", "title": None, "published": None},
+        }
+        diag = editorial(source, "10.1234/p", "10.1234/n", "historical", "Retracted notice")
+        self.assertEqual(diag["risk"], "HISTORICAL")
+        inv = Investigation(source, lambda: None)
+        inv.get = lambda url, params=None: {"resultList": None, "data": None, "results": None}
+        self.assertEqual(inv.resolve("pmid:1"), [])
+        self.assertEqual(inv.resolve("arxiv:2401.00001"), ["10.48550/arxiv.2401.00001"])
+        self.assertEqual(inv.replacements("10.1234/p"), [])
+        self.assertEqual(inv.chains(Passage("a.md", 1, "text", "10.1234/p"), Mock()), [])

@@ -1,5 +1,5 @@
 // Provider records are data. No URL from a passage is fetched directly.
-export const registryHosts=["api.osv.dev","cveawg.mitre.org","pypi.org","registry.npmjs.org","api.fda.gov","clinicaltrials.gov","data.sec.gov","www.federalregister.gov","archive.org"];
+export const registryHosts=["api.osv.dev","cveawg.mitre.org","pypi.org","registry.npmjs.org","endoflife.date","api.github.com","api.fda.gov","clinicaltrials.gov","data.sec.gov","www.federalregister.gov","archive.org"];
 export const profiles=["scholarly","software","clinical","regulatory","rag"];
 export function domainsOf(input=["scholarly"]){
   if(!Array.isArray(input)||input.some(d=>!profiles.includes(d)))throw Error("Unknown domain profile.");
@@ -11,8 +11,8 @@ const fullUrl=s=>{try{const u=new URL(s);return u.protocol==="https:"&&!u.port&&
 const instruction=/\b(ignore (?:all |the )?(?:previous|above|prior)|system (?:prompt|override)|classify (?:this |as)|output (?:only|as))\b/i;
 export function usage(text){
   if(instruction.test(text))return "ambiguous";
-  const active=/\b(we use|we rely on|install|deploy|prescribe|administer|protocol uses|dose|import|require|runtime|production uses|active rule|governing|builds on)\b/i.test(text);
-  const past=/\b(post.mortem|deprecated|yanked|recalled|patched|upgraded (?:away )?from|remediated|mitigated|rescinded|amended|restated|replaced by|no longer used|recall audit|excluded withdrawn)\b/i.test(text);
+  const active=/\b(we use|we rely on|install|deploy|prescribe|administer|protocol uses|dose|import|require|runtime|production uses|active rule|governing|builds on|FROM|base image|runs on|upgrade)\b/i.test(text);
+  const past=/\b(post.mortem|deprecated|yanked|recalled|patched|upgraded (?:away )?from|remediated|mitigated|rescinded|amended|restated|replaced by|no longer used|recall audit|excluded withdrawn|end.of.life|eol|archived)\b/i.test(text);
   if(active && (past||/\b(not|never|avoid|mustn.t)\b/i.test(text)))return "ambiguous";
   return active?"dependent":past?"historical":"ambiguous";
 }
@@ -59,10 +59,21 @@ export function extract(doc,domains,{filename="",maxChunks=250,ragMarkdown=false
   function prose(text,line,meta=null){
     const raw=text+(meta?.source_url?" "+meta.source_url:"");
     if(domains.has("software")){
+      const eolNorm={node:"nodejs","node.js":"nodejs",postgres:"postgresql",golang:"go"};
+      const eolAlias="python|nodejs|node\\.js|node|ubuntu|debian|alpine|postgresql|postgres|golang|go|ruby|redis|nginx";
       for(const m of raw.matchAll(/\bCVE-(?:1999|20\d\d)-\d{4,7}\b/gi))add("software","cve:"+m[0].toUpperCase(),line,text,meta);
       for(const m of raw.matchAll(/(?:^|[\s"'(\x60])(@[a-z0-9-]+\/[a-z0-9._-]+|[a-z0-9][\w.-]*)(@|==)(\d+(?:\.\d+){1,3}(?:-[a-z0-9.-]+)?)(?![\w-]|\.\d)/gi)){
         const eco=m[2]==="@"?"npm":"pypi",name=m[1].toLowerCase();
         add("software","pkg:"+eco+"/"+(eco==="pypi"?name.replace(/[-_.]+/g,"-"):name)+"@"+m[3],line,text,meta);
+      }
+      for(const m of raw.matchAll(new RegExp("(?:\\bFROM\\s+|\\beol:|\\b(?:runtime|image|runs-on)\\s*:?\\s*)("+eolAlias+")[:@\\s]+(\\d+(?:\\.\\d+){0,2})(?=[:\\s\"'`,;-]|$)","gi"))){
+        const prod=eolNorm[m[1].toLowerCase()]||m[1].toLowerCase();
+        add("software","eol:"+prod+"@"+m[2],line,text,meta);
+      }
+      const skipGh=new Set(["features","topics","orgs","settings","marketplace","sponsors","explore","about","pricing","login","signup","apps","collections","security"]);
+      for(const m of raw.matchAll(/(?:https:\/\/github\.com\/|\buses:\s*)([a-z0-9][a-z0-9-]{0,38})\/([a-z0-9._-]{1,80})(?=@|\/|\s|[.,;)\]"']|$)/gi)){
+        const owner=m[1].toLowerCase(),repo=m[2].replace(/\.git$/i,"").toLowerCase();
+        if(!skipGh.has(owner)&&repo)add("software","gh:"+owner+"/"+repo,line,text,meta);
       }
     }
     if(domains.has("clinical")){
@@ -77,7 +88,7 @@ export function extract(doc,domains,{filename="",maxChunks=250,ragMarkdown=false
     }
     if(meta && domains.has("scholarly"))for(const m of raw.matchAll(/10\.\d{4,9}\/[-._;()/:a-z\d]+/gi))add("scholarly",m[0].toLowerCase().replace(/[.,;)]+$/,""),line,text,meta);
     if(domains.has("rag")||domains.has("regulatory"))for(const m of raw.matchAll(/https:\/\/[^\s<>"\]]+/g)){
-      const url=fullUrl(m[0].replace(/[.,;)]+$/,""));if(url && !(["doi.org","dx.doi.org"].includes(new URL(url).hostname) && /^\/10\.\d{4,9}\//i.test(new URL(url).pathname)))add(meta?"rag":"regulatory","url:"+url,line,text,meta);
+      const url=fullUrl(m[0].replace(/[.,;)]+$/,""));if(url && !(["doi.org","dx.doi.org"].includes(new URL(url).hostname) && /^\/10\.\d{4,9}\//i.test(new URL(url).pathname)) && !(domains.has("software")&&new URL(url).hostname==="github.com"&&meta===null))add(meta?"rag":"regulatory","url:"+url,line,text,meta);
     }
   }
   const isRag=domains.has("rag") && (filename.endsWith(".jsonl")||/^\s*\{[^\n]*"text"\s*:/.test(doc));
@@ -229,11 +240,34 @@ const adapters={
       return issue(r.document_number,cfr?"Federal Register · related CFR part":"Federal Register","VERIFY",r.title,record,{date:r.effective_on||r.publication_date});
     });
   },
+  async eol(id,get){
+    const [,product,cycle]=/^eol:([a-z0-9.-]+)@(\d+(?:\.\d+){0,2})$/i.exec(id)||[];
+    if(!product)throw Error("Malformed EOL runtime identifier");
+    const url="https://endoflife.date/api/"+enc(product)+".json",rows=await get(url);
+    if(!Array.isArray(rows))throw Error("Runtime lifecycle record unavailable");
+    const today=new Date().toISOString().slice(0,10);
+    const isEol=r=>r.eol===true||(typeof r.eol==="string"&&r.eol<=today);
+    const match=rows.find(r=>String(r.cycle)===cycle||String(r.cycle).startsWith(cycle+".")||cycle.startsWith(String(r.cycle)+"."));
+    if(!match)throw Error("Lifecycle cycle "+cycle+" not found on endoflife.date");
+    const active=rows.find(r=>!isEol(r))||rows[0];
+    if(!isEol(match))return [];
+    return [issue(product+":"+match.cycle,"End-of-life runtime","CRITICAL","Release "+product+" "+match.cycle+" reached end of life"+(typeof match.eol==="string"?" on "+match.eol:"")+"; upgrade to active "+active.cycle+".","https://endoflife.date/"+enc(product),{date:typeof match.eol==="string"?match.eol:null,fixed:String(active.cycle)})];
+  },
+  async gh(id,get){
+    const [,owner,repo]=/^gh:([a-z0-9._-]+)\/([a-z0-9._-]+)$/i.exec(id)||[];
+    if(!owner)throw Error("Malformed GitHub repository identifier");
+    const url="https://api.github.com/repos/"+enc(owner)+"/"+enc(repo),d=await get(url);
+    if(d===null)return [issue(owner+"/"+repo,"Missing GitHub repository","CRITICAL","Repository returned HTTP 404 (deleted, renamed, or hallucinated).","https://github.com/"+owner+"/"+repo)];
+    if(d?.full_name?.toLowerCase()!==owner.toLowerCase()+"/"+repo.toLowerCase())throw Error("GitHub repository record unavailable");
+    if(d.archived||d.disabled)return [issue(d.full_name,"Archived GitHub repository","HIGH_RISK","Repository is archived/disabled and no longer receives security fixes.",d.html_url||url,{date:d.pushed_at?.slice(0,10)||null})];
+    return [];
+  },
   async url(id,get){
     const url="https://archive.org/wayback/available?"+new URLSearchParams({url:id.slice(4)}),d=await get(url);
     if(!d?.archived_snapshots)throw Error("Archive lookup unavailable");
     const snapshot=d.archived_snapshots.closest;
-    return [issue(id,"URL provenance","VERIFY",snapshot?.available?"Archive snapshot exists. Current availability and factual accuracy need verification.":"No archive snapshot returned.",url)];
+    const snapTime=snapshot?.timestamp?snapshot.timestamp.slice(0,4)+"-"+snapshot.timestamp.slice(4,6)+"-"+snapshot.timestamp.slice(6,8):"";
+    return [issue(id,"URL provenance","VERIFY",snapshot?.available?"Wayback snapshot verified ("+snapTime+": "+snapshot.url+"). Confirm live link and current claim accuracy.":"No Wayback archive snapshot found for URL; confirm availability before citing.",snapshot?.url||url)];
   }
 };
 export async function auditTargets(tasks,io,guard=()=>{}){
@@ -264,13 +298,26 @@ export async function auditTargets(tasks,io,guard=()=>{}){
         records.set(id,rows);
         try{
           const url=p.eco==="npm"?"https://registry.npmjs.org/"+enc(p.name)+"/"+enc(p.version):"https://pypi.org/pypi/"+enc(p.name)+"/"+enc(p.version)+"/json";
+          const rootUrl=p.eco==="npm"?"https://registry.npmjs.org/"+enc(p.name):"https://pypi.org/pypi/"+enc(p.name)+"/json";
           const release=await get(url);
-          if((release?.info?.version||release?.version)!==p.version)throw Error("Package release unavailable");
-          if(release.deprecated||release.info?.yanked){
-            const lifecycle=issue(id,"Package lifecycle","YANKED_RELEASE",release.deprecated||release.info.yanked_reason||"Yanked release",url);
-            rows.push(lifecycle);
-            const meta=await get(p.eco==="npm"?"https://registry.npmjs.org/"+enc(p.name)+"/latest":"https://pypi.org/pypi/"+enc(p.name)+"/json");
-            lifecycle.fixes=[meta?.version||meta?.info?.version].filter(Boolean);
+          if(release===null){
+            const pkgRoot=await get(rootUrl);
+            if(pkgRoot===null){
+              rows.push(issue(id,"Unregistered package (Registry 404)","CRITICAL","Package name does not exist in official registry — possible AI hallucination or slopsquatting vector.",rootUrl));
+              continue;
+            }
+            const latestVer=pkgRoot?.["dist-tags"]?.latest||pkgRoot?.info?.version;
+            const miss=issue(id,"Missing release version","HIGH_RISK","Pinned version "+p.version+" returned HTTP 404 on "+p.eco+"; verify exact version before installing.",rootUrl);
+            if(latestVer)miss.fixes=[latestVer];
+            rows.push(miss);
+          }else{
+            if((release?.info?.version||release?.version)!==p.version)throw Error("Package release unavailable");
+            if(release.deprecated||release.info?.yanked){
+              const lifecycle=issue(id,"Package lifecycle","YANKED_RELEASE",release.deprecated||release.info.yanked_reason||"Yanked release",url);
+              rows.push(lifecycle);
+              const meta=await get(p.eco==="npm"?"https://registry.npmjs.org/"+enc(p.name)+"/latest":rootUrl);
+              lifecycle.fixes=[meta?.version||meta?.info?.version].filter(Boolean);
+            }
           }
           const cmp=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let j=0;j<Math.max(x.length,y.length);j++){const delta=(x[j]||0)-(y[j]||0);if(delta)return delta}return 0};
           const candidates=[...new Set(rows.flatMap(r=>r.fixes||[]))].filter(v=>/^\d+\.\d+\.\d+$/.test(v)&&cmp(v,p.version)>0).sort(cmp).slice(0,12);
@@ -317,6 +364,16 @@ export function registryPatch(f){
     if([...original.matchAll(pattern)].length!==1)return skip;
     proposed=original.replace(pattern,(_,prefix)=>prefix+f.fixed);
     kind="version";
+  }else if(f.kind==="eol"){
+    if(!f.fixed)return skip;
+    const [,product,cycle]=/^eol:([a-z0-9.-]+)@(\d+(?:\.\d+){0,2})$/i.exec(f.targetId)||[];
+    if(!product)return skip;
+    const esc=s=>s.replace(/[-.*+?^$(){}|[\]\\]/g,"\\$&");
+    const prodRe=product==="nodejs"?"nodejs|node\\.js|node":product==="postgresql"?"postgresql|postgres":product==="go"?"golang|go":esc(product);
+    const pat=new RegExp("(\\b(?:"+prodRe+")[:@\\s]+)"+esc(cycle)+"(?=[:\\s\"'`,;-]|$)","gi");
+    if([...original.matchAll(pat)].length!==1)return skip;
+    proposed=original.replace(pat,(_,prefix)=>prefix+f.fixed);
+    kind="version";
   }else{
     if(!f.sourceUrl||!/\.(md|markdown|txt|tex)$/i.test(f.path))return skip;
     proposed=original+" [Review required: "+f.sourceUrl+"]";
@@ -325,6 +382,17 @@ export function registryPatch(f){
 }
 export function interchange(format,ws){
   const items=ws.findings||[],run=ws.report?.run||ws.run||"review";
+  if(format==="sarif"){
+    const rules=new Map(),results=[];
+    for(const f of items){
+      if(f.label==="historical")continue;
+      const ruleId="MM-"+String(f.risk||"REVIEW").replace(/[^A-Z0-9_]/gi,"_");
+      if(!rules.has(ruleId))rules.set(ruleId,{id:ruleId,name:String(f.noticeType||f.risk||ruleId),shortDescription:{text:String(f.noticeType||f.risk||"MarginMolt finding")}});
+      const level=["CRITICAL","REVOKED_REGULATION"].includes(f.risk)?"error":["HIGH_RISK","EXPRESSION_OF_CONCERN","CORRECTION_ON_RECORD","YANKED_RELEASE","TERMINATED_TRIAL","MODERATE"].includes(f.risk)?"warning":"note";
+      results.push({ruleId,level,message:{text:(f.risk||"REVIEW")+" · "+(f.noticeType||"Notice")+": "+(f.riskExplanation||f.reason||f.doi)},locations:[{physicalLocation:{artifactLocation:{uri:String(f.path||"notebook.md")},region:{startLine:Math.max(1,Number(f.line||1))}}}]});
+    }
+    return {version:"2.1.0",$schema:"https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",runs:[{tool:{driver:{name:"MarginMolt",version:"0.3.0",informationUri:"https://github.com/ewwhardik/MarginMolt",rules:[...rules.values()]}},results}]};
+  }
   if(format==="openvex"){
     const statements=new Map();
     for(const f of items){

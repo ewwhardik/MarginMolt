@@ -14,27 +14,83 @@
 </div><div id="receipt" class="banner" hidden></div><div id="error" role="alert" class="banner" hidden></div><div class="sr" role="status" id="feedback"></div>
 
 <section id="workspace" class="tab-panel" tabindex="-1">
-<div class="section-title"><div class="section-head-group"><span class="section-kicker">01 · Manuscript &amp; Citation Input Studio</span><h2>Input your research material</h2></div><span class="health" id="connection">Connecting</span></div>
 <div class="workspace-stack">
 <aside id="changes" class="banner" aria-live="polite" hidden></aside>
 
-<!-- DEDICATED FULL-WIDTH INPUT STUDIO SECTION -->
+<!-- SECTION 01: SCENARIO WORKFLOWS & AUDIT PROFILES -->
+<section class="ui-section scroll-reveal" id="sec-profiles" aria-labelledby="sec-profiles-title">
+  <div class="section-title">
+    <div class="section-head-group">
+      <span class="section-kicker">01 · Audit Workflows &amp; Coverage</span>
+      <h2 id="sec-profiles-title">Choose what you are verifying</h2>
+      <p class="section-sub">Pick a focused verification domain or audit mixed prose, code manifests, Dockerfiles, filings, and RAG chunks together.</p>
+    </div>
+    <div class="profile-toolbar">
+      <span class="health" id="connection">Connecting</span>
+      <select id="domain-profile" aria-label="Audit profile"><option value="scholarly">Research &amp; AI drafts</option><option value="all">All domains</option><option value="software">Software &amp; containers</option><option value="clinical">Clinical &amp; FDA</option><option value="regulatory">Finance &amp; regulation</option><option value="rag">RAG &amp; policy</option></select>
+      <button type="button" id="profile-example" class="subtle">Load profile example</button>
+    </div>
+  </div>
+  <div class="profile-grid" id="profile-cards" role="group" aria-label="Workflow scenario presets">
+    <button type="button" class="profile-card" data-profile="scholarly" aria-pressed="true">
+      <div class="profile-card-top"><span class="profile-code">01 · Literature</span></div>
+      <div><strong>Research &amp; AI drafts</strong><p>Check DOIs, LaTeX, BibTeX, PMIDs, and Perplexity/LLM drafts against retracted studies and 2-hop chains.</p></div>
+      <div class="profile-hosts">Crossref · OpenAlex · S2 · Keenable</div>
+    </button>
+    <button type="button" class="profile-card" data-profile="software" aria-pressed="false">
+      <div class="profile-card-top"><span class="profile-code">02 · Supply Chain</span></div>
+      <div><strong>AI code &amp; containers</strong><p>Catch OSV CVEs, yanked/404 slopsquatted npm &amp; PyPI packages, EOL runtimes, and archived GitHub repos.</p></div>
+      <div class="profile-hosts">OSV · npm · PyPI · endoflife.date · GitHub</div>
+    </button>
+    <button type="button" class="profile-card" data-profile="clinical" aria-pressed="false">
+      <div class="profile-card-top"><span class="profile-code">03 · Healthcare</span></div>
+      <div><strong>Clinical trials &amp; FDA</strong><p>Verify ClinicalTrials.gov protocol status and Class I drug or device recalls in clinical SOPs.</p></div>
+      <div class="profile-hosts">ClinicalTrials.gov · openFDA</div>
+    </button>
+    <button type="button" class="profile-card" data-profile="regulatory" aria-pressed="false">
+      <div class="profile-card-top"><span class="profile-code">04 · Governance</span></div>
+      <div><strong>SEC &amp; policy filings</strong><p>Screen SEC 8-K/10-K/A non-reliance notices, revoked Executive Orders, CFR rules, and archived URLs.</p></div>
+      <div class="profile-hosts">Federal Register · SEC EDGAR · Wayback</div>
+    </button>
+    <button type="button" class="profile-card" data-profile="rag" aria-pressed="false">
+      <div class="profile-card-top"><span class="profile-code">05 · Vector Gate</span></div>
+      <div><strong>RAG corpus quarantine</strong><p>Isolate prompt-injected retrieval chunks and unresolved citations across JSONL, CSV, YAML &amp; Markdown.</p></div>
+      <div class="profile-hosts">Injection guard + Quarantine manifest</div>
+    </button>
+    <button type="button" class="profile-card" data-profile="all" aria-pressed="false">
+      <div class="profile-card-top"><span class="profile-code">06 · Full Stack</span></div>
+      <div><strong>All domains combined</strong><p>Joint cross-domain audit across citations, packages, Dockerfiles, repos, filings, and URLs.</p></div>
+      <div class="profile-hosts">All 11 allowlisted live providers</div>
+    </button>
+  </div>
+</section>
+
+<!-- SECTION 02: DEDICATED INPUT STUDIO -->
+<section class="ui-section scroll-reveal" id="sec-studio" aria-labelledby="sec-studio-title">
+  <div class="section-title">
+    <div class="section-head-group">
+      <span class="section-kicker">02 · Input Studio</span>
+      <h2 id="sec-studio-title">Manuscript, manifest, or corpus</h2>
+    </div>
+    <div class="head-tools">
+      <button type="button" id="preset-sample" class="subtle">Sample</button>
+      <button type="button" id="preset-chain" class="subtle">2-hop .bib</button>
+      <button type="button" id="preset-multi" class="subtle">Multi-ID</button>
+      <button type="button" id="import" class="subtle">Browse files</button>
+      <button type="button" id="preset-clear" class="subtle">Clear all</button>
+      <input type="file" id="file" accept=".json,.jsonl,.toml,.txt,.csv,.yaml,.yml,.md,.markdown,.bib,.tex,.pdf,text/markdown,text/x-tex,application/pdf,text/plain" hidden>
+    </div>
+  </div>
+
 <article class="box workbench-box reveal" aria-label="Research input studio"><div class="box-inner">
   <div class="box-head">
     <div class="intake-tabs" role="tablist" aria-label="Choose input source">
-      <button type="button" id="intake-write" role="tab" aria-selected="true" aria-controls="panel-write">Markdown &amp; .bib</button>
+      <button type="button" id="intake-write" role="tab" aria-selected="true" aria-controls="panel-write">Markdown / Code &amp; .bib</button>
       <button type="button" id="intake-github" role="tab" aria-selected="false" aria-controls="panel-github">GitHub Raw URL <span id="url-active-dot" class="doc-badge" hidden>Active</span></button>
-      <button type="button" id="intake-upload" role="tab" aria-selected="false" aria-controls="panel-upload">Upload .md / .tex / .pdf / .bib</button>
+      <button type="button" id="intake-upload" role="tab" aria-selected="false" aria-controls="panel-upload">Upload Files</button>
       <button type="button" id="intake-watch" role="tab" aria-selected="false" aria-controls="panel-watch">Topic / ORCID Watch</button>
     </div>
-    <div class="head-tools">
-      <select id="domain-profile" aria-label="Audit profile"><option value="scholarly">Research</option><option value="all">All domains</option><option value="software">Software &amp; CVEs</option><option value="clinical">Clinical &amp; FDA</option><option value="regulatory">Finance &amp; regulation</option><option value="rag">RAG &amp; policy</option></select><button type="button" id="profile-example" class="subtle">Load profile example</button><button type="button" id="preset-sample" class="subtle">Sample</button>
-      <button type="button" id="preset-chain" class="subtle">2-hop .bib</button>
-      <button type="button" id="preset-multi" class="subtle">Multi-ID</button>
-      <button type="button" id="preset-clear" class="subtle">Clear all</button>
-      <button type="button" id="import" class="subtle">Browse files</button>
-      <input type="file" id="file" accept=".json,.jsonl,.toml,.txt,.csv,.yaml,.md,.markdown,.bib,.tex,.pdf,text/markdown,text/x-tex,application/pdf,text/plain" hidden>
-    </div>
+    <span class="meta" id="active-file-pill">Notebook.md</span>
   </div>
 
   <div class="studio-body">
@@ -42,7 +98,7 @@
     <div id="panel-write" role="tabpanel" aria-labelledby="intake-write">
       <div class="editor-toolbar">
         <div class="doc-subtabs">
-          <button type="button" id="tab-md" aria-pressed="true">Notebook.md</button>
+          <button type="button" id="tab-md" aria-pressed="true">Source draft</button>
           <button type="button" id="tab-bib" aria-pressed="false">Companion .bib <span id="bib-badge" class="doc-badge" hidden>0</span></button>
           <button type="button" id="tab-split" aria-pressed="false" title="Edit Markdown and Companion .bib side-by-side">Split view</button>
         </div>
@@ -53,11 +109,11 @@
       </div>
 
       <div id="dropzone" class="dropzone">
-        <div class="drop-overlay" aria-hidden="true">Drop .md, .tex, .pdf, or .bib file into Input Studio</div>
+        <div class="drop-overlay" aria-hidden="true">Drop .md, .tex, .pdf, package.json, Dockerfile, or .jsonl here</div>
         <div id="split-panes" class="split-panes" data-split="single">
           <div id="md-pane" class="editor-frame">
-            <div class="quick-insert" aria-label="Insert citation syntax">
-              <div class="quick-insert-left"><span class="qi-label">Insert citation</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" \cite{lacour2014}">+ \cite</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div>
+            <div class="quick-insert" aria-label="Insert citation or artifact syntax">
+              <div class="quick-insert-left"><span class="qi-label">Quick insert</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert="&#10;Production uses lodash@4.17.15.">+ npm</button><button type="button" class="chip-btn" data-insert="&#10;FROM python:3.8-slim">+ Dockerfile</button><button type="button" class="chip-btn" data-insert="&#10;Uses https://github.com/atom/atom">+ GitHub repo</button><button type="button" class="chip-btn" data-insert="&#10;Protocol uses NCT03515551.">+ NCT</button><button type="button" class="chip-btn" data-insert="&#10;Builds on CIK:320193.">+ SEC CIK</button><button type="button" class="chip-btn" data-insert=" \cite{lacour2014}">+ \cite</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button></div>
               <span class="cursor-pill" id="active-line-badge">Ln 1</span>
             </div>
             <label for="editor" class="sr" id="editor-label">Notebook.md / Manuscript.tex</label>
@@ -141,8 +197,19 @@
     </div>
   </div>
 
-  <!-- 3-COLUMN PARAMETERS & EXECUTION DECK -->
-  <div class="config-deck">
+  </div>
+</div></article>
+</section>
+
+<!-- SECTION 03: DEDICATED SAFEGUARDS, EXECUTION & AGENT MCP GUARDRAIL -->
+<section class="ui-section scroll-reveal" id="sec-controls" aria-labelledby="sec-controls-title">
+  <div class="section-title">
+    <div class="section-head-group">
+      <span class="section-kicker">03 · Safeguards &amp; Launchpad</span>
+      <h2 id="sec-controls-title">Scope, classifier &amp; agent firewall</h2>
+    </div>
+  </div>
+  <div class="config-deck-standalone">
     <div class="deck-card">
       <span class="control-label" id="scope-label">Review scope <span class="opt-pill">Depth</span></span>
       <select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select>
@@ -164,6 +231,11 @@
         </div>
       </details>
       <p class="disclosure" id="privacy-note">Crossref receives DOIs. Workers AI and enabled fallback receive matched citation passages for classification.</p>
+      <details class="mcp-box">
+        <summary style="cursor:pointer;font:600 12px/1.3 var(--sans);color:var(--accent-2)">Protect Claude / Cursor via MCP (`verify_agent_plan`)</summary>
+        <pre class="mcp-pre">{"mcpServers":{"marginmolt":{"command":"marginmolt","args":["mcp",".","--state",".marginmolt"]}}}</pre>
+        <button type="button" id="copy-mcp" class="subtle">Copy MCP config</button>
+      </details>
     </div>
 
     <div class="deck-card">
@@ -175,10 +247,17 @@
       <div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div>
     </div>
   </div>
-</div></article>
+</section>
 
-<!-- TIER 2: DEDICATED LIVE EXECUTION OBSERVATORY -->
-<div class="section-head-group" style="margin-top:8px"><span class="section-kicker">02 · Live Execution Telemetry &amp; Audit Stream</span></div>
+<!-- SECTION 04: DEDICATED LIVE EXECUTION OBSERVATORY -->
+<section class="ui-section scroll-reveal" id="sec-observatory" aria-labelledby="sec-observatory-title">
+  <div class="section-title">
+    <div class="section-head-group">
+      <span class="section-kicker">04 · Execution Observatory</span>
+      <h2 id="sec-observatory-title">Live telemetry &amp; audit stream</h2>
+    </div>
+    <span class="meta">Real-time calls &amp; usage</span>
+  </div>
 <article class="box activity-box reveal" aria-label="Live activity"><div class="box-inner">
   <div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div>
   <div class="activity-grid">
@@ -194,10 +273,11 @@
   </div>
   <div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div>
 </div></article>
+</section>
 </div>
 </section>
 
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row" style="gap:8px;flex-wrap:wrap"><span id="find-count" class="meta"></span><button class="btn quiet" id="vex-export">Download OpenVEX</button><button class="btn quiet" id="rag-export">Quarantine manifest</button><button class="btn quiet" id="patch-export" disabled>Download .diff patch ↓</button><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row" style="gap:8px;flex-wrap:wrap"><span id="find-count" class="meta"></span><button class="btn quiet" id="vex-export">Download OpenVEX</button><button class="btn quiet" id="rag-export">Quarantine manifest</button><button class="btn quiet" id="sarif-export" disabled>Download SARIF 2.1</button><button class="btn quiet" id="patch-export" disabled>Download .diff patch ↓</button><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
 <div class="evidence-summary"><div class="sum-card"><span>Needs review</span><strong id="sum-open">0</strong></div><div class="sum-card"><span>Critical empirical</span><strong id="sum-critical">0</strong></div><div class="sum-card"><span>Upstream chain flags</span><strong id="sum-chains">0</strong></div><div class="sum-card"><span>Reviewed</span><strong id="sum-done">0</strong></div></div>
 <article class="box" id="reference-box" hidden><div class="box-inner"><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">2-hop citation blast radius</span></div><div class="reference-body" id="reference-body"></div></div></article><article class="box"><div class="box-inner"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><div class="empty-panel" id="finding-empty"><p class="empty" id="finding-empty-text" style="padding:0">Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.</p><button type="button" class="subtle" id="empty-run-demo">Run sample demo ↗</button></div></div></article></section>
 <section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Execution log</span><h2>Audit trail</h2></div><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
@@ -373,9 +453,9 @@ function analyzeInputs(){
   flush();
 
   const extraTargets=new Set();
-  for(const m of text.matchAll(/\bCVE-(?:1999|20\d\d)-\d{4,7}\b|(?:^|[\s"'`\x28])(@?[a-z0-9][a-z0-9._/-]*(?:@|==)\d+(?:\.\d+){1,3})|\bNCT\d{8}\b|\[fda-(?:drug|device):[^\]]+\]|\bCIK[:\s]*\d{1,10}\b|\bFR Doc\.?\s*\d{4}-\d{3,6}\b/gi)){
+  for(const m of text.matchAll(/\bCVE-(?:1999|20\d\d)-\d{4,7}\b|(?:^|[\s"'`\x28])(@?[a-z0-9][a-z0-9._/-]*(?:@|==)\d+(?:\.\d+){1,3})|\bFROM\s+(?:python|nodejs?|ubuntu|debian|alpine|postgres(?:ql)?|golang|go|ruby):\d+(?:\.\d+){0,2}|https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9._-]+|\bNCT\d{8}\b|\[fda-(?:drug|device):[^\]]+\]|\bCIK[:\s]*\d{1,10}\b|\bFR Doc\.?\s*\d{4}-\d{3,6}\b/gi)){
     extraTargets.add((m[1]||m[0]).trim());
-    if(/\b(?:CVE-|lodash|@|==)/i.test(m[0]))specials.add("Software");
+    if(/\b(?:CVE-|FROM|@|==)|github\.com/i.test(m[0]))specials.add("Software & Infra");
     else if(/\bNCT|\[fda-/i.test(m[0]))specials.add("Clinical");
     else specials.add("Regulatory");
   }
@@ -530,8 +610,8 @@ function writeFindings(findings){
      for(const sig of item.signals){const sp=node("span",sig.replaceAll("_"," "),"sig-pill");sp.dataset.sig=sig;sr.append(sp);}
      box.append(sr);
    }
-   if(item.retractionReason)box.append(node("small","Reason: "+item.retractionReason));
-   if(item.noticeTitle)box.append(node("small",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));
+   if(item.retractionReason && item.retractionReason!==item.riskExplanation)box.append(node("small","Reason: "+item.retractionReason));
+   if(item.noticeTitle && item.noticeTitle!==item.noticeType)box.append(node("small",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));
    li.append(box);
  } else if(item.noticeTitle){li.append(node("p",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));}
  if(item.fixed)li.append(node("div","Verified upgrade · "+item.fixed,"sig-pill"));
@@ -593,23 +673,32 @@ let inputFilename="";
 const allDomains=["scholarly","software","clinical","regulatory","rag"];
 const selectedDomains=()=>el("domain-profile").value==="all"?allDomains:[el("domain-profile").value];
 const examples={
- all:"Our study relies on https://doi.org/10.1126/science.1256151.\n\nProduction uses lodash@4.17.15.\n\nProtocol uses NCT03515551.\n\nOur policy uses FR Doc. 2021-01766 as a governing rule.",
- software:"Production uses lodash@4.17.15.\n\nPost-mortem for CVE-2021-44228.",
+ all:"Our study relies on https://doi.org/10.1126/science.1256151.\n\nProduction uses lodash@4.17.15.\n\nFROM python:3.8-slim\n\nProtocol uses NCT03515551.\n\nOur policy uses FR Doc. 2021-01766 as a governing rule.",
+ software:"Production uses lodash@4.17.15.\n\nFROM python:3.8-slim\n\nPost-mortem for CVE-2021-44228.",
  clinical:"Protocol uses NCT03515551.\n\nRecall audit [fda-drug: valsartan].",
  regulatory:"Our policy uses FR Doc. 2021-01766 as a governing rule.\n\nOur memo builds on CIK:320193. Verify its latest amended disclosures.",
  rag:[{id:"claim",text:"Our model relies on the finding.",source:"https://doi.org/10.1126/science.1256151"},{id:"sdk",text:"Production uses lodash@4.17.15"},{id:"trial",text:"Protocol uses NCT03515551"},{id:"local",text:"Weekly meeting notes."}].map(x=>JSON.stringify(x)).join("\n")
 };
+for(const card of document.querySelectorAll(".profile-card")){
+ card.onclick=()=>{if(el("domain-profile").disabled)return;el("domain-profile").value=card.dataset.profile;el("domain-profile").dispatchEvent(new Event("change"));};
+}
+el("copy-mcp").onclick=async()=>{const cfg=JSON.stringify({mcpServers:{marginmolt:{command:"marginmolt",args:["mcp",".","--state",".marginmolt"]}}},null,2);try{await navigator.clipboard.writeText(cfg);showToast("Copied Cursor / Claude MCP configuration");}catch{showToast("MCP command: marginmolt mcp . --state .marginmolt");}};
 el("profile-example").onclick=()=>{const profile=el("domain-profile").value;el("editor").value=examples[profile]||DEMO_NOTEBOOK;inputFilename=profile==="rag"?"chunks.jsonl":"";el("source-url").value="";el("editor").dispatchEvent(new Event("input"));};
-for(const [id,format] of [["vex-export","openvex"],["rag-export","quarantine"]])el(id).onclick=()=>{
- if(!ui.state?.report)return;const blob=new Blob([JSON.stringify(interchange(format,ui.state),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=format==="openvex"?"OpenVEX.json":"quarantine-manifest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+for(const [id,format,fname] of [["vex-export","openvex","OpenVEX.json"],["rag-export","quarantine","quarantine-manifest.json"],["sarif-export","sarif","marginmolt.sarif.json"]])el(id).onclick=()=>{
+ if(!ui.state?.report)return;const blob=new Blob([JSON.stringify(interchange(format,ui.state),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 /* RESEARCH_BRIEF */
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  analyzeInputs();
+ const prof=el("domain-profile").value;
+ for(const card of document.querySelectorAll(".profile-card")){card.setAttribute("aria-pressed",String(card.dataset.profile===prof));card.disabled=!ready||running||ui.busy;}
+ if(el("active-file-pill"))el("active-file-pill").textContent=inputFilename||"Notebook.md";
  el("profile-example").disabled=el("domain-profile").disabled=!ready||running||ui.busy;el("rag-export").disabled=!s?.report?.chunks?.length;
  el("vex-export").disabled=!s?.report||!s.findings?.some(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory");
+ el("sarif-export").disabled=!s?.report||!(s.findings||[]).some(f=>f.label!=="historical");
  el("vex-export").title=el("vex-export").disabled?"Available after a verified package advisory":"Download verified package impact statements";
  el("rag-export").title=el("rag-export").disabled?"Available after a corpus audit":"Download chunk decisions";
+ el("sarif-export").title=el("sarif-export").disabled?"Available after open findings":"Download OASIS SARIF 2.1.0 for GitHub Code Scanning";
  el("source-url").disabled=el("depth").disabled=el("allow-groq").disabled=!ready||ui.busy||running;
  for(const b of document.querySelectorAll("[data-depth]"))b.disabled=!ready||ui.busy||running;
  el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!!ui.validationError||!!ui.urlError||(!el("source-url").value.trim()&&!el("editor").value.trim());
@@ -875,13 +964,19 @@ if("ResizeObserver" in window){
 }
 if(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
   document.addEventListener("pointermove",e=>{
-    const card=e.target?.closest?.(".box-inner,.deck-card,.sum-card");
+    const card=e.target?.closest?.(".box-inner,.deck-card,.sum-card,.profile-card");
     if(!card)return;
     const r=card.getBoundingClientRect();
     card.style.setProperty("--mx",(e.clientX-r.left)+"px");
     card.style.setProperty("--my",(e.clientY-r.top)+"px");
   },{passive:true});
 }
+if("IntersectionObserver" in window && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+  const io=new IntersectionObserver(entries=>{
+    for(const en of entries){if(en.isIntersecting){en.target.classList.add("is-visible");io.unobserve(en.target);}}
+  },{threshold:.06});
+  document.querySelectorAll(".scroll-reveal").forEach(n=>io.observe(n));
+}else{document.querySelectorAll(".scroll-reveal").forEach(n=>n.classList.add("is-visible"));}
 
 const commands=[
   {label:"Run live sample demo",keys:"Demo",act:()=>!el("demo").disabled&&el("demo").click()},

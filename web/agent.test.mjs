@@ -830,3 +830,35 @@ test('non-scholarly review state survives line shifts and SEC EDGAR sends contac
   assert.equal(s.findings.length,1);
   assert.equal(s.findings[0].noticeType,'SEC 8-K 4.02');
 });
+
+test('hallucinated 404 packages, endoflife.date runtimes, archived GitHub repos, claim-abstract overlap, and SARIF 2.1.0 export',async()=>{
+  const {extract,auditTargets,interchange}=await import('../marginmolt/registry.mjs');
+  const {computeSignals}=await import('./research.mjs');
+  const doc='FROM python:3.8-slim\nRUN npm install ghost-hallucinated-pkg@1.0.0\nUses https://github.com/old-org/retired-sdk';
+  const parsed=extract(doc,new Set(['software']),{filename:'Dockerfile'});
+  assert.ok(parsed.tasks.some(t=>t.targetId==='eol:python@3.8'));
+  assert.ok(parsed.tasks.some(t=>t.targetId==='pkg:npm/ghost-hallucinated-pkg@1.0.0'));
+  assert.ok(parsed.tasks.some(t=>t.targetId==='gh:old-org/retired-sdk'));
+  const io={
+    postJson:async()=>JSON.stringify({results:[{}]}),
+    fetchText:async u=>{
+      if(u.hostname==='registry.npmjs.org')return null;
+      if(u.hostname==='endoflife.date')return JSON.stringify([{cycle:'3.13',eol:'2029-10-01'},{cycle:'3.8',eol:'2024-10-07'}]);
+      if(u.hostname==='api.github.com')return JSON.stringify({full_name:'old-org/retired-sdk',archived:true,html_url:'https://github.com/old-org/retired-sdk',pushed_at:'2021-01-01T00:00:00Z'});
+      throw Error('Unexpected '+u.toString());
+    }
+  };
+  const res=await auditTargets(parsed.tasks,io);
+  assert.equal(res.unresolved.length,0);
+  const byId=Object.fromEntries(res.findings.map(f=>[f.kind,f]));
+  assert.equal(byId.pkg.noticeType,'Unregistered package (Registry 404)');
+  assert.equal(byId.pkg.risk,'CRITICAL');
+  assert.equal(byId.eol.fixed,'3.13');
+  assert.equal(byId.eol.safePatch.proposed,'FROM python:3.13-slim');
+  assert.equal(byId.gh.noticeType,'Archived GitHub repository');
+  const sarif=interchange('sarif',{findings:res.findings,report:{run:'t1'}});
+  assert.equal(sarif.version,'2.1.0');
+  assert.equal(sarif.runs[0].results.length,3);
+  const sigs=computeSignals({label:'dependent',quote:'Our model increases astrophysics gamma ray flux tenfold cleanly.'},{title:['Urban Politics Survey'],abstract:'Door-to-door canvassing attitudes study.'});
+  assert.ok(sigs.includes('CLAIM_ABSTRACT_LOW_OVERLAP'));
+});

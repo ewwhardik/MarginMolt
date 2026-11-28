@@ -175,3 +175,32 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(len(pr["comments"]), 1)
             self.assertIn("```suggestion\nurllib3==2.0.7\n```", pr["comments"][0]["body"])
             self.assertEqual(mock_bridge.call_args.args[0]["documents"][1]["filename"], "1/requirements.txt")
+
+    def test_eol_github_slopsquat_sarif_and_mcp_verify_agent_plan(self):
+        from marginmolt.mcp import _run_tool
+        from marginmolt.operator import compute_signals
+
+        io = Mock()
+        io.post_json.return_value = {"results": [{}]}
+        io.get.side_effect = [
+            None, None,
+            [{"cycle": "3.13", "eol": "2029-10-01"}, {"cycle": "3.8", "eol": "2024-10-07"}],
+            {"full_name": "legacy/repo", "archived": True, "html_url": "https://github.com/legacy/repo"},
+        ]
+        plan_text = "FROM python:3.8-slim\nInstall totally-fake-ai-pkg==0.1.0 and https://github.com/legacy/repo"
+        out = self.run_doc(plan_text, ["software"], "Dockerfile", io)
+        self.assertEqual(out["unresolved"], [])
+        self.assertEqual({r["kind"] for r in out["findings"]}, {"pkg", "eol", "gh"})
+        sarif = bridge({"format": "sarif", "workspace": {"findings": out["findings"], "report": {"run": "ci-1"}}})
+        self.assertEqual(sarif["version"], "2.1.0")
+        self.assertEqual(len(sarif["runs"][0]["results"]), 3)
+
+        sigs = compute_signals({"label": "dependent", "quote": "Quantum photon entanglement raises battery charge voltage."}, {"title": ["Civic Engagement"], "abstract": "Doorstep political canvassing field experiment."})
+        self.assertIn("CLAIM_ABSTRACT_LOW_OVERLAP", sigs)
+
+        with patch("marginmolt.mcp.Investigation") as mock_inv:
+            mock_inv.return_value.post_json.return_value = {"results": [{}]}
+            mock_inv.return_value.get.side_effect = [None, None]
+            verdict = _run_tool("verify_agent_plan", {"plan_text": "pip install nonexistent-agent-pkg==1.0.0", "domains": ["software"]}, SimpleNamespace(notebook=Path("."), state=Path("."), snapshot=Path(__file__).resolve().parents[1] / "examples/crossref.json"))
+        self.assertFalse(verdict["allowed"])
+        self.assertEqual(verdict["blocking_count"], 1)

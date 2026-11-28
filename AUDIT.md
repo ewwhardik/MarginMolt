@@ -67,7 +67,7 @@ The deterministic classifier matched all 64 author-labelled examples in `tests/e
 
 The Worker stop tests revoke an in-flight OSV batch and an FDA lookup. On live Cloudflare Workers (`marginmolt.niktan.workers.dev`), all five domain preset profiles (`scholarly`, `software`, `clinical`, `regulatory`, `rag`) complete with `unresolved: []`, including `data.sec.gov` resolution using `SEC_CONTACT` compliance identification; in GitHub Pages static browser mode, SEC EDGAR requests surface an explicit diagnostic because browser `fetch()` cannot override the `User-Agent` header required by SEC policy.
 
-The verified suite passes **28 Python tests** and **31 Node tests** (`0` skips). Run the live multi-profile browser check with Playwright and Chromium using:
+The verified suite passes **29 Python tests** and **32 Node tests** (`0` skips), adding coverage for Registry 404 hallucinated/missing package detection, `endoflife.date` runtime EOL scanning with safe `.diff` upgrades, `api.github.com` archived/missing repository verification, `CLAIM_ABSTRACT_LOW_OVERLAP` mismatch signals, OASIS SARIF 2.1.0 interchange, and the 8th MCP tool (`verify_agent_plan`). Run the live multi-profile browser check with Playwright and Chromium using:
 
 ```sh
 python tests/browser_profiles.py https://marginmolt.niktan.workers.dev/ https://ewwhardik.github.io/MarginMolt/

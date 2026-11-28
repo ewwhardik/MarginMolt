@@ -58,7 +58,7 @@ def _stem_terms(text):
     return out
 
 
-HOSTS.update({"api.osv.dev","cveawg.mitre.org","pypi.org","registry.npmjs.org","api.fda.gov","clinicaltrials.gov","data.sec.gov","www.federalregister.gov","archive.org"})
+HOSTS.update({"api.osv.dev","cveawg.mitre.org","pypi.org","registry.npmjs.org","endoflife.date","api.github.com","api.fda.gov","clinicaltrials.gov","data.sec.gov","www.federalregister.gov","archive.org"})
 
 class Investigation:
     def __init__(self, source, checkpoint):
@@ -85,6 +85,9 @@ class Investigation:
         if target.hostname=="api.openalex.org" and os.getenv("OPENALEX_MAILTO"):
             params={**(params or {}),"mailto":os.getenv("OPENALEX_MAILTO")}
         with self.source.session.get(url,params=params,headers=headers,timeout=(4,8),allow_redirects=False,stream=True) as response:
+            if response.status_code==404:
+                self.cache[key]=None
+                return None
             if response.status_code!=200:return {}
             data=bytearray()
             for part in response.iter_content(16384):

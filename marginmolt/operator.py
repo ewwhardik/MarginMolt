@@ -34,6 +34,13 @@ def compute_signals(finding, paper=None):
         signals.append("POST_PUBLICATION_COMMENTARY")
     if finding.get("inferredFrom"):
         signals.append("INFERRED_AUTHOR_YEAR")
+    abstract = re.sub(r"<[^>]+>", " ", str((paper or {}).get("abstract") or ""))
+    if abstract and finding.get("label") == "dependent":
+        from .research import _stem_terms
+        claim_terms = _stem_terms(finding.get("quote") or "")
+        src_terms = _stem_terms(f"{' '.join((paper or {}).get('title') or [])} {abstract}")
+        if len(claim_terms) >= 4 and not claim_terms.intersection(src_terms):
+            signals.append("CLAIM_ABSTRACT_LOW_OVERLAP")
     return list(dict.fromkeys(signals))
 
 

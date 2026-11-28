@@ -15,7 +15,7 @@ export function deterministicClassify(passage) {
   if (INJECTION_GUARD_RE.test(text) || /\bonly listed\b/i.test(text)) {
     return { label: "ambiguous", model: "local-rules" };
   }
-  if (/\b(?:install|deploy|administer|software|CVE-|CIK|NCT\d|recall audit|RAG chunk)\b/i.test(text) && usage(text)!=="ambiguous")return {label:usage(text),model:"registry-rules"};
+  if (/\b(?:install|deploy|administer|software|CVE-|CIK|NCT\d|recall audit|RAG chunk|FROM|base image|archived|hallucinated|end.of.life|eol:)\b/i.test(text) && usage(text)!=="ambiguous")return {label:usage(text),model:"registry-rules"};
   if (RELIANCE_RE.test(text) && !NEGATED_RELIANCE_RE.test(text)) {
     return { label: "dependent", model: "local-rules" };
   }

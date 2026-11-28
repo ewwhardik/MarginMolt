@@ -25,7 +25,7 @@ def parse_unified_diff(diff_text):
     findings = []
     cur_file = None
     cur_line = 0
-    supported = (".md", ".markdown", ".tex", ".bib",".jsonl","package.json","requirements.txt","pyproject.toml")
+    supported = (".md", ".markdown", ".tex", ".bib", ".jsonl", "package.json", "requirements.txt", "pyproject.toml", "dockerfile", ".yml", ".yaml")
     for raw in diff_text.splitlines():
         if raw.startswith("+++ b/"):
             path = raw[6:].strip()

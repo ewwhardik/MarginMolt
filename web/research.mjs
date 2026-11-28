@@ -395,6 +395,11 @@ export function computeSignals(finding, paper){
   if(reps.length)out.push("REPLICATION_AVAILABLE");
   if(reps.some(r=>/comment|critique|irregular|pubpeer|reply|reanaly/i.test((r.title||"")+" "+(r.note||""))))out.push("POST_PUBLICATION_COMMENTARY");
   if(finding?.inferredFrom)out.push("INFERRED_AUTHOR_YEAR");
+  const abs=String(paper?.abstract||"").replace(/<[^>]+>/g," ");
+  if(abs && finding?.label==="dependent"){
+    const claimTerms=stemTerms(finding.quote||""), srcTerms=stemTerms((paper?.title?.[0]||"")+" "+abs);
+    if(claimTerms.size>=4 && ![...claimTerms].some(t=>srcTerms.has(t)))out.push("CLAIM_ABSTRACT_LOW_OVERLAP");
+  }
   return [...new Set(out)];
 }
 

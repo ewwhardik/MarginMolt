@@ -26,8 +26,8 @@ When a cited study is retracted, corrected, or flagged with an expression of con
 | **Setup required** | Zero install / browser only | Zero install / browser session cookie | `pip install .` + `marginmolt prepare` (~28 MB) |
 | **Input & Formats** | Markdown, Companion `.bib`, LaTeX `.tex`, browser `.pdf` (`DecompressionStream`), opt-in Author-Year, GitHub Raw URL, Topic/ORCID Watch | Markdown, `.bib`, `.tex`, GitHub Raw URL, ETag `304`, HMAC Push Webhooks, `/api/topic-watch` | Markdown, `.bib`, `.tex`, native FlateDecode `.pdf`, read-only `--zotero zotero.sqlite`, opt-in `--resolve-prose`, GitHub PR Diffs |
 | **Classification model** | Deterministic local rules (`64/64` suite) + optional collapsed session-only BYO key | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (`env.AI`) + server-side `GROQ_API_KEY` (`openai/gpt-oss-120b`) fallback | Local quantized ONNX MobileBERT MNLI (`62/64` suite) or `--model cloudflare` |
-| **Retraction index** | 65,139 DOIs (`docs/data/0..f.bin`) + live Crossref reciprocal check + multi-domain adapters | 65,139 DOIs (`INDEX` Assets binding) + live Crossref + OSV/CVE/FDA/CT.gov/SEC/FR/Wayback | 65,139 DOIs (`marginmolt/data/0..f.bin`) + live/snapshot Crossref + Node bridge (`registry.mjs`) |
-| **2-Hop Chains & Replacements** | OpenAlex `cites:<wid>` graph + stemmed topic search + S2 + Keenable AI + OpenVEX/Quarantine export | OpenAlex `cites:<wid>` graph + S2 + Keenable AI (`80k`/standalone, `24k`/Worker limits) | `--deep` + 7-tool interactive MCP v2 (`scan_notebook`, `audit_rag_chunks`, `check_passage`, `propose_safe_rewrite`, etc.) |
+| **Retraction index** | 65,139 DOIs (`docs/data/0..f.bin`) + live Crossref + OSV/404 slopsquat/endoflife.date/GitHub/FDA/CT.gov/SEC | 65,139 DOIs (`INDEX` Assets binding) + live Crossref + OSV/404/EOL/GitHub/FDA/CT.gov/SEC/FR/Wayback | 65,139 DOIs (`marginmolt/data/0..f.bin`) + live/snapshot Crossref + Node bridge (`registry.mjs`) |
+| **2-Hop Chains & Exports** | OpenAlex `cites:<wid>` graph + S2 + Keenable + OpenVEX, SARIF 2.1.0 & Quarantine export | OpenAlex `cites:<wid>` graph + S2 + Keenable + OpenVEX, SARIF 2.1.0 & Quarantine export (`24k`/Worker limits) | `--deep` + 8-tool interactive MCP v2 (`verify_agent_plan`, `audit_rag_chunks`, `check_passage`, `propose_safe_rewrite`) |
 | **Automation & Patches** | 1-click `.diff` preview/apply, hourly browser watch, Atom 1.0 `.xml` feed export | Durable Object alarms (`1 min` -> hourly `48h`), Atom XML feed, HMAC webhooks | `marginmolt patch`, `status`, `watch --topic --atom --webhook`, `scripts/pr_audit.py` |
 | **Kill Switch** | Immediate `epoch` increment + `AbortController.abort()` + stop receipt | `epoch` revocation + `AbortController.abort()` + `ctx.abort({retryAlarm:false})` | `marginmolt stop` + `STOP` latch + atomic `os.write` `enforce_stop()` |
 
@@ -94,7 +94,7 @@ marginmolt patch --state .marginmolt --out revisions.diff
 # Audit a GitHub Pull Request git diff and output inline PR suggestion blocks
 python scripts/pr_audit.py --base origin/main --head HEAD --out pr-summary.md --json pr-comments.json
 
-# Start 7-tool interactive STDIO MCP v2 server (scan_notebook, audit_rag_chunks, check_passage, propose_safe_rewrite, etc.)
+# Start 8-tool interactive STDIO MCP v2 server (incl. verify_agent_plan firewall, audit_rag_chunks, check_passage, propose_safe_rewrite)
 marginmolt mcp ./paper --state .marginmolt
 ```
 
@@ -114,7 +114,7 @@ All environment variables are catalogued in [`.env.example`](.env.example). No l
 | `SEC_CONTACT` | Public Fair-Access Policy (no fee/key) | Server-side Worker / CLI `data.sec.gov` `User-Agent` | No (defaults to `audit@marginmolt.dev` in `wrangler.jsonc` & CLI) |
 | `OPENALEX_MAILTO`, `SEMANTIC_SCHOLAR_API_KEY`, `KEENABLE_API_KEY` | Free Public / Partner Tiers | Optional higher rate limits for 2-hop chains & replacements | No (public unauthenticated fallback works cleanly) |
 | `GITHUB_WEBHOOK_SECRET`, `GITHUB_WATCH_REPO`, `ALERT_WORKSPACE_ID`, `WEBHOOK_URL`, `WEBHOOK_ALLOWED_HOST` | Free Tier | Optional push-triggered Worker revalidation & Slack/Discord webhooks | No |
-| Public No-Key APIs (Crossref, OSV.dev, MITRE CVE, npm, PyPI, openFDA, ClinicalTrials.gov, Federal Register, Wayback) | Free Public APIs | Client browser, Worker & CLI | No credentials required |
+| Public No-Key APIs (Crossref, OSV.dev, MITRE CVE, npm, PyPI, endoflife.date, GitHub API, openFDA, ClinicalTrials.gov, Federal Register, Wayback) | Free Public APIs | Client browser, Worker & CLI | No credentials required |
 
 Hosted public Worker workspaces enforce `24` scans and `32` inferences per browser cookie per UTC day within a service-wide `600`-scan / `600`-inference cap. For large manuscripts (`<= 80,000` chars / `32` DOIs) or zero shared limits, use **GitHub Pages Standalone** or the local CLI.
 

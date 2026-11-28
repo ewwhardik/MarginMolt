@@ -26,7 +26,7 @@ def main():
         sub.add_argument("--state", type=Path, default=Path(".marginmolt"))
         if name != "review":
             sub.add_argument("--domains",default="scholarly",help="Comma-separated audit domains")
-            sub.add_argument("--format",choices=["text","json","openvex","quarantine"],default="text")
+            sub.add_argument("--format",choices=["text","json","openvex","quarantine","sarif"],default="text")
             sub.add_argument("--out",type=Path)
             sub.add_argument("--deep",action="store_true",help="Inspect bibliography citation chains")
             sub.add_argument("notebook", type=Path, nargs="?")
@@ -111,7 +111,7 @@ def main():
                 with redirect_stdout(sys.stderr):
                     result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero,domains=args.domains.split(","))
                 ws=audit(args.state)["workspace"]
-                if args.format in ("openvex","quarantine"):
+                if args.format in ("openvex","quarantine","sarif"):
                     ws["report"]["unresolved"]=ws["report"].get("registryUnresolved",[])
                     artifact = bridge({"format": args.format, "workspace": ws})
                     if artifact is None:

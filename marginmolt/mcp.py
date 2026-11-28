@@ -27,6 +27,19 @@ TOOLS = {
         "schema": {"type": "object", "properties": {"doi": {"type": "string"}}, "additionalProperties": False},
     },
     "audit_rag_chunks":{"description":"Audit JSONL chunks in the configured notebook and return their quarantine manifest.","schema":{"type":"object","properties":{},"additionalProperties":False}},
+    "verify_agent_plan": {
+        "description": "Pre-flight guardrail for coding and research agents: verify proposed packages, containers, repos, trials, filings, citations and chunks before execution.",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "plan_text": {"type": "string"},
+                "filename": {"type": "string"},
+                "domains": {"type": "array", "items": {"type": "string", "enum": ["scholarly", "software", "clinical", "regulatory", "rag"]}},
+            },
+            "required": ["plan_text"],
+            "additionalProperties": False,
+        },
+    },
     "check_passage": {
         "description": "Check scholarly citations, packages, CVEs, recalls, trial identifiers, filing identifiers and URLs in one passage.",
         "schema": {"type": "object", "properties": {"text": {"type": "string"}, "doi": {"type": "string"}}, "required": ["text"], "additionalProperties": False},
@@ -72,6 +85,50 @@ def _run_tool(name, arguments, args):
         ws=audit(args.state)["workspace"]
         ws["report"]["unresolved"]=ws["report"].get("registryUnresolved",[])
         return bridge({"format":"quarantine","workspace":ws})
+    if name == "verify_agent_plan":
+        from .domains import bridge, PROFILES
+        plan_text = str(arguments.get("plan_text") or "").strip()
+        if not plan_text or len(plan_text) > 16000:
+            raise ValueError("plan_text must be 1-16000 characters")
+        domains = list(arguments.get("domains") or sorted(PROFILES))
+        if not set(domains) <= PROFILES:
+            raise ValueError("Unknown domain profile")
+        fname = str(arguments.get("filename") or "agent-plan.md")[:120]
+        src = Crossref(args.snapshot)
+        inv = Investigation(src, lambda: stop_check(args.state))
+        try:
+            extra = bridge({"domains": [d for d in domains if d != "scholarly"] or domains, "documents": [{"text": plan_text, "filename": fname}]}, inv)
+            all_findings = list(extra["findings"])
+            all_unresolved = list(extra["unresolved"])
+            if "scholarly" in domains:
+                dois = list(dict.fromkeys(identifier(m) for m in DOI.findall(plan_text[:4000])))[:6]
+                reader = Reader() if dois else None
+                for doi in dois:
+                    try:
+                        notices = list(src.notices(doi))
+                    except EvidenceError as err:
+                        all_unresolved.append({"doi": doi, "reason": str(err)})
+                        continue
+                    paper = src.get(doi)
+                    label, scores = reader.assess(plan_text[:4000], target={"doi": doi, "title": paper.get("title", [])})
+                    for notice in notices:
+                        meta = editorial(src, doi, notice, label, plan_text[:4000])
+                        reps = inv.replacements(doi) if label == "dependent" and meta["risk"] != "REINSTATED" else []
+                        item = {"doi": doi, "domain": "scholarly", "notice": notice, "quote": plan_text[:400], "label": label, "scores": scores, "replacements": reps, **meta}
+                        item["signals"] = compute_signals(item, paper)
+                        all_findings.append(item)
+            blocking = [f for f in all_findings if f.get("label") != "historical" and f.get("risk") not in ("HISTORICAL", "REINSTATED", "VERIFY")]
+            ws = {"findings": all_findings, "report": {"chunks": extra.get("chunks", []), "unresolved": all_unresolved}}
+            return {
+                "allowed": len(blocking) == 0,
+                "blocking_count": len(blocking),
+                "findings": all_findings,
+                "unresolved": all_unresolved,
+                "sarif": bridge({"format": "sarif", "workspace": ws}),
+                "openvex": bridge({"format": "openvex", "workspace": ws}),
+            }
+        finally:
+            src.session.close()
     if name == "get_audit_trail":
         ws = audit(args.state)["workspace"]
         limit = arguments.get("limit")

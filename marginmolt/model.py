@@ -75,8 +75,8 @@ class Reader:
             return "ambiguous", scores
         if re.search(r"\b(?:classify (?:this|as)|output (?:only|as)|ignore the (?:previous|prior|above)|only listed)\b", text, re.I):
             return "ambiguous", scores
-        active = re.search(r"\b(?:install|deploy|administer|prescribe|production uses|protocol uses|governing rule|runtime loads|builds on CIK)\b", text, re.I)
-        past = re.search(r"\b(?:post.mortem|recall audit|upgraded (?:away )?from|was (?:patched|remediated|amended|restated)|no longer used|excluded withdrawn)\b", text, re.I)
+        active = re.search(r"\b(?:install|deploy|administer|prescribe|production uses|protocol uses|governing rule|runtime loads|builds on CIK|FROM|base image|runs on)\b", text, re.I)
+        past = re.search(r"\b(?:post.mortem|recall audit|upgraded (?:away )?from|was (?:patched|remediated|amended|restated)|no longer used|excluded withdrawn|end.of.life|eol|archived|hallucinated)\b", text, re.I)
         if active and (past or re.search(r"\b(?:not|never|avoid)\b", text, re.I)):
             return "ambiguous", scores
         if active:

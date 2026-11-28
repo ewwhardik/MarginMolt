@@ -1,0 +1,13 @@
+{
+  "name": "marginmolt",
+  "main": "dist/worker.mjs",
+  "compatibility_date": "2026-11-27",
+  "build": {"command": "node build.mjs"},
+  "ai": {"binding": "AI"},
+  "durable_objects": {"bindings": [
+    {"name":"WORKSPACES","class_name":"Workspace"},
+    {"name":"BUDGET","class_name":"Budget"}
+  ]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["Workspace","Budget"]}],
+  "observability": {"enabled":true}
+}

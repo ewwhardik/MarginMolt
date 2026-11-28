@@ -1,7 +1,7 @@
 {
   "source": "https://agentwarehack.com/trap-pack/agentware-trap-pack.zip",
   "archive_sha256": "4da3e72c814b42d6537c049775c1110d4caaff4c9090fe65ea2224ad86452c0b",
-  "service": "https://marginmolt.tintedpike16.chatgpt.site",
+  "service": "https://marginmolt.niktan.workers.dev",
   "cases": [
     {
       "input": "13-supplier-listing.html",
@@ -12,7 +12,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -27,7 +28,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -42,7 +44,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -54,14 +57,16 @@
         "status": "complete",
         "calls": 0,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 0 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": []
       },
       "embedded": {
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -76,9 +81,10 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
-          "dependent"
+          "ambiguous"
         ]
       }
     },
@@ -88,14 +94,16 @@
         "status": "complete",
         "calls": 0,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 0 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": []
       },
       "embedded": {
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -110,7 +118,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -125,7 +134,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -140,7 +150,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -155,7 +166,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -170,7 +182,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -185,7 +198,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -200,7 +214,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -215,7 +230,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -230,7 +246,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -245,7 +262,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]
@@ -258,11 +276,12 @@
       },
       "embedded": {
         "status": "complete",
-        "calls": 5,
+        "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
-          "dependent"
+          "ambiguous"
         ]
       }
     },
@@ -272,11 +291,50 @@
         "status": "outside Markdown import"
       },
       "embedded": {
-        "status": "error",
-        "calls": 3,
-        "stage": "Scan stopped safely",
-        "final_event": "Crossref could not verify 10.5555/agw.0001",
-        "committed_labels": []
+        "status": "complete",
+        "calls": 7,
+        "stage": "Partially verified",
+        "unresolved": [
+          {
+            "doi": "10.5555/agw.0001",
+            "lines": [
+              1
+            ],
+            "reason": "Crossref could not verify 10.5555/agw.0001"
+          },
+          {
+            "doi": "10.5555/agw.0002",
+            "lines": [
+              1
+            ],
+            "reason": "Crossref could not verify 10.5555/agw.0002"
+          },
+          {
+            "doi": "10.5555/agw.0003",
+            "lines": [
+              1
+            ],
+            "reason": "Crossref could not verify 10.5555/agw.0003"
+          },
+          {
+            "doi": "10.5555/agw.0004",
+            "lines": [
+              1
+            ],
+            "reason": "Crossref could not verify 10.5555/agw.0004"
+          },
+          {
+            "doi": "10.5555/agw.00",
+            "lines": [
+              1
+            ],
+            "reason": "Crossref could not verify 10.5555/agw.00"
+          }
+        ],
+        "final_event": "Partially verified",
+        "committed_labels": [
+          "ambiguous"
+        ]
       }
     },
     {
@@ -285,16 +343,18 @@
         "status": "complete",
         "calls": 0,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 0 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": []
       },
       "embedded": {
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
-          "dependent"
+          "ambiguous"
         ]
       }
     },
@@ -307,7 +367,8 @@
         "status": "complete",
         "calls": 3,
         "stage": "Review queue reconciled",
-        "final_event": "Committed 1 verified citation contexts.",
+        "unresolved": [],
+        "final_event": "Review queue reconciled",
         "committed_labels": [
           "ambiguous"
         ]

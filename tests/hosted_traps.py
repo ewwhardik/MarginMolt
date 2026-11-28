@@ -10,7 +10,7 @@ from pathlib import Path
 import requests
 
 SOURCE = "https://agentwarehack.com/trap-pack/agentware-trap-pack.zip"
-ORIGIN = "https://marginmolt.tintedpike16.chatgpt.site"
+ORIGIN = "https://marginmolt.niktan.workers.dev"
 
 
 def scan(session, text):
@@ -21,7 +21,7 @@ def scan(session, text):
         state = session.get(ORIGIN + "/api/state", timeout=15).json()
         if state["status"] in {"complete", "error"}:
             return {"status": state["status"], "calls": state["calls"],
-                    "stage": state["stage"], "final_event": state["events"][-1]["message"],
+                    "stage": state["stage"], "unresolved": state.get("report",{}).get("unresolved",[]), "final_event": state["events"][-1]["message"],
                     "committed_labels": [f["label"] for f in state["findings"]]
                     if state["status"] == "complete" else []}
         time.sleep(.5)

@@ -2,9 +2,11 @@
 
 [Open the live citation observatory](https://marginmolt.niktan.workers.dev/) · [Watch the operator demo](https://github.com/adimataprabhata/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)
 
+[Model evaluation, researcher-role walkthrough and operational audit](AUDIT.md)
+
 ## Use the hosted agent
 
-Choose **Run live demo** to check a real retracted paper in a separate sample workspace. For your own Markdown, choose **Check my notebook**, paste or import the text, and select **Run notebook**. Open **Evidence** to inspect each passage, visit the paper and retraction notice, and mark a review complete. Enable **Scheduled monitoring** to repeat the saved notebook hourly for 48 hours, including while the browser is closed. Successful scans preserve review decisions for matching evidence.
+Choose **Run live demo** to check a real retracted paper in a separate sample workspace. For your own Markdown, choose **Check my notebook**, paste or import the text, and select **Run notebook**. Open **Evidence** to inspect each passage, visit the paper and retraction notice, and mark a review complete. Enable **Scheduled monitoring** to check the saved notebook after one minute and then hourly for 48 hours, including while the browser is closed. Successful scans preserve review decisions for matching evidence.
 
 **Kill switch** latches the workspace, revokes the current run, clears its schedule and discards staged findings. Re-arm explicitly to permit another run. The audit view exports machine-readable evidence. A real stop was acknowledged in 199 ms on one test connection; latency varies. [Deployed stop receipt](traces/hosted-stop.json)
 

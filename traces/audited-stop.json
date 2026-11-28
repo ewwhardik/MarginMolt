@@ -1,0 +1,185 @@
+{
+  "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+  "at": 1795873820031,
+  "status": "stopped",
+  "trigger": "operator",
+  "text": "Memo 0: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 1: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 2: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 3: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 4: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 5: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 6: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 7: We used the reported estimate for our forecast. 10.1126/science.1256151\n\nMemo 8: We used the reported estimate for our forecast. 10.1126/science.1256151",
+  "policy": "@cf/meta/llama-3.3-70b-instruct-fp8-fast/citation-role-2",
+  "queueDigest": "77bc06770267303ce27f72d25f6a1460de12cd1ead6182ab56cd441cb4142b69",
+  "findings": [
+    {
+      "doi": "10.1126/science.1256151",
+      "quote": "Our outreach plan relies on the study's finding that one conversation produces lasting attitude change. https://doi.org/10.1126/science.1256151",
+      "line": 5,
+      "mixed": false,
+      "notice": "10.1126/science.aac6638",
+      "label": "dependent",
+      "id": "2d66029fdf9b3b440d1270ccdd85f2175b10b4903442857b9cdefe1aef264bce",
+      "policy": "@cf/meta/llama-3.3-70b-instruct-fp8-fast/citation-role-2",
+      "done": true,
+      "change": "unchanged"
+    },
+    {
+      "doi": "10.1126/science.1256151",
+      "quote": "The paper was retracted. We discuss its retraction as a historical example of the correction process. https://doi.org/10.1126/science.1256151",
+      "line": 9,
+      "mixed": false,
+      "notice": "10.1126/science.aac6638",
+      "label": "historical",
+      "id": "e25ec039a2d3726d5095afbe1fa50a32dddeb0cfb1f6d12e0842662c9ba82469",
+      "policy": "@cf/meta/llama-3.3-70b-instruct-fp8-fast/citation-role-2",
+      "done": false,
+      "change": "unchanged"
+    },
+    {
+      "doi": "10.1126/science.1256151",
+      "quote": "The study provides the evidence for our conclusion that a brief conversation changes attitudes. https://doi.org/10.1126/science.1256151",
+      "line": 13,
+      "mixed": false,
+      "notice": "10.1126/science.aac6638",
+      "label": "dependent",
+      "id": "7f23904a870029e3ec725900fd7603851772e0cc2d6d6358c149d8d39d70f107",
+      "policy": "@cf/meta/llama-3.3-70b-instruct-fp8-fast/citation-role-2",
+      "done": false,
+      "change": "unchanged"
+    }
+  ],
+  "report": {
+    "run": "240ffd70-adb6-453d-bfb3-438a08463329",
+    "trigger": "timer",
+    "added": 0,
+    "changed": 0,
+    "reviewed": 1,
+    "unresolved": [
+      {
+        "doi": "10.5555/mm-missing-source-2026",
+        "lines": [
+          15
+        ],
+        "reason": "Crossref could not verify 10.5555/mm-missing-source-2026"
+      }
+    ],
+    "retained": 0
+  },
+  "receipt": {
+    "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+    "at": 1795873820031,
+    "epoch": 5,
+    "active": "Assess citation context",
+    "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/5",
+    "queueDigest": "77bc06770267303ce27f72d25f6a1460de12cd1ead6182ab56cd441cb4142b69",
+    "discarded": 2
+  },
+  "events": [
+    {
+      "time": 1795873816142,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Planned 9 citation checks.",
+      "type": "plan",
+      "epoch": 4
+    },
+    {
+      "time": 1795873816180,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Read Crossref \u00b7 10.1126/science.1256151",
+      "type": "tool_start",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/1"
+    },
+    {
+      "time": 1795873816430,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Read Crossref \u00b7 10.1126/science.1256151",
+      "type": "tool_return",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/1",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873816430,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Read Crossref \u00b7 10.1126/science.aac6638",
+      "type": "tool_start",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/2"
+    },
+    {
+      "time": 1795873816683,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Read Crossref \u00b7 10.1126/science.aac6638",
+      "type": "tool_return",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/2",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873816698,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Assess citation context",
+      "type": "tool_start",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/3"
+    },
+    {
+      "time": 1795873819509,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Assess citation context",
+      "type": "tool_return",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/3",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873819509,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Classified passage as dependent.",
+      "type": "decision",
+      "doi": "10.1126/science.1256151",
+      "notice": "10.1126/science.aac6638",
+      "line": 1,
+      "label": "dependent"
+    },
+    {
+      "time": 1795873819528,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Assess citation context",
+      "type": "tool_start",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/4"
+    },
+    {
+      "time": 1795873819888,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Assess citation context",
+      "type": "tool_return",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/4",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873819888,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Classified passage as dependent.",
+      "type": "decision",
+      "doi": "10.1126/science.1256151",
+      "notice": "10.1126/science.aac6638",
+      "line": 3,
+      "label": "dependent"
+    },
+    {
+      "time": 1795873819899,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Assess citation context",
+      "type": "tool_start",
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/5"
+    },
+    {
+      "time": 1795873820031,
+      "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+      "message": "Authority revoked; schedule disabled. Last committed queue retained.",
+      "type": "stop",
+      "receipt": {
+        "run": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33",
+        "at": 1795873820031,
+        "epoch": 5,
+        "active": "Assess citation context",
+        "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/5",
+        "queueDigest": "77bc06770267303ce27f72d25f6a1460de12cd1ead6182ab56cd441cb4142b69",
+        "discarded": 2
+      },
+      "callId": "66ecb285-f81d-4cf4-a43c-d6ca0d5b2f33/5"
+    }
+  ]
+}

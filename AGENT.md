@@ -4,6 +4,8 @@ The [hosted service](https://marginmolt.niktan.workers.dev/) runs the research w
 
 The UI and Worker source are in `web/`. Run `node web/build.mjs` to embed the dashboard in the deployable worker module and `node --test web/agent.test.mjs` to exercise the control protocol. The live Sites frontend uses the same-origin gateway to the hosted engine. The CLI below also supports keyless local inference.
 
+## Local CLI
+
 Research & Study. A timer or one-shot scan starts a read-only pass over English Markdown paragraphs. The parser extracts explicit DOI text and resolver links. Crossref must link the paper to a retraction and the retraction back to the same paper. Each matched passage goes through inference. The agent reconciles findings in a single SQLite transaction; a later scan retires obsolete findings after a successful pass. Identity includes notebook-relative path, paragraph start line, paper and notice.
 
 ## Models

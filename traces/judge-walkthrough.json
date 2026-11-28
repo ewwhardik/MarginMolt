@@ -1,0 +1,185 @@
+{
+  "role": "AI acting as researcher; illustrative walkthrough",
+  "first_scan_seconds": 2.26,
+  "reviewed_claim": "Our outreach plan relies on the study's finding that one conversation produces lasting attitude change. https://doi.org/10.1126/science.1256151",
+  "moved_review_preserved": true,
+  "operator_report": {
+    "run": "e7dabe3f-399b-4153-bffe-754e0706ed9f",
+    "trigger": "operator",
+    "added": 0,
+    "changed": 0,
+    "reviewed": 1,
+    "unresolved": [
+      {
+        "doi": "10.5555/mm-missing-source-2026",
+        "lines": [
+          15
+        ],
+        "reason": "Crossref could not verify 10.5555/mm-missing-source-2026"
+      }
+    ],
+    "retained": 0
+  },
+  "scheduled_report": {
+    "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+    "trigger": "timer",
+    "added": 0,
+    "changed": 0,
+    "reviewed": 1,
+    "unresolved": [
+      {
+        "doi": "10.5555/mm-missing-source-2026",
+        "lines": [
+          15
+        ],
+        "reason": "Crossref could not verify 10.5555/mm-missing-source-2026"
+      }
+    ],
+    "retained": 0
+  },
+  "scheduled_events": [
+    {
+      "time": 1795873631664,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Planned 4 citation checks.",
+      "type": "plan",
+      "epoch": 4
+    },
+    {
+      "time": 1795873631676,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Read Crossref \u00b7 10.1126/science.1256151",
+      "type": "tool_start",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/1"
+    },
+    {
+      "time": 1795873631933,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Read Crossref \u00b7 10.1126/science.1256151",
+      "type": "tool_return",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/1",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873631933,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Read Crossref \u00b7 10.1126/science.aac6638",
+      "type": "tool_start",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/2"
+    },
+    {
+      "time": 1795873632221,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Read Crossref \u00b7 10.1126/science.aac6638",
+      "type": "tool_return",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/2",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873632232,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Assess citation context",
+      "type": "tool_start",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/3"
+    },
+    {
+      "time": 1795873632644,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Assess citation context",
+      "type": "tool_return",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/3",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873632644,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Classified passage as dependent.",
+      "type": "decision",
+      "doi": "10.1126/science.1256151",
+      "notice": "10.1126/science.aac6638",
+      "line": 5,
+      "label": "dependent"
+    },
+    {
+      "time": 1795873632655,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Assess citation context",
+      "type": "tool_start",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/4"
+    },
+    {
+      "time": 1795873632972,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Assess citation context",
+      "type": "tool_return",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/4",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873632972,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Classified passage as historical.",
+      "type": "decision",
+      "doi": "10.1126/science.1256151",
+      "notice": "10.1126/science.aac6638",
+      "line": 9,
+      "label": "historical"
+    },
+    {
+      "time": 1795873632985,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Assess citation context",
+      "type": "tool_start",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/5"
+    },
+    {
+      "time": 1795873633261,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Assess citation context",
+      "type": "tool_return",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/5",
+      "outcome": "received"
+    },
+    {
+      "time": 1795873633261,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Classified passage as dependent.",
+      "type": "decision",
+      "doi": "10.1126/science.1256151",
+      "notice": "10.1126/science.aac6638",
+      "line": 13,
+      "label": "dependent"
+    },
+    {
+      "time": 1795873633261,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Read Crossref \u00b7 10.5555/mm-missing-source-2026",
+      "type": "tool_start",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/6"
+    },
+    {
+      "time": 1795873633514,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Read Crossref \u00b7 10.5555/mm-missing-source-2026",
+      "type": "tool_return",
+      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/6",
+      "outcome": "missing"
+    },
+    {
+      "time": 1795873633514,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Crossref could not verify 10.5555/mm-missing-source-2026",
+      "type": "unresolved",
+      "doi": "10.5555/mm-missing-source-2026",
+      "line": 15
+    },
+    {
+      "time": 1795873633514,
+      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "message": "Partially verified",
+      "type": "commit",
+      "count": 3,
+      "queueDigest": "77bc06770267303ce27f72d25f6a1460de12cd1ead6182ab56cd441cb4142b69"
+    }
+  ]
+}

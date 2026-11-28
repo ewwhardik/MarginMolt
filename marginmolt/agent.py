@@ -8,7 +8,7 @@ from uuid import uuid4
 from filelock import FileLock
 
 from .model import Reader
-from .sources import Crossref, passages
+from .sources import Crossref, EvidenceError, passages
 
 
 def stop_check(state):
@@ -46,18 +46,27 @@ def _scan(folder, state, snapshot, reader_factory, run):
     findings = {}
     reader = None
     decisions = {}
+    unresolved = set()
     try:
         for p in passages(folder):
             stop_check(state)
             if p.doi not in decisions:
                 if len(decisions) >= 100:
                     raise ValueError("One notebook run supports up to 100 distinct DOIs")
-                decisions[p.doi] = list(source.notices(p.doi))
+                try:
+                    decisions[p.doi] = list(source.notices(p.doi))
+                except EvidenceError as err:
+                    decisions[p.doi] = []
+                    unresolved.add(p.doi)
+                    trace(state, run, "unresolved", doi=p.doi, reason=str(err))
+                    continue
                 trace(state, run, "checked_doi", doi=p.doi, notices=decisions[p.doi])
             for notice in decisions[p.doi]:
                 if reader is None:
                     reader = reader_factory()
-                label, scores = reader.assess(p.text)
+                label, scores = ("ambiguous", {}) if p.mixed else reader.assess(p.text)
+                if label == "historical" and re.search(r"\b(?:we (?:use[d]?|rely|assume)|relies on|based on|supports? our|classif(?:y|ication)|output|respond|ignore)\b", p.text, re.I):
+                    label = "ambiguous"
                 if label == "historical" and not re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdrawal)\b", p.text, re.I):
                     label = "ambiguous"
                 key = json.dumps([p.path, p.line, p.doi, notice])
@@ -74,13 +83,26 @@ def _scan(folder, state, snapshot, reader_factory, run):
         db.execute("INSERT OR IGNORE INTO notebook VALUES (?)", (str(folder),))
         db.execute("CREATE TABLE IF NOT EXISTS findings (id TEXT PRIMARY KEY, finding TEXT)")
         old = dict(db.execute("SELECT id, finding FROM findings"))
+        for key, value in old.items():
+            prior = json.loads(value)
+            doi = prior["doi"]
+            if doi in decisions and prior["notice"] not in decisions[doi]:
+                if doi not in unresolved:
+                    trace(state, run, "unresolved", doi=doi, reason="Previously verified notice missing")
+                unresolved.add(doi)
+        findings = {key: value for key, value in findings.items() if json.loads(value)["doi"] not in unresolved}
+        for key, value in old.items():
+            prior = json.loads(value)
+            if prior["doi"] in unresolved:
+                prior["unverified"] = True
+                findings[key] = json.dumps(prior, sort_keys=True)
         changes = [(key, val) for key, val in findings.items() if old.get(key) != val]
         retired = old.keys() - findings.keys()
         stop_check(state)
         db.executemany("INSERT OR REPLACE INTO findings VALUES (?,?)", changes)
         db.executemany("DELETE FROM findings WHERE id=?", [(key,) for key in retired])
         stop_check(state)
-    result = dict(updated=len(changes), retired=len(retired), tasks=sum(
+    result = dict(unresolved=sorted(unresolved), updated=len(changes), retired=len(retired), tasks=sum(
         json.loads(v)["label"] != "historical" for v in findings.values()))
     trace(state, run, "committed", **result)
     return result
@@ -94,6 +116,8 @@ def reading_copy(state):
     for item in sorted(items, key=lambda it: (it["path"], it["line"], it["doi"])):
         label = item["label"]
         action = "Historical mention" if label == "historical" else f"[ ] Review ({label})"
+        if item.get("unverified"):
+            action += " (previous evidence, verification pending)"
         lines.extend([f'{action} | {item["path"]}:{item["line"]}', item["quote"],
                       f'Paper: https://doi.org/{item["doi"]}',
                       f'Retraction: https://doi.org/{item["notice"]}', ""])

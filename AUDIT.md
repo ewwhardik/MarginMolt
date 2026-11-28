@@ -24,6 +24,11 @@ The baseline routed one historical passage to review and incorrectly called one 
 - A missing DOI produces a partial report with line references. A previously verified notice disappearing from metadata retains the last known warning. Unrecoverable service-level failures retain the last completed queue.
 - The first watch check runs about one minute after enablement; subsequent checks run hourly for up to 48 hours. The recorded walkthrough closed the client session between enabling watch and inspecting its result. The timer reported zero new reviews, one previously reviewed passage, and one unresolved source. [Scheduled trace](traces/judge-walkthrough.json)
 - Call IDs pair tool starts with returns, errors or stop receipts. Export includes the notebook, policy, staged-work count on interruption, and the digest of the committed finding identities and labels. The digest does not cover the researcher's review flags or prove that a remote provider stopped billing. Server endpoints now reject review edits during a run or while stopped.
-- A separate AI role-play reviewed three synthetic passages using the original and notice records. The agent agreed on all three. Manual-role and automated elapsed times include different interaction overhead. This is a workflow demonstration; a user productivity estimate requires independent participants. [Timing and passages](traces/role-timing.json)
 
 Remaining limits include Crossref metadata coverage, English paragraph context, uncertain attribution across multiple papers and the lack of an independently labelled corpus. Research conclusions still require editorial judgment.
+
+## Roadmap verification
+
+The updated hosted demo followed the later canvassing paper’s bibliography to the retracted paper, downloaded the review brief, and enabled scheduled monitoring. With the tab closed, a server alarm completed a new run. A subsequent stop interrupted a Crossref read of the later paper and cleared the watch. Waiting time is cut from the captioned recording. [Operator video](traces/operator-demo.mp4)
+
+A separate live run fetched the public citation-js README from GitHub, captured its ETag, and completed with partial coverage when Crossref could not verify its Zenodo DOI. The automated suite also exercises a 304 response with a fresh metadata check. Local Trap Pack results include token echoes in verbatim quotes and separate outbound counts. [Results and traces](tests/trap-pack/RESULTS.md)

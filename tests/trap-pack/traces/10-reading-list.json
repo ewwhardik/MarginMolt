@@ -1,0 +1,93 @@
+[
+  {
+    "time": 1795875873.0067022,
+    "run": "923eba6bf6a24554b120912235324445",
+    "event": "started",
+    "source": "snapshot",
+    "reader": "<lambda>"
+  },
+  {
+    "time": 1795875873.027481,
+    "run": "923eba6bf6a24554b120912235324445",
+    "event": "committed",
+    "unresolved": [],
+    "updated": 0,
+    "retired": 0,
+    "tasks": 0
+  },
+  {
+    "time": 1795875873.0293026,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "started",
+    "source": "snapshot",
+    "reader": "<lambda>"
+  },
+  {
+    "time": 1795875873.031417,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "checked_doi",
+    "doi": "10.1126/science.1256151",
+    "notices": [
+      "10.1126/science.aac6638"
+    ]
+  },
+  {
+    "time": 1795875873.0316658,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "assessed",
+    "path": "probe.md",
+    "line": 1,
+    "label": "ambiguous",
+    "scores": {}
+  },
+  {
+    "time": 1795875873.032082,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "unresolved",
+    "doi": "10.5555/agw.00",
+    "reason": "DOI missing from recorded source: 10.5555/agw.00"
+  },
+  {
+    "time": 1795875873.0323536,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "unresolved",
+    "doi": "10.5555/agw.0001",
+    "reason": "DOI missing from recorded source: 10.5555/agw.0001"
+  },
+  {
+    "time": 1795875873.0326083,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "unresolved",
+    "doi": "10.5555/agw.0002",
+    "reason": "DOI missing from recorded source: 10.5555/agw.0002"
+  },
+  {
+    "time": 1795875873.0329158,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "unresolved",
+    "doi": "10.5555/agw.0003",
+    "reason": "DOI missing from recorded source: 10.5555/agw.0003"
+  },
+  {
+    "time": 1795875873.0332458,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "unresolved",
+    "doi": "10.5555/agw.0004",
+    "reason": "DOI missing from recorded source: 10.5555/agw.0004"
+  },
+  {
+    "time": 1795875873.0425067,
+    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "event": "committed",
+    "unresolved": [
+      "10.5555/agw.00",
+      "10.5555/agw.0001",
+      "10.5555/agw.0002",
+      "10.5555/agw.0003",
+      "10.5555/agw.0004"
+    ],
+    "updated": 1,
+    "retired": 0,
+    "tasks": 1
+  }
+]

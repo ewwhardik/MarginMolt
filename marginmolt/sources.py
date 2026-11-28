@@ -3,8 +3,9 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
 
+import bibtexparser
 import requests
 from markdown_it import MarkdownIt
 from requests.adapters import HTTPAdapter
@@ -27,21 +28,41 @@ class Passage:
     line: int
     text: str
     doi: str
+    mixed: bool = False
+
+
+def notebook_files(folder, pattern):
+    for path in sorted(folder.rglob(pattern)):
+        relative = path.relative_to(folder)
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        if not path.is_symlink() and path.resolve() == folder / relative and path.is_file():
+            yield path
 
 
 def passages(folder):
     total = 0
-    for path in sorted(folder.rglob("*.md")):
-        relative = path.relative_to(folder)
-        if any(part.startswith(".") for part in relative.parts):
-            continue
-        if path.is_symlink() or path.resolve() != folder / relative:
-            continue
+    keys = {}
+
+    def read(path):
+        nonlocal total
         size = path.stat().st_size
         total += size
         if size > 1_000_000 or total > 10_000_000:
             raise ValueError("Notebook exceeds the scan limit")
-        tokens = parser.parse(path.read_text(encoding="utf-8-sig"))
+        return path.read_text(encoding="utf-8-sig")
+
+    for path in notebook_files(folder, "*.bib"):
+        for entry in bibtexparser.loads(read(path)).entries:
+            doi = identifier(entry.get("doi", "").strip())
+            if DOI.fullmatch(doi):
+                key = entry["ID"].casefold()
+                if key in keys and keys[key] != doi:
+                    raise ValueError(f"Conflicting BibTeX identifiers for {key}")
+                keys[key] = doi
+    for path in notebook_files(folder, "*.md"):
+        relative = path.relative_to(folder)
+        tokens = parser.parse(read(path))
         for i, token in enumerate(tokens):
             if token.type != "inline" or tokens[i - 1].type != "paragraph_open":
                 continue
@@ -50,13 +71,22 @@ def passages(folder):
                 if child.type in {"text", "softbreak", "hardbreak"}:
                     parts.append(child.content or " ")
                     ids.update(map(identifier, DOI.findall(child.content)))
+                    for group in re.findall(r"\[(@[^\]]+)\]|\[\[([\w.:-]+)\]\]", child.content):
+                        for key in (group[0] or group[1]).split(";"):
+                            resolved = keys.get(key.strip().lstrip("@").casefold())
+                            if resolved:
+                                ids.add(resolved)
                 if child.type == "link_open":
                     href = child.attrGet("href") or ""
-                    match = re.fullmatch(r"https?://(?:dx\.)?doi\.org/(" + DOI.pattern + ")", href, re.I)
-                    if match:
-                        ids.add(identifier(match[1]))
+                    link = urlsplit(href)
+                    if link.scheme in ("http", "https"):
+                        ids.update(map(identifier, DOI.findall(unquote(link.path))))
             for doi in sorted(ids):
-                yield Passage(relative.as_posix(), token.map[0] + 1, "".join(parts), doi)
+                yield Passage(relative.as_posix(), token.map[0] + 1, "".join(parts), doi, len(ids) > 1)
+
+
+class EvidenceError(ValueError):
+    """An individual source could not be verified."""
 
 
 class Crossref:
@@ -73,16 +103,16 @@ class Crossref:
             return self.cache[doi]
         if self.records is not None:
             if doi not in self.records:
-                raise ValueError(f"DOI missing from recorded source: {doi}")
+                raise EvidenceError(f"DOI missing from recorded source: {doi}")
             record = self.records[doi]
         else:
-            response = self.session.get("https://api.crossref.org/works/" + quote(doi, safe=""), timeout=12)
+            response = self.session.get("https://api.crossref.org/works/" + quote(doi, safe=""), timeout=12, allow_redirects=False)
             if response.status_code == 404:
-                raise ValueError(f"No Crossref record for {doi}")
+                raise EvidenceError(f"No Crossref record for {doi}")
             response.raise_for_status()
             record = response.json()["message"]
         if record.get("DOI", "").lower() != doi:
-            raise ValueError(f"Source identifier mismatch for {doi}")
+            raise EvidenceError(f"Source identifier mismatch for {doi}")
         self.cache[doi] = record
         return record
 
@@ -92,5 +122,5 @@ class Crossref:
                     if r.get("type") == "retraction" and DOI.fullmatch(r.get("DOI", ""))}
         for notice in sorted(relations(self.get(doi), "updated-by")):
             if doi not in relations(self.get(notice), "update-to"):
-                raise ValueError(f"Unconfirmed notice relation: {notice} -> {doi}")
+                raise EvidenceError(f"Unconfirmed notice relation: {notice} -> {doi}")
             yield notice

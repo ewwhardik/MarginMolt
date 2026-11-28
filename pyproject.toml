@@ -7,7 +7,7 @@ name = "marginmolt"
 version = "0.1.0"
 description = "Trace retracted research to the claims in your Markdown notebook."
 requires-python = ">=3.11"
-dependencies = ["markdown-it-py>=4,<5", "requests>=2.32,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1", "numpy>=1.26,<3", "filelock>=3.16,<4"]
+dependencies = ["bibtexparser==1.4.4", "markdown-it-py>=4,<5", "requests>=2.32,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1", "numpy>=1.26,<3", "filelock>=3.16,<4"]
 
 [project.scripts]
 marginmolt = "marginmolt.cli:main"

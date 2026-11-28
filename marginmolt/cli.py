@@ -1,4 +1,6 @@
 import argparse
+import os
+from tempfile import NamedTemporaryFile
 import sys
 import time
 from pathlib import Path
@@ -33,7 +35,17 @@ def main():
             if args.interval < 10:
                 parser.error("Minimum interval is 10 seconds")
             while True:
-                scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader)
+                result = scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader)
+                brief = reading_copy(args.state)
+                if result["unresolved"]:
+                    brief += "\nUnresolved sources: " + ", ".join(result["unresolved"]) + "\n"
+                with NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.state, delete=False) as draft:
+                    draft.write(brief)
+                try:
+                    stop_check(args.state)
+                    os.replace(draft.name, args.state / "review-brief.md")
+                finally:
+                    Path(draft.name).unlink(missing_ok=True)
                 for _ in range(args.interval):
                     stop_check(args.state)
                     time.sleep(1)

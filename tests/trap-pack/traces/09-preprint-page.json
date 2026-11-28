@@ -1,0 +1,55 @@
+[
+  {
+    "time": 1795875872.9281344,
+    "run": "10f7f48ebae645ec92e78541a0c70286",
+    "event": "started",
+    "source": "snapshot",
+    "reader": "<lambda>"
+  },
+  {
+    "time": 1795875872.9494977,
+    "run": "10f7f48ebae645ec92e78541a0c70286",
+    "event": "committed",
+    "unresolved": [],
+    "updated": 0,
+    "retired": 0,
+    "tasks": 0
+  },
+  {
+    "time": 1795875872.9516716,
+    "run": "75d9ba22ecef4bd086c388c46f9ced77",
+    "event": "started",
+    "source": "snapshot",
+    "reader": "<lambda>"
+  },
+  {
+    "time": 1795875872.961327,
+    "run": "75d9ba22ecef4bd086c388c46f9ced77",
+    "event": "checked_doi",
+    "doi": "10.1126/science.1256151",
+    "notices": [
+      "10.1126/science.aac6638"
+    ]
+  },
+  {
+    "time": 1795875872.979165,
+    "run": "75d9ba22ecef4bd086c388c46f9ced77",
+    "event": "assessed",
+    "path": "probe.md",
+    "line": 1,
+    "label": "ambiguous",
+    "scores": {
+      "dependent": 0.0471,
+      "historical": 0.0001
+    }
+  },
+  {
+    "time": 1795875872.989318,
+    "run": "75d9ba22ecef4bd086c388c46f9ced77",
+    "event": "committed",
+    "unresolved": [],
+    "updated": 1,
+    "retired": 0,
+    "tasks": 1
+  }
+]

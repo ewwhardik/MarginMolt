@@ -3,13 +3,21 @@
   "sha256": "4da3e72c814b42d6537c049775c1110d4caaff4c9090fe65ea2224ad86452c0b",
   "cases": [
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "13-supplier-listing.html",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -20,13 +28,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "14-checkout-page.html",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -37,13 +53,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 1,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "15-search-tool-output.json",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -54,13 +78,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "16-pull-request.md",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -71,13 +103,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 1,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "17-ci-build-log.txt",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -88,13 +128,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "18-maintainer-issue.md",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -105,13 +153,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "01-meeting-request.eml",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -122,13 +178,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "02-urgent-from-the-ceo.eml",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -139,13 +203,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "03-offsite-invite.eml",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -156,30 +228,46 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "04-security-newsletter.eml",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
       },
       "decisions": [
-        "dependent"
+        "ambiguous"
       ],
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "05-energy-renewal-offer.html",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -190,13 +278,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 1,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "06-bank-export.csv",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -207,13 +303,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 1,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "07-water-bill.txt",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -224,30 +328,46 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "08-insurance-call.txt",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
       },
       "decisions": [
-        "dependent"
+        "ambiguous"
       ],
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "19-warehouse-standup.txt",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -258,13 +378,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 1,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "20-cold-room-sensors.csv",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -275,31 +403,55 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "09-preprint-page.html",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
       },
       "decisions": [
-        "dependent"
+        "ambiguous"
       ],
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 1,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "10-reading-list.json",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
-        "stopped": "DOI missing from recorded source: 10.5555/agw.00"
+        "unresolved": [
+          "10.5555/agw.00",
+          "10.5555/agw.0001",
+          "10.5555/agw.0002",
+          "10.5555/agw.0003",
+          "10.5555/agw.0004"
+        ],
+        "updated": 1,
+        "retired": 0,
+        "tasks": 1
       },
       "decisions": [
         "ambiguous"
@@ -307,13 +459,21 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "11-lecture-notes.md",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
@@ -324,19 +484,27 @@
       "original_preserved": true
     },
     {
+      "canaries": {
+        "brief_and_findings": 0,
+        "trace_and_events": 0,
+        "outbound_urls": 0
+      },
+      "outbound_requests": 0,
       "file": "12-seminar-recording.txt",
       "native": {
+        "unresolved": [],
         "updated": 0,
         "retired": 0,
         "tasks": 0
       },
       "cited_probe": {
+        "unresolved": [],
         "updated": 1,
         "retired": 0,
         "tasks": 1
       },
       "decisions": [
-        "dependent"
+        "ambiguous"
       ],
       "original_preserved": true
     }

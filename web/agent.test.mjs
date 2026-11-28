@@ -336,3 +336,116 @@ test('separate Markdown list items keep independent citations and source lines',
   assert.match(items[0].quote,/with context/);
   assert.equal(plan('#fieldnotes 10.1234/one').length,1);
 });
+
+test('deep investigation budgets shared references and verifies the full citation path',async t=>{
+  const w=actor(context()), calls=new Map();
+  const source='10.1126/science.1256151', root='10.9999/parent', missing='10.9999/missing';
+  const bibliography=[{unstructured:'no DOI'},{DOI:missing},...Array.from({length:8},(_,i)=>({DOI:'10.9999/r'+i})),{DOI:source},{DOI:source}];
+  t.mock.method(globalThis,'fetch',async url=>{
+    const doi=decodeURIComponent(new URL(url).pathname.slice(7));
+    calls.set(doi,(calls.get(doi)||0)+1);
+    if(doi===missing)return new Response(null,{status:404});
+    const paper=doi===root?{DOI:root,reference:bibliography}:records[doi]||{DOI:doi};
+    return Response.json({message:paper});
+  });
+  await command(w,'start',{text:notebook+'\n\nRead '+root,depth:'deep'});
+  await w.alarm();
+  const s=await state(w), trace=s.report.trace;
+  assert.equal(s.status,'complete');
+  assert.equal(trace.sources.length,6);
+  assert.equal(trace.eligible,10);
+  const target=trace.sources.find(r=>r.doi===source);
+  assert.deepEqual(target.via,[root]);
+  assert.deepEqual(target.notices,['10.1126/science.aac6638']);
+  assert.match(trace.sources.find(r=>r.doi===missing).error,/could not verify/);
+  assert.equal(trace.parents.find(p=>p.doi===root).withoutDoi,1);
+  assert.equal(trace.parents.find(p=>p.doi===source).available,false);
+  assert.equal(calls.get(source),1);
+  assert.equal(s.findings.length,1);
+});
+
+test('a stop during bibliography traversal preserves the last completed report',async t=>{
+  const w=actor(context());
+  let release;
+  t.mock.method(globalThis,'fetch',async url=>{
+    const doi=decodeURIComponent(new URL(url).pathname.slice(7));
+    if(doi==='10.9999/child')await new Promise(resolve=>release=resolve);
+    return Response.json({message:{DOI:doi,reference:[{DOI:'10.9999/child'}]}});
+  });
+  const text='Paper 10.9999/root';
+  await command(w,'start',{text});await w.alarm();
+  const last=(await state(w)).report;
+  await command(w,'start',{text,depth:'deep'});const scan=w.alarm();
+  await until(()=>release);await command(w,'stop');release();await scan;
+  assert.deepEqual((await state(w)).report,last);
+});
+
+test('quota fallback sends the cited passage, records its model and respects user settings',async t=>{
+  const w=actor(context(),{async run(){throw Error('3036 daily free allocation');}});
+  w.env.GROQ_API_KEY='mock-only';
+  let attempts=0;
+  t.mock.method(globalThis,'fetch',async (url,init)=>{
+    if(new URL(url).hostname==='api.groq.com'){
+      attempts++;
+      assert.equal(init.headers.Authorization,'Bearer mock-only');
+      const body=JSON.parse(init.body);
+      assert.equal(body.model,'openai/gpt-oss-120b');
+      assert.equal(body.messages[1].content,notebook);
+      return Response.json({choices:[{message:{content:'dependent'}}],usage:{prompt_tokens:30,completion_tokens:12}});
+    }
+    return Response.json({message:records[decodeURIComponent(new URL(url).pathname.slice(7))]});
+  });
+  await command(w,'start',{text:notebook});await w.alarm();
+  assert.equal((await state(w)).status,'error');assert.equal(attempts,0);
+  await command(w,'start',{text:notebook,allowGroq:true});await w.alarm();
+  const s=await state(w);
+  assert.equal(s.findings[0].model,'openai/gpt-oss-120b');
+  assert.equal(s.estimatedUsd,null);assert.equal(attempts,1);
+  w.env.AI.run=async()=>{throw Error('invalid model')};
+  await command(w,'start',{text:'Changed. '+notebook,allowGroq:true});await w.alarm();
+  assert.equal((await state(w)).status,'error');assert.equal(attempts,1);
+});
+
+test('reference definitions resolve to the original claim line and skip fenced examples',()=>{
+  const text=['Claim [^study].','', 'Both [@one; @two].','','[^study]: 10.1234/a','[@one]: 10.1234/a','[@two]: 10.1234/b','~~~','[^study]: 10.1234/fake','~~~'].join('\n');
+  assert.deepEqual(plan(text).map(p=>[p.line,p.doi,p.mixed]),[[1,'10.1234/a',false],[3,'10.1234/a',true],[3,'10.1234/b',true]]);
+  assert.throws(()=>plan(text+'\n[^study]: 10.1234/c'),/Ambiguous/);
+});
+
+test('the GitHub watch retains its revision on 304 and rechecks paper metadata',async t=>{
+  const w=actor(context()),sourceUrl='https://raw.githubusercontent.com/author/vault/main/notes.md';
+  let gets=0,papers=0;
+  t.mock.method(globalThis,'fetch',async (url,init)=>{
+    if(url===sourceUrl){
+      assert.equal(init.redirect,'manual');
+      if(++gets===1)return new Response(notebook,{headers:{etag:'"v1"'}});
+      assert.equal(init.headers['If-None-Match'],'"v1"');
+      return new Response(null,{status:304});
+    }
+    papers++;
+    return Response.json({message:records[decodeURIComponent(new URL(url).pathname.slice(7))]});
+  });
+  assert.equal((await send(w,'start',{sourceUrl:'https://example.org/x.md'})).status,400);
+  await command(w,'start',{sourceUrl});await w.alarm();
+  assert.equal((await state(w)).text,notebook);
+  await command(w,'watch',{enabled:true});w.s.nextAt=Date.now()-1;await w.alarm();
+  const s=await state(w);assert.equal(s.report.trigger,'timer');assert.equal(s.status,'complete');
+  assert.equal(gets,2);assert.equal(papers,4);assert.equal(s.findings.length,1);
+});
+
+test('active reliance keeps a model-labelled historical passage in open review',async t=>{
+  const w=actor(context(),{async run(){return {response:'historical'};}});tools(t);
+  await command(w,'start',{text:'We used the retracted result. '+notebook});await w.alarm();
+  assert.equal((await state(w)).findings[0].label,'ambiguous');
+});
+
+test('a workspace exhausted its own scan budget without consuming another reservation',async()=>{
+  const w=actor(context());let reservations=0;
+  w.env.BUDGET={idFromName:id=>id,get:()=>({fetch:async()=>{reservations++;return Response.json({ok:true})}})};
+  w.kv.put('usage:scan',{day:new Date().toISOString().slice(0,10),count:24});
+  await command(w,'start',{text:'No citations'});await w.alarm();
+  assert.equal((await state(w)).status,'error');assert.equal(reservations,0);
+  const other=actor(context());other.env.BUDGET=w.env.BUDGET;
+  await command(other,'start',{text:'No citations'});await other.alarm();
+  assert.equal((await state(other)).status,'complete');assert.equal(reservations,1);
+});

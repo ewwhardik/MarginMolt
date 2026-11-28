@@ -12,12 +12,11 @@ const optic=await readFile(join(root,'optic.webp'));
 const intro=(await section('intro.html')).replace('MARGINMOLT_OPTIC_ASSET','data:image/webp;base64,'+optic.toString('base64'));
 const guide=await section('guide.html');
 const edition=await section('edition.css');
-const html=template.replace('/* MARGINMOLT_STUDIO_CSS */',()=>css+'\n'+edition)
+const brief=await section('brief.js');
+const html=template.replace('/* RESEARCH_BRIEF */',()=>brief).replace('/* MARGINMOLT_STUDIO_CSS */',()=>css+'\n'+edition)
   .replace('<!-- COVER -->',()=>intro).replace('<!-- GUIDE -->',()=>guide)
   .replace('/* SAMPLE_NOTEBOOK */',()=>JSON.stringify(sample));
 const dist=join(root,'dist');
 await mkdir(dist,{recursive:true});
-for(const name of ['worker','gateway']){
-  const source=await readFile(join(root,name+'.mjs'),'utf8');
-  await writeFile(join(dist,name+'.mjs'),source.replace('import page from "./page.mjs";',()=> 'const page = '+JSON.stringify(html)+';'));
-}
+await writeFile(join(dist,'references.mjs'),await section('references.mjs'));
+await writeFile(join(dist,'worker.mjs'),engine.replace('import page from "./page.mjs";',()=> 'const page = '+JSON.stringify(html)+';'));

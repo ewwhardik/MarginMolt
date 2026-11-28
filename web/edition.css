@@ -61,3 +61,15 @@ body:not([data-view=workspace]) .guide { display:none; }
 
 .cover h1 { text-wrap:balance; }
 .journey li:before { left:0; }
+
+.review-options{margin:0 1.25rem 1rem;padding:.85rem 1rem;border:1px solid #bacac3;border-radius:.5rem;display:grid;gap:.45rem;min-width:0}
+.review-options legend,.review-options label{font-weight:650}.review-options legend{padding:0 .4rem}
+.review-options select{font:inherit;width:100%;padding:.55rem;background:#fff;color:#173c35;border:1px solid #8baba0;border-radius:.3rem}
+.review-options small{line-height:1.5}.review-options input{accent-color:#19594e}
+#reference-box{margin-bottom:1rem}.reference-body{padding:1rem 1.3rem;overflow-wrap:anywhere}.reference-body p{line-height:1.55;margin:.55rem 0}
+.reference-body details{margin-top:1rem}.reference-body summary{cursor:pointer;font-weight:650}.reference-chain{margin-top:1rem;padding:1rem;border-left:3px solid #197463;background:#eaf1ec;color:#173c35}
+.reference-body a{text-decoration:underline;text-underline-offset:.2em}.reference-chain>a{margin-right:.6em}
+
+#source-url{min-width:0;width:100%;box-sizing:border-box;padding:.6rem;font:inherit;color:#173c35;background:#fff;border:1px solid #8baba0;border-radius:.3rem}
+
+.notice-title{margin:.35rem 0 .8rem;font-size:.9rem;color:#31564d;overflow-wrap:anywhere}

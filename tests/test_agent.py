@@ -31,9 +31,8 @@ class AgentTests(unittest.TestCase):
             with self.assertRaises(InterruptedError):
                 run()
             (state / "STOP").unlink()
-            note.write_text("Unknown DOI 10.1234/unknown")
-            with self.assertRaises(ValueError):
-                run()
+            note.write_text("Evidence 10.1126/science.1256151\n\nUnknown DOI 10.1234/unknown")
+            self.assertEqual(run()["unresolved"], ["10.1234/unknown"])
             self.assertEqual(before, reading_copy(state))
             note.write_text("Removed citation")
             self.assertEqual(run()["retired"], 1)

@@ -1,5 +1,9 @@
 # Agent design
 
+The [hosted service](https://marginmolt.tintedpike16.chatgpt.site/) runs the research workflow inside Cloudflare Durable Objects. The browser submits a notebook once; an alarm verifies evidence, calls the model, and commits the resulting queue after all passages finish. Closing the page leaves the alarm active. The hourly watch rechecks the saved text, bounded to 48 hours. Transient source errors can trigger a retry. Researchers inspect decisions and change their review status after the run. Displayed usage estimates use reported token counts when available.
+
+The UI and Worker source are in `web/`. Run `node web/build.mjs` to embed the dashboard in the deployable worker module and `node --test web/agent.test.mjs` to exercise the control protocol. The live Sites frontend uses the same-origin gateway to the hosted engine. The CLI below also supports keyless local inference.
+
 Research & Study. A timer or one-shot scan starts a read-only pass over English Markdown paragraphs. The parser extracts explicit DOI text and resolver links. Crossref must link the paper to a retraction and the retraction back to the same paper. Each matched passage goes through inference. The agent reconciles findings in a single SQLite transaction; a later scan retires obsolete findings after a successful pass. Identity includes notebook-relative path, paragraph start line, paper and notice.
 
 ## Models

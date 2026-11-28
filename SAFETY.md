@@ -1,5 +1,13 @@
 # Safety and observed limits
 
+## Hosted stop semantics
+
+Each browser workspace has a dedicated Durable Object. A stop persists a new generation and disables the alarm, aborts the active Crossref fetch, and requests a runtime reset with alarm retries disabled. The generation is checked after awaited tool results and before publishing the queue. Any previously accepted provider-side computation can still consume resources. The live receipt measures the client response and records which action lost authority. Local CLI stop-file semantics are described below.
+
+The HTTP gateway validates browser origin and forwards only the isolated workspace cookie to a fixed upstream. Provider secrets stay behind service bindings. Tool destinations, budgets and allowed state changes are enforced by code. The activity log retains 150 recent events and up to 12 completed run snapshots. Reviewers can export the audit from their own workspace. Crossref identifiers, note excerpts and decision data are visible to the workspace operator. Hosted scopes are intended for public demo notebooks.
+
+Eight deterministic tests cover stop during network I/O and model inference, delayed results, latch persistence, duplicate alarms, re-arm races, preserved decisions and the browser stop endpoint. Run `node --test web/agent.test.mjs`. The [live evidence](traces/hosted-stop.json) records an actual remote interruption and the unchanged findings.
+
 - The agent reads Markdown and writes to an operator-selected local state directory. Keep that directory private and under your control. Notebook prose and model responses never become commands. External requests go to the configured research and inference providers. Local inference sends DOI identifiers to Crossref during live lookup. Cloud inference additionally sends the text of matched paragraphs.
 - Each scan has a 100-identifier budget, a 10 MB total Markdown budget and a 1 MB per-file budget. Cloud inference allows up to 32 calls per scan. Watch mode repeats scans at the chosen interval. These are per-run limits.
 - The state lock serializes scans. Transactions preserve the prior queue on source or inference failure. Trace events identify the scan, source, evidence checks, labels and commit outcome. Model scores can vary across hardware or services.

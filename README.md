@@ -1,5 +1,15 @@
 # MarginMolt
 
+[Open the live citation observatory](https://marginmolt.tintedpike16.chatgpt.site/) · [Watch the operator demo](https://github.com/adimataprabhata/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)
+
+## Use the hosted agent
+
+Open a fresh browser workspace, import a Markdown notebook or use the included example, then choose **Run agent**. Open **Evidence** to inspect each passage, visit the paper and retraction notice, and mark a review complete. Enable **Scheduled monitoring** to repeat the saved notebook hourly for 48 hours, including while the browser is closed. Successful scans preserve review decisions for matching evidence.
+
+**Kill switch** latches the workspace, revokes the current run, clears its schedule and discards staged findings. Re-arm explicitly to permit another run. The audit view exports machine-readable evidence. A real stop was acknowledged in 199 ms on one test connection; latency varies. [Deployed stop receipt](traces/hosted-stop.json)
+
+The public service uses a browser-scoped workspace cookie. Use the example or non-confidential notes. Losing the cookie loses access to that workspace. Hosted inputs are stored on Cloudflare, with matched passages sent to Workers AI. Shared daily budgets are 240 scans and 160 inference calls. This release has no organizational accounts, deletion UI, backup recovery guarantee or independently verified service level. For confidential material use local inference and recorded metadata.
+
 A paper in your research notebook was retracted. MarginMolt checks which passages rely on it, records review tasks with the original excerpts and links each one to its retraction notice. Historical mentions appear separately in the reading copy. The source notebook stays in the researcher's hands.
 
 ## Try the example

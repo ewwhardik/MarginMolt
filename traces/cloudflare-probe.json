@@ -1,0 +1,18 @@
+{
+  "source": "Live Workers AI connector, same model and request bodies as Python CloudReader. This is an inference check only.",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "passages": [
+    {
+      "path": "fieldwork.md",
+      "label": "Dependent"
+    },
+    {
+      "path": "history.md",
+      "label": "Historical"
+    },
+    {
+      "path": "summary.md",
+      "label": "Dependent"
+    }
+  ]
+}

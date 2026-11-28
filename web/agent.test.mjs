@@ -295,3 +295,35 @@ test('the public stop route durably latches before requesting a hard isolate res
   assert.equal(reset.persisted.status, 'stopped');
   assert.equal(reset.options.retryAlarm, false, 'A hard reset must suppress alarm retries');
 });
+
+test('editing a heading keeps a review; editing its supporting claim reopens it', async t => {
+  const w=actor(context());tools(t);
+  async function scan(text){await command(w,'start',{text});await w.alarm();return (await state(w)).findings;}
+  const [first]=await scan(notebook);
+  await command(w,'review',{id:first.id,done:true});
+  const [moved]=await scan('# Notes\n\n'+notebook);
+  assert.equal(moved.id,first.id);assert.equal(moved.done,true);
+  const [edited]=await scan('Qualified conclusion. '+notebook);
+  assert.notEqual(edited.id,first.id);assert.equal(edited.done,false);
+  await command(w,'review',{id:edited.id,done:true});
+  const copies=await scan([edited.quote,edited.quote].join('\n\n'));
+  assert.equal(new Set(copies.map(f=>f.id)).size,2);
+  assert.ok(copies.every(f=>!f.done));
+});
+
+test('lost metadata retains prior evidence and commits independent work',async t=>{
+  const w=actor(context());let missing=false;
+  t.mock.method(globalThis,'fetch',async input=>{
+    const doi=decodeURIComponent(new URL(input).pathname.split('/works/')[1]);
+    if(doi==='10.9999/missing')return new Response('',{status:404});
+    let record=records[doi];
+    if(missing && record?.['updated-by'])record={DOI:doi};
+    return Response.json({message:record});
+  });
+  await command(w,'start',{text:notebook});await w.alarm();
+  missing=true;
+  await command(w,'start',{text:notebook+'\n\n10.9999/missing'});await w.alarm();
+  const s=await state(w);
+  assert.equal(s.stage,'Partially verified');assert.equal(s.findings[0].change,'unverified');
+  assert.equal(s.report.unresolved.length,2);assert.equal(s.report.retained,1);
+});

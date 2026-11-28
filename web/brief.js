@@ -11,12 +11,69 @@ function traceRows(trace) {
   }
   return rows;
 }
+function svgEl(tag,attrs={}){
+  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+  return el;
+}
+function drawChainSvg(flags, parents){
+  if(!flags.length)return null;
+  const wrap=node("div",null,"chain-svg-wrap");
+  const h=Math.max(120, flags.length*78+24);
+  const svg=svgEl("svg",{viewBox:"0 0 760 "+h,class:"chain-svg",role:"img","aria-label":"Interactive 2-hop citation blast radius diagram"});
+  const defs=svgEl("defs");
+  const mk=svgEl("marker",{id:"mm-arrow",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto-start-reverse"});
+  mk.append(svgEl("path",{d:"M 1 2 L 8 5 L 1 8 z",fill:"#5b766c"}));
+  defs.append(mk);svg.append(defs);
+
+  flags.forEach((src,idx)=>{
+    const y=48+idx*76;
+    const p=parents.find(x=>src.via.includes(x.doi));
+    const chain=(src.chains||[]).find(c=>c.parent===p?.doi);
+    const verdict=chain?.verdict||"chain_unverified";
+    const isCrit=verdict==="chain_dependent", isHist=verdict==="chain_contrasting_or_historical";
+    const accent=isCrit?"#b42318":isHist?"#1d624f":"#b54708";
+    const bg=isCrit?"#fef3f2":isHist?"#ecfdf3":"#fffaeb";
+
+    const p1=svgEl("path",{d:`M 118 ${y} C 155 ${y}, 160 ${y}, 196 ${y}`,fill:"none",stroke:"#7b968c","stroke-width":"1.8","marker-end":"url(#mm-arrow)",class:"svg-flow"});
+    const p2=svgEl("path",{d:`M 366 ${y} C 402 ${y}, 406 ${y}, 442 ${y}`,fill:"none",stroke:accent,"stroke-width":"2","stroke-dasharray":isCrit?"0":"5 4","marker-end":"url(#mm-arrow)",class:"svg-flow"});
+    svg.append(p1,p2);
+
+    // Node 1: Line
+    const g1=svgEl("g");
+    g1.append(svgEl("rect",{x:14,y:y-18,width:100,height:36,rx:9,fill:"#eef2ec",stroke:"#b6c5bd"}));
+    const t1=svgEl("text",{x:64,y:y+4,"text-anchor":"middle",fill:"#142024",class:"svg-node-text"});
+    t1.textContent="Line "+(p?.lines?.join(",")||"?");g1.append(t1);svg.append(g1);
+
+    // Node 2: Parent citing paper
+    const g2=svgEl("g");
+    g2.append(svgEl("rect",{x:200,y:y-20,width:162,height:40,rx:10,fill:"#ffffff",stroke:"#9db2a7"}));
+    const t2=svgEl("text",{x:281,y:y-2,"text-anchor":"middle",fill:"#4f6468",class:"svg-node-kicker"});
+    t2.textContent="CITING STUDY";
+    const t2b=svgEl("text",{x:281,y:y+12,"text-anchor":"middle",fill:"#132c2f",class:"svg-node-mono"});
+    t2b.textContent=(p?.doi||"").slice(0,22);g2.append(t2,t2b);svg.append(g2);
+
+    // Node 3: Retracted source + Verdict
+    const g3=svgEl("g");
+    g3.append(svgEl("rect",{x:446,y:y-22,width:296,height:44,rx:11,fill:bg,stroke:accent,"stroke-width":"1.5"}));
+    const t3=svgEl("text",{x:460,y:y-3,fill:accent,class:"svg-node-kicker"});
+    t3.textContent=verdict.replaceAll("_"," ").toUpperCase();
+    const t3b=svgEl("text",{x:460,y:y+13,fill:"#142024",class:"svg-node-mono"});
+    t3b.textContent=src.doi.slice(0,34);
+    const pulseDot=svgEl("circle",{cx:722,cy:y,r:5,fill:accent,class:isCrit?"svg-dot-pulse":""});
+    g3.append(t3,t3b,pulseDot);svg.append(g3);
+  });
+  wrap.append(svg);
+  return wrap;
+}
 function drawTrace(trace){
   el("reference-box").hidden=!trace;
   if(!trace)return;
   const fragment=document.createDocumentFragment();
   const flags=trace.sources.filter(source=>source.notices?.length);
   fragment.append(node("strong",flags.length+" referenced papers with verified editorial notices"),node("p","Inspected "+trace.sources.length+" of "+trace.eligible+" eligible reference DOIs."));
+  const diagram=drawChainSvg(flags,trace.parents||[]);
+  if(diagram)fragment.append(diagram);
   for(const source of flags){
     const row=node("div",null,"reference-chain");row.append(node("b",source.title));
     for(const p of trace.parents.filter(p=>source.via.includes(p.doi))){

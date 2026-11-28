@@ -1,15 +1,43 @@
-<section class="cover" aria-labelledby="hero-title">
+<section class="cover" id="hero-cover" aria-labelledby="hero-title">
+  <svg class="hero-mesh" viewBox="0 0 640 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="mesh-glow" cx="72%" cy="46%" r="55%">
+        <stop offset="0%" stop-color="#3c8d7a" stop-opacity="0.34"/>
+        <stop offset="65%" stop-color="#1d5148" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#132c2f" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="640" height="380" fill="url(#mesh-glow)"/>
+    <g class="mesh-links" fill="none" stroke-linecap="round">
+      <path class="mesh-path" d="M 70 290 C 170 240, 230 130, 355 155" stroke="rgba(216,236,217,0.22)" stroke-width="1.5"/>
+      <path class="mesh-path delay-1" d="M 355 155 C 445 170, 480 95, 565 110" stroke="rgba(239,144,122,0.45)" stroke-width="1.6" stroke-dasharray="5 6"/>
+      <path class="mesh-path delay-2" d="M 355 155 C 430 225, 485 265, 575 245" stroke="rgba(167,225,193,0.34)" stroke-width="1.5"/>
+      <path class="mesh-pulse" d="M 70 290 C 170 240, 230 130, 355 155" stroke="#bfe6cb" stroke-width="2"/>
+      <path class="mesh-pulse delay-1" d="M 355 155 C 445 170, 480 95, 565 110" stroke="#ffb4a2" stroke-width="2"/>
+    </g>
+    <g class="mesh-nodes">
+      <circle cx="70" cy="290" r="5" fill="#d8ecd9" fill-opacity="0.7"/>
+      <circle cx="355" cy="155" r="7" fill="#d8ecd9"/>
+      <circle class="radar-ring" cx="355" cy="155" r="14" fill="none" stroke="#9ad6b8" stroke-width="1.2"/>
+      <circle cx="565" cy="110" r="6" fill="#ff9e8a"/>
+      <circle class="radar-ring danger" cx="565" cy="110" r="13" fill="none" stroke="#ff9e8a" stroke-width="1.2"/>
+      <circle cx="575" cy="245" r="5.5" fill="#9ad6b8"/>
+    </g>
+  </svg>
   <figure class="cover-art"><img src="MARGINMOLT_OPTIC_ASSET" alt="An optical loupe magnifying a marked passage on a research manuscript." fetchpriority="high"></figure>
   <div class="cover-copy">
     <p class="kicker">Citation integrity workbench</p>
     <h1 id="hero-title">Retracted paper.<br><em>Which claims rely on it?</em></h1>
     <p class="deck">Verify cited works against Crossref and Retraction Watch, map upstream chains, and halt execution in one action.</p>
-    <div class="hero-actions"><button class="btn primary" id="demo" disabled><span class="play" aria-hidden="true"></span>Run live demo</button><button class="subtle" data-jump="editor">Check my notebook ↗</button></div>
-    <p class="demo-hint">Screens 65k+ indexed notices, 2-hop citing contexts, and verified non-retracted replacement studies.</p>
+    <div class="hero-actions">
+      <button class="btn primary pill-cta" id="demo" disabled><span class="play" aria-hidden="true"></span><span>Run live demo</span><span class="btn-orb" aria-hidden="true">→</span></button>
+      <button class="subtle pill-cta" data-jump="editor"><span>Check my notebook</span><span class="btn-orb" aria-hidden="true">↗</span></button>
+    </div>
+    <p class="demo-hint">Screens 65k+ indexed notices, 2-hop citing contexts, and verified replacement studies · <kbd>⌘K</kbd> quick commands.</p>
   </div>
 </section>
 <section class="journey" id="journey" aria-label="Citation review progress">
   <div class="journey-heading"><p class="kicker">Execution pipeline</p><strong id="journey-result" aria-live="polite">Ready for a notebook</strong></div>
   <ol><li><b>Parse citations</b><span>Resolve DOIs, PMIDs, arXiv, bioRxiv preprints, footnotes, and .bib keys.</span></li><li><b>Verify &amp; screen</b><span>Confirm reciprocal Crossref updates and check 128 cited bibliography links.</span></li><li><b>Diagnose reliance</b><span>Separate direct reliance from historical notes and score empirical claim risk.</span></li><li><b>Report &amp; control</b><span>Export Markdown + Mermaid briefs, watch GitHub URLs, or trip the Kill Switch.</span></li></ol>
-  <div class="result-actions" hidden id="demo-actions"><button class="subtle" id="result-link">Inspect evidence ↗</button><button class="subtle" id="return-main">Return to my notebook</button></div>
+  <div class="result-actions" hidden id="demo-actions"><button class="subtle pill-cta" id="result-link"><span>Inspect evidence</span><span class="btn-orb" aria-hidden="true">↗</span></button><button class="subtle" id="return-main">Return to my notebook</button></div>
 </section>

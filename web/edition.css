@@ -90,16 +90,14 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 /* Hero Cover & SVG Motion Mesh */
 .cover{
   isolation:isolate;position:relative;overflow:hidden;
-  display:grid;grid-template-columns:1.05fr .95fr;min-height:385px;margin:20px 0 0;
+  display:grid;grid-template-columns:1.12fr .88fr;min-height:385px;margin:20px 0 0;
   border-radius:18px;background:#132c2f;color:#faf8ed;
   border:1px solid rgba(255,255,255,.12);
   box-shadow:0 24px 54px -18px rgba(19,44,47,.38),inset 0 1px 0 rgba(255,255,255,.12);
 }
 .hero-mesh{
-  position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.82;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 36%,black 60%);
-  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 36%,black 60%);
-  transition:transform .5s var(--spring);transform:translate3d(calc(var(--px,0)*-8px),calc(var(--py,0)*-6px),0);
+  position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.92;
+  transition:transform .5s var(--spring);transform:translate3d(calc(var(--px,0)*-6px),calc(var(--py,0)*-5px),0);
 }
 .mesh-path{stroke-dasharray:6 6}
 .mesh-pulse{stroke-dasharray:42 260;stroke-dashoffset:302;animation:flow-dash 4.8s cubic-bezier(.45,.05,.55,.95) infinite}
@@ -108,15 +106,15 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 .radar-ring.danger{animation-delay:-1.2s}
 .cover-art{grid-column:2;grid-row:1;position:relative;margin:0;min-height:100%;overflow:hidden}
 .cover-art img{
-  position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:63% 50%;
+  position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:63% 50%;z-index:0;
   transform:translate3d(calc(var(--px,0)*10px),calc(var(--py,0)*8px),0) scale(1.02);
   transition:transform .45s var(--spring);animation:lens-in 1.6s var(--spring) both;
 }
-.cover-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#132c2f 0%,rgba(19,44,47,.68) 24%,transparent 56%);pointer-events:none}
+.cover-art:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#132c2f 0%,rgba(19,44,47,.68) 24%,transparent 56%);pointer-events:none}
 .cover-copy{grid-row:1;grid-column:1;align-self:center;padding:36px clamp(24px,3.6vw,54px);z-index:2}
 .kicker{font:650 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.16em;color:#4f6861}
 .cover .kicker{color:#bad4c8}
-.cover h1{font:400 clamp(40px,4.5vw,66px)/.99 var(--serif);letter-spacing:-.05em;margin:14px 0;text-wrap:balance;animation:rise-in .7s var(--spring) both}
+.cover h1{font:400 clamp(36px,4vw,58px)/1.02 var(--serif);letter-spacing:-.048em;margin:14px 0;text-wrap:balance;animation:rise-in .7s var(--spring) both}
 .cover h1 em{color:#cde4d6;font-style:italic}
 .cover .deck{margin:0;max-width:44ch;font-size:clamp(15px,1.25vw,18px);line-height:1.5;color:#dfe7df;animation:rise-in .7s .08s var(--spring) both}
 .cover .hero-actions{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;animation:rise-in .7s .15s var(--spring) both}

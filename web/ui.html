@@ -44,7 +44,7 @@ function writeFeed(id,events){const list=el(id), fragment=document.createDocumen
 function doiLink(doi,title){const a=node("a",title+" ↗");if(typeof doi==="string"&&/^10\.\d{4,9}\//i.test(doi)){a.href="https://doi.org/"+doi.split("/").map(encodeURIComponent).join("/");a.target="_blank";a.rel="noopener noreferrer"}return a}
 function writeFindings(findings){
  const f=document.createDocumentFragment();for(const item of findings){const li=node("li"),top=node("div",null,"finding-top"),tag=node("span",item.label,"tag "+(item.label==="historical"?"history":item.label==="ambiguous"?"ambiguous":""));
- top.append(tag,node("span",(item.change==="unverified"?"Previous evidence · last verified line ":"Line ")+item.line,"meta"));const bottom=node("div",null,"evidence-bottom");
+ top.append(tag,node("span",(item.change==="unverified"?"Previous evidence · last verified line ":item.change==="added"?"New · line ":item.change==="changed"?"Changed · line ":"Line ")+item.line,"meta"));const bottom=node("div",null,"evidence-bottom");
  bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Retraction notice"));
  if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});bottom.append(act)}
  li.append(top,node("blockquote",item.quote),bottom);f.append(li)}el("findings").replaceChildren(f)}

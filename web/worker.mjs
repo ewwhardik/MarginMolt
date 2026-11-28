@@ -140,6 +140,7 @@ export class Workspace {
       }
       this.event(body.enabled?"Hourly watch enabled for 48 hours.":"Hourly watch disabled.");
     } else if(path==="/api/review") {
+      if(["running","stopped"].includes(this.s.status))return json({error:"Wait until the workspace is ready to review."},409);
       const item=this.s.findings.find(f=>f.id===body.id);
       if(!item || typeof body.done!=="boolean") return json({error:"Unknown finding or invalid decision."},400);
       item.done=body.done; this.event(body.done?"Marked review complete.":"Reopened review.",{id:item.id});

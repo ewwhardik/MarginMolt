@@ -136,6 +136,8 @@ test('stop disarms a scheduled recurring watch and rejects queued delivery', asy
   assert.equal(stopped.watch, false);
   assert.equal(stopped.status, 'stopped');
   assert.equal(await ctx.storage.getAlarm(), null);
+  const blockedReview=await send(workspace,'review',{id:stopped.findings[0].id,done:true});
+  assert.equal(blockedReview.status,409);
   const before = calls();
   await workspace.alarm();
   assert.equal(calls(), before);

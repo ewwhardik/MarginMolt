@@ -58,7 +58,7 @@ def _scan(folder, state, snapshot, reader_factory, run):
                 if reader is None:
                     reader = reader_factory()
                 label, scores = reader.assess(p.text)
-                if label == "historical" and not re.search(r"\b(?:retract(?:ed|ion)|withdrawn)\b", p.text, re.I):
+                if label == "historical" and not re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdrawal)\b", p.text, re.I):
                     label = "ambiguous"
                 key = json.dumps([p.path, p.line, p.doi, notice])
                 findings[key] = json.dumps(dict(path=p.path, line=p.line, doi=p.doi, notice=notice,

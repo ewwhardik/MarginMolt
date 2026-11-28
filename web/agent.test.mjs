@@ -622,3 +622,39 @@ test('static classifier, inline bib, refs/heads push, and oversized .bib fallbac
   const pushRes=await w.fetch(new Request('https://workspace/internal/push',{method:'POST',body:JSON.stringify({delivery:'d2',repo:'author/vault',branch:'main'})}));
   assert.equal((await pushRes.json()).accepted,true);
 });
+
+test('createStaticClient completes deep scan via researchTools without signature mismatch',async t=>{
+  const { createStaticClient } = await import('./client.mjs');
+  const parent='10.1126/science.aad9713', retracted='10.1126/science.1256151', notice='10.1126/science.aac6638', replacement='10.1000/good-rep';
+  t.mock.method(globalThis,'fetch',async url=>{
+    const u=new URL(url);
+    if(u.hostname==='api.crossref.org'){
+      const doi=decodeURIComponent(u.pathname.slice(7)).toLowerCase();
+      if(doi===parent)return Response.json({message:{DOI:parent,title:['Later study'],reference:[{DOI:retracted}]}});
+      if(doi===replacement)return Response.json({message:{DOI:replacement,title:['Replication contact changes minds study']}});
+      return Response.json({message:records[doi]});
+    }
+    if(u.hostname==='api.semanticscholar.org'&&u.pathname.includes('/references')){
+      return Response.json({data:[{citedPaper:{externalIds:{DOI:retracted}},contexts:['We used their primary data.']}]});
+    }
+    if(u.hostname==='api.openalex.org')return new Response('rate limit',{status:429});
+    if(u.hostname==='api.semanticscholar.org'&&u.pathname.includes('/paper/search')){
+      return Response.json({data:[{externalIds:{DOI:replacement},title:'When contact changes minds replication follow-up',year:2018,citationCount:30}]});
+    }
+    if(u.pathname.endsWith('.bin')){
+      const shardKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(retracted))))[0]>>4;
+      const body=u.pathname.endsWith('/'+shardKey.toString(16)+'.bin')
+        ?gzipSync(Buffer.from(JSON.stringify({[retracted]:[['retraction',notice,'2015-06-05','Fabrication']]})))
+        :gzipSync(Buffer.from('{}'));
+      return new Response(body);
+    }
+    throw new Error('Unexpected fetch '+u.toString());
+  });
+  let latest;
+  const client=createStaticClient('Sample',(_m,s)=>{latest=s;});
+  await client.request(true,'start',{text:'Our outreach relies on 10.1126/science.1256151 and compares '+parent,depth:'deep',allowGroq:true});
+  await until(()=>latest && ['complete','error'].includes(latest.status));
+  assert.equal(latest.status,'complete');
+  assert.equal(latest.findings.length,1);
+  assert.equal(latest.report.trace.sources.find(x=>x.doi===retracted).chains[0].verdict,'chain_dependent');
+});

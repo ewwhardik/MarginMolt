@@ -313,8 +313,8 @@ export function createStaticClient(sampleNotebook, onUpdate) {
 
       const shimWorkspace = {
         controller,
-        guard,
-        tool: runTool,
+        guard: () => guard(),
+        tool: (_epoch, name, call) => runTool(name, call),
         env: {
           INDEX: {
             async fetch(url) {

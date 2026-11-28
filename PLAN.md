@@ -4,14 +4,14 @@ When a paper is retracted, corrected, or flagged with an expression of concern, 
 
 ## Completed Milestones
 
-1. **Reciprocal Retraction & Citation Parsing (`marginmolt/sources.py`, `web/citations.mjs`, `web/references.mjs`):**
-   Verified bidirectional Crossref `updated-by` / `update-to` relations (`retraction`, `expression-of-concern`, `reinstatement`, `correction`) enriched by `65,139` compacted Retraction Watch records (`marginmolt/data/0..f.bin`). Resolved inline DOIs, publisher links, BibTeX (`[@key]`, `[[key]]`, `.bib`), Markdown footnotes, `PMID:` / PubMed links, `arXiv:` / `arxiv.org` links, and bioRxiv preprints (`10.1101/`).
-2. **Citation-Role Diagnosis & 2-Hop Blast Radius (`marginmolt/research.py`, `web/research.mjs`):**
-   Classified reliance (`dependent`, `historical`, `ambiguous`), mapped retraction reasons and claims to risk levels (`CRITICAL`, `EXPRESSION_OF_CONCERN`, `REINSTATED`, `MODERATE`, `HISTORICAL`), screened up to `128` upstream bibliography DOIs per cited paper with Semantic Scholar citation contexts, and searched vetted non-retracted replacements via OpenAlex, Semantic Scholar, and Keenable AI (`api.keenable.ai`).
-3. **Autonomous Execution, Kill Switch & STDIO MCP (`web/worker.mjs`, `web/delivery.mjs`, `marginmolt/operator.py`, `marginmolt/mcp.py`):**
-   Built Durable Object background scans with hourly/ETag/`304`/HMAC-webhook monitoring, immediate `epoch`/`AbortController` Kill Switch termination with stop receipts and `discarded_actions`, Obsidian sidecars, Review Brief (`review-brief.md` + Mermaid graph), JSON audit exports, and 4 MCP tools.
-4. **Standalone GitHub Pages Workbench & Awwwards/Dribbble UI (`web/client.mjs`, `web/ui.html`, `web/edition.css`, `docs/`):**
-   Shipped a dedicated full-width **Input Studio** (3 intake tabs, line-number gutter, side-by-side `.bib` split view, quick-insert chips, live preflight telemetry), cursor spotlight cards, animated SVG pipeline/chain visualizations, `⌘K` Command Palette, and zero-quota GitHub Pages deployment (`https://ewwhardik.github.io/MarginMolt/`).
+1. **Reciprocal Retraction & Multi-Format Ingestion (`marginmolt/sources.py`, `web/citations.mjs`, `web/references.mjs`):**
+   Verified bidirectional Crossref `updated-by` / `update-to` notices (`retraction`, `expression-of-concern`, `reinstatement`, `correction`, `erratum`, `corrigendum`) enriched by `65,139` Retraction Watch shard records. Added parsers for Markdown, BibTeX (`.bib`), LaTeX (`.tex`), native FlateDecode `.pdf` text extraction (CLI & browser `DecompressionStream`), read-only `zotero.sqlite` vaults (`--zotero`), `PMID:`, `arXiv:`, bioRxiv `10.1101/`, and opt-in strict unambiguous `(Author, Year)` resolution (`--resolve-prose`).
+2. **Citation-Role Diagnosis, Citation-Graph Replacements & 2-Hop Blast Radius (`marginmolt/research.py`, `web/research.mjs`):**
+   Built hybrid classification, OpenAlex `cites:<wid>` graph + stemmed topic ranking with cascading Semantic Scholar & Keenable AI (`api.keenable.ai`) fallbacks, empty-S2 Keenable chain context lookup, proactive integrity signals (`CORRECTION_ON_RECORD`, `REPLICATION_AVAILABLE`, `POST_PUBLICATION_COMMENTARY`, `INFERRED_AUTHOR_YEAR`), and non-destructive unified `.diff` safe revision proposals (`marginmolt patch`, UI 1-click Apply/Copy).
+3. **Autonomous Execution, MCP v2, Topic Watch & GitHub PR Audit (`web/worker.mjs`, `marginmolt/operator.py`, `marginmolt/mcp.py`, `scripts/pr_audit.py`):**
+   Shipped Durable Object background scans, atomic `epoch`/`AbortController` Kill Switch with stop receipts, 6-tool interactive MCP v2 (`check_passage`, `propose_safe_rewrite`, etc.), Topic/ORCID Integrity Watch with RFC 4287 Atom 1.0 `.xml` export, HTTPS Slack/Discord/JSON webhooks, CLI `status`, and the `scripts/pr_audit.py` GitHub PR Integrity Bot.
+4. **Standalone GitHub Pages Workbench & Awwwards UI (`web/client.mjs`, `web/ui.html`, `web/edition.css`, `docs/`):**
+   Delivered 4-tab Input Studio (Markdown/LaTeX + `.bib` Split View, GitHub Raw URL, `.md`/`.tex`/`.pdf`/`.bib` Upload, Topic/ORCID Watch), `80,000`-char/32-DOI standalone limits, cursor spotlight cards, interactive SVG blast-radius diagrams, inline `.diff` preview/apply, and `⌘K` Command Palette deployed to GitHub Pages and Cloudflare Workers.
 
 ## Attribution & Open-Source Dependencies
 

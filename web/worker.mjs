@@ -1,6 +1,6 @@
 // The deploy step replaces the HTML import with the self-contained document.
 import {receivePush,notifyChanges} from "./delivery.mjs";
-import {researchTools,diagnosis,boundedText} from "./research.mjs";
+import {researchTools,diagnosis,boundedText,computeSignals,proposeSafeRewrite,buildAtomFeed} from "./research.mjs";
 import {plan,bibKeys} from "./citations.mjs";
 export {plan};
 import page from "./page.mjs";
@@ -373,7 +373,7 @@ export class Workspace {
             for(const parent of src.via){
               const chain={parent,verdict:"chain_unverified",contexts:[]};
               try{
-                const snippets=await research.contexts(parent,src.doi);
+                const snippets=await research.contexts(parent,src.doi,records.get(parent),records.get(src.doi));
                 for(const quote of snippets){
                   const assessment=await this.classify(epoch,{quote,doi:src.doi},records.get(src.doi));
                   chain.contexts.push({quote,label:assessment.label});
@@ -403,12 +403,17 @@ export class Workspace {
           }catch(e){this.guard(epoch);f.replacementStatus="Search unavailable";}
         }
       }
+      for(const f of verified){
+        f.signals=computeSignals(f,records.get(f.doi));
+        if(f.label!=="historical" && f.risk!=="REINSTATED")f.safePatch=proposeSafeRewrite(f);
+      }
       const retained=this.s.findings.filter(f=>unresolved.has(f.doi)).map(f=>({...f,change:"unverified"}));
       const findings=[...verified,...retained];
       const queueDigest=await digest(JSON.stringify(findings.map(f=>[f.id,f.label]).sort()));
       this.guard(epoch);
       const report={run:this.s.run,trigger:this.s.trigger,added:verified.filter(f=>f.change==="added" && f.label!=="historical").length,
         changed:verified.filter(f=>f.change==="changed").length,reviewed:verified.filter(f=>f.done).length,
+        open:verified.filter(f=>!f.done && f.label!=="historical").length,
         trace,unresolved:[...unresolved.values()],retained:retained.length};
       try{await notifyChanges(this,epoch,report,findings,queueDigest)}
       catch(err){this.guard(epoch);this.event("Alert delivery unconfirmed.",{type:"alert_error"})}
@@ -451,6 +456,27 @@ export default {
     if(path==="/api/webhook/github")return receivePush(req,env);
     if(path==="/" && req.method==="GET")return new Response(page,{headers:{...security,"Content-Type":"text/html; charset=utf-8"}});
     if(path==="/favicon.ico")return new Response(null,{status:204});
+    if(path==="/api/topic-watch"){
+      if(req.method!=="POST")return json({error:"Method not allowed."},405);
+      if(req.headers.get("origin")!==url.origin || !req.headers.get("content-type")?.startsWith("application/json"))return json({error:"Forbidden request."},403);
+      let body;try{body=await req.json();}catch{return json({error:"Invalid JSON."},400);}
+      const query=String(body?.query||"").trim();
+      if(!query || query.length>200)return json({error:"Provide a topic keyword or ORCID ID (1–200 characters)."},400);
+      const ac=new AbortController();
+      const crossrefRead=async doi=>{
+        const r=await fetch("https://api.crossref.org/works/"+encodeURIComponent(doi),{headers:{"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"},redirect:"manual",signal:AbortSignal.any([ac.signal,AbortSignal.timeout(7000)])});
+        if(!r.ok)return null;
+        const rec=JSON.parse(await boundedText(r,1200000)).message;
+        return rec?.DOI?.toLowerCase()===doi?rec:null;
+      };
+      const rt=researchTools({controller:ac,guard(){},tool:(_e,_n,c)=>c(),env},1,crossrefRead);
+      try{
+        const items=await rt.topicWatch(query);
+        const res=json({query,items,atom:buildAtomFeed(query,items)});
+        for(const [k,v] of Object.entries(security))res.headers.set(k,v);
+        return res;
+      }catch(err){return json({error:String(err?.message||"Topic watch failed").slice(0,180)},502);}
+    }
     const reads=["/api/state","/api/export"],writes=["/api/start","/api/stop","/api/reset","/api/review","/api/watch"];
     if(!reads.includes(path) && !writes.includes(path))return json({error:"Unknown route."},404);
     if(req.method!==(reads.includes(path)?"GET":"POST"))return json({error:"Method not allowed."},405);

@@ -683,3 +683,71 @@ test('keenable.ai fallback supplies verified replacement studies when OpenAlex a
   assert.ok(calls.includes('api.keenable.ai'));
   assert.ok(plan('Check [study](https://pubmed.ncbi.nlm.nih.gov/25504724/).').some(x=>x.doi==='pmid:25504724'));
 });
+
+test('OpenAlex cites graph, stemmed terms, Keenable chain context, LaTeX, prose, diffs & Atom feed',async t=>{
+  const { researchTools, diagnosis, computeSignals, proposeSafeRewrite, buildAtomFeed } = await import('./research.mjs');
+  const { createStaticClient } = await import('./client.mjs');
+
+  // 1. LaTeX parsing & generous standalone limits
+  const bibMeta=[];
+  const bib='@article{lacour2014, author={LaCour, Michael J and Green, Donald P}, year={2014}, doi={10.1126/science.1256151}}';
+  const keys=bibKeys(bib,new Map(),bibMeta);
+  const tex='% 10.9999/comment\n\\section{Intro}\nOur study builds on \\citep[p.2]{lacour2014} and (LaCour & Green, 2014).\n\\begin{verbatim}\n10.9999/verb\n\\end{verbatim}';
+  const planned=plan(tex,keys,{maxChars:80000,maxDois:32,maxContexts:48,resolveProse:true,bibMeta});
+  assert.equal(planned.length,1);
+  assert.equal(planned[0].doi,'10.1126/science.1256151');
+  assert.equal(planned[0].inferredFrom,'(LaCour & Green, 2014)');
+
+  // Generous 80k limit accepts >24,000 char document
+  const largeDoc='Claim 10.1126/science.1256151.\n\n'+'x'.repeat(26000);
+  assert.throws(()=>plan(largeDoc),/Enter 1–24,000/);
+  assert.equal(plan(largeDoc,new Map(),{maxChars:80000,maxDois:32,maxContexts:48}).length,1);
+
+  // 2. Correction diagnosis + signals + safe diff rewrite + Atom XML feed
+  assert.equal(diagnosis('correction','Data table updated','dependent','We rely on Table 2.')[0],'CORRECTION_ON_RECORD');
+  const sigs=computeSignals({noticeType:'correction',replacements:[{doi:'10.1000/rep',title:'Replication study',year:2020,citations:15}],inferredFrom:'(LaCour & Green, 2014)'},{});
+  assert.ok(sigs.includes('CORRECTION_ON_RECORD')&&sigs.includes('REPLICATION_AVAILABLE')&&sigs.includes('INFERRED_AUTHOR_YEAR'));
+  const patch=proposeSafeRewrite({path:'draft.md',line:7,doi:'10.1126/science.1256151',notice:'10.1126/science.aac6638',noticeType:'retraction',quote:'We rely on 10.1126/science.1256151.',replacements:[{doi:'10.1126/science.aad9713',title:'Durably reducing transphobia',year:2016}]});
+  assert.equal(patch.kind,'replace');
+  assert.ok(patch.diff.includes('@@ -7,1 +7,1 @@') && patch.bibtex.includes('10.1126/science.aad9713'));
+  const xml=buildAtomFeed('Test & <Topic>',[{doi:'10.1126/science.1256151',title:'Study <One>',year:2014,citations:12,reason:'Fabrication'}]);
+  assert.ok(xml.includes('<feed xmlns="http://www.w3.org/2005/Atom">') && xml.includes('Study &lt;One&gt;'));
+
+  // 3. OpenAlex cites:<wid> + Keenable empty-S2 chain context + repeated run report.open
+  const repDoi='10.1000/cites-rep';
+  t.mock.method(globalThis,'fetch',async url=>{
+    const u=new URL(url);
+    if(u.hostname==='api.crossref.org'){
+      const d=decodeURIComponent(u.pathname.slice(7)).toLowerCase();
+      if(d==='10.1126/science.aad9713')return Response.json({message:{DOI:d,title:['Durably reducing transphobia'],author:[{family:'Broockman'}],reference:[{DOI:'10.1126/science.1256151'}]}});
+      if(d===repDoi)return Response.json({message:{DOI:repDoi,title:['Irregularities followup']}});
+      return Response.json({message:records[d]});
+    }
+    if(u.hostname==='api.openalex.org'&&u.pathname.includes('/works/https://')){
+      return Response.json({id:'https://openalex.org/W1983960628',related_works:[]});
+    }
+    if(u.hostname==='api.openalex.org'&&u.searchParams.get('filter')?.includes('cites:W1983960628')){
+      return Response.json({results:[{doi:'https://doi.org/'+repDoi,display_name:'Follow-up irregular contact attitudes',publication_year:2016,cited_by_count:88,is_retracted:false,primary_location:{source:{type:'journal'}},abstract_inverted_index:{contact:1,experiment:2}}]});
+    }
+    if(u.hostname==='api.openalex.org')return Response.json({results:[]});
+    if(u.hostname==='api.semanticscholar.org')return Response.json({data:[]});
+    if(u.hostname==='api.keenable.ai'){
+      return Response.json({results:[{title:'News',url:'https://example.org',snippet:'Broockman and Kalla uncovered irregularities in retracted 2014 LaCour study 10.1126/science.1256151.'}]});
+    }
+    if(u.pathname.endsWith('.bin')){
+      const shardKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('10.1126/science.1256151'))))[0]>>4;
+      return new Response(u.pathname.endsWith('/'+shardKey.toString(16)+'.bin')
+        ?gzipSync(Buffer.from(JSON.stringify({'10.1126/science.1256151':[['retraction','10.1126/science.aac6638','2015-06-05','Fabrication']]})))
+        :gzipSync(Buffer.from('{}')));
+    }
+    throw new Error('Unexpected '+u.toString());
+  });
+  let latest;
+  const client=createStaticClient('Sample',(_m,s)=>{latest=s;});
+  await client.request(false,'start',{text:'Our work relies on 10.1126/science.1256151 and cites 10.1126/science.aad9713.',depth:'deep',allowGroq:false});
+  await until(()=>latest && ['complete','error'].includes(latest.status));
+  assert.equal(latest.status,'complete');
+  assert.equal(latest.report.open,1);
+  assert.equal(latest.findings[0].replacements[0].doi,repDoi);
+  assert.equal(latest.report.trace.sources[0].chains[0].verdict,'chain_contrasting_or_historical');
+});

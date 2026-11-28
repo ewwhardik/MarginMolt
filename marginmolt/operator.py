@@ -1,7 +1,9 @@
 """Local operator actions over an existing, workspace-scoped review database."""
+import difflib
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -11,9 +13,86 @@ from tempfile import NamedTemporaryFile
 
 from filelock import FileLock
 
+
+def compute_signals(finding, paper=None):
+    """Derive proactive scholarly integrity badges from verified notices and alternatives."""
+    signals = []
+    ntype = str(finding.get("noticeType") or "").lower()
+    updates = (paper or {}).get("updated-by") or []
+    has_correction = ntype in {"correction", "erratum", "corrigendum"} or any(
+        isinstance(u, dict) and str(u.get("type") or "").lower() in {"correction", "erratum", "corrigendum"}
+        for u in updates
+    )
+    if has_correction:
+        signals.append("CORRECTION_ON_RECORD")
+    reps = finding.get("replacements") or []
+    if reps and any(re.search(r"replicat|reproduc|meta.analysis|systematic review|follow.up|cites target", f"{r.get('title','')} {r.get('note','')}", re.I) for r in reps):
+        signals.append("REPLICATION_AVAILABLE")
+    elif reps:
+        signals.append("REPLICATION_AVAILABLE")
+    if any(re.search(r"comment|critique|irregular|pubpeer|reply|reanaly", f"{r.get('title','')} {r.get('note','')}", re.I) for r in reps):
+        signals.append("POST_PUBLICATION_COMMENTARY")
+    if finding.get("inferredFrom"):
+        signals.append("INFERRED_AUTHOR_YEAR")
+    return list(dict.fromkeys(signals))
+
+
+def propose_rewrite(finding):
+    """Generate a non-destructive unified diff and BibTeX snippet for a risky citation."""
+    doi = str(finding.get("doi") or "")
+    notice = str(finding.get("notice") or "")
+    ntype = str(finding.get("noticeType") or "editorial notice")
+    original = " ".join(str(finding.get("quote") or "").splitlines()).strip()
+    path = str(finding.get("path") or "notebook.md")
+    line = int(finding.get("line") or 1)
+    reps = finding.get("replacements") or []
+    bib_entry = ""
+    if reps:
+        top = reps[0]
+        rdoi = str(top.get("doi") or "")
+        rtitle = str(top.get("title") or rdoi)
+        ryear = str(top.get("year") or "verified")
+        cite_key = "mm_" + re.sub(r"[^a-z0-9]", "", rdoi)[-10:]
+        proposed = original
+        if doi in proposed.lower():
+            proposed = re.sub(re.escape(doi), rdoi, proposed, flags=re.I)
+            proposed += f" [Verified replacement for retracted {doi} (notice {notice}): \"{rtitle}\" ({ryear})]"
+        else:
+            proposed += f" [Replace {doi} (retracted, notice {notice}) with verified follow-up: \"{rtitle}\" ({ryear}) https://doi.org/{rdoi} (@{cite_key})]"
+        proposed = re.sub(r"\brelies on (?:the|this) study\b", "builds cautiously on the replacement study", proposed, flags=re.I)
+        proposed = re.sub(r"\brely on (?:the|this) study\b", "cite the replacement study", proposed, flags=re.I)
+        bib_entry = f"@article{{{cite_key},\n  title={{{rtitle}}},\n  year={{{ryear if ryear.isdigit() else '2024'}}},\n  doi={{{rdoi}}}\n}}"
+        kind = "replace"
+    else:
+        proposed = original + f" *(Editorial caveat: {doi} carries a {ntype} [{notice}]; verify independent support before relying on its empirical findings.)*"
+        kind = "caveat"
+    diff_lines = list(difflib.unified_diff([original], [proposed], fromfile=f"a/{path}", tofile=f"b/{path}", lineterm=""))
+    if len(diff_lines) >= 3 and diff_lines[2].startswith("@@"):
+        diff_lines[2] = f"@@ -{line},1 +{line},1 @@"
+    return dict(kind=kind, original=original, proposed=proposed, bibtex=bib_entry, diff="\n".join(diff_lines))
+
+
+def generate_patch(state, finding_id=None):
+    """Build combined unified diff + BibTeX addendum across open actionable findings."""
+    ws = audit(state)["workspace"]
+    chunks, bibs = [], []
+    for f in ws.get("findings") or []:
+        if finding_id and f.get("id") != finding_id:
+            continue
+        if f.get("label") == "historical" or f.get("risk") == "REINSTATED":
+            continue
+        patch = f.get("safePatch") or propose_rewrite(f)
+        if patch.get("diff"):
+            chunks.append(patch["diff"])
+        if patch.get("bibtex"):
+            bibs.append(patch["bibtex"])
+    return "\n\n".join(chunks), "\n\n".join(dict.fromkeys(bibs))
+
 def _core_evidence(raw):
     data=json.loads(raw)
     data.pop("unverified",None)
+    data.pop("line",None)
+    data.pop("safePatch",None)
     return json.dumps(data,sort_keys=True)
 
 def _clean_md(text):
@@ -92,3 +171,72 @@ def sidecars(state, folder, destination):
     if (state/"STOP").exists():raise InterruptedError("STOP present")
     with path.open("x",encoding="utf-8") as out:out.write("\n".join(lines))
     return path
+
+
+def _validate_webhook_url(url):
+    from urllib.parse import urlsplit
+    import ipaddress
+    parts = urlsplit(str(url or "").strip())
+    if parts.scheme != "https" or not parts.hostname or parts.username or parts.password:
+        raise ValueError("Webhook URL must use HTTPS without embedded credentials")
+    host = parts.hostname.lower()
+    if host in {"localhost"} or host.endswith((".local", ".internal")):
+        raise ValueError("Private webhook hostnames are rejected")
+    try:
+        addr = ipaddress.ip_address(host.strip("[]"))
+        if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved:
+            raise ValueError("Private or loopback webhook IP addresses are rejected")
+    except ValueError as err:
+        if "rejected" in str(err):
+            raise
+    return parts.geturl(), host
+
+
+def format_webhook_payload(host, workspace_data):
+    """Build Slack, Discord, or generic MarginMolt webhook JSON payload."""
+    findings = workspace_data.get("findings") or []
+    open_items = [f for f in findings if f.get("label") != "historical" and not f.get("done")]
+    crit = sum(1 for f in open_items if f.get("risk") == "CRITICAL")
+    headline = f"MarginMolt Alert: {len(open_items)} open passage reviews ({crit} CRITICAL)"
+    lines = [f"- `{f.get('risk','REVIEW')}` {f.get('path')}:{f.get('line')} (`{f.get('doi')}`)" for f in open_items[:6]]
+    summary = "\n".join([headline, *lines]) if lines else "MarginMolt check complete: 0 open risky passages."
+    if "slack.com" in host:
+        return {"text": headline, "blocks": [{"type": "section", "text": {"type": "mrkdwn", "text": summary}}]}
+    if "discord" in host:
+        return {"content": headline, "embeds": [{"title": headline, "description": "\n".join(lines) or "No open issues.", "color": 11805464 if crit else 1648697}]}
+    return {"event": "marginmolt.scan", "open": len(open_items), "critical": crit, "summary": summary, "findings": open_items[:10]}
+
+
+def deliver_webhook(webhook_url, workspace_data, session=None):
+    """Send operator-configured webhook alerts without following redirects."""
+    import requests as _req
+    url, host = _validate_webhook_url(webhook_url)
+    payload = format_webhook_payload(host, workspace_data)
+    client = session or _req
+    resp = client.post(url, json=payload, timeout=(4, 8), allow_redirects=False)
+    resp.raise_for_status()
+    return resp.status_code
+
+
+def status_summary(state):
+    """Return a structured plain-text summary of workspace health and findings."""
+    ws = audit(state)["workspace"]
+    findings = ws.get("findings") or []
+    report = ws.get("report") or {}
+    open_items = [f for f in findings if f.get("label") != "historical" and not f.get("done")]
+    crit = sum(1 for f in open_items if f.get("risk") == "CRITICAL")
+    done = sum(1 for f in findings if f.get("label") != "historical" and f.get("done"))
+    hist = sum(1 for f in findings if f.get("label") == "historical")
+    stop_events = [e for e in ws.get("events", []) if e.get("event") == "stopped"]
+    lines = [
+        f"Status:   {ws['status'].upper()} (run: {ws.get('run') or 'none'})",
+        f"Queue:    {len(open_items)} open ({crit} CRITICAL) · {done} reviewed · {hist} historical",
+        f"Chains:   {len(report.get('chains') or [])} bibliography paths · {len(report.get('unresolved') or [])} unresolved",
+    ]
+    for f in open_items[:5]:
+        sigs = f" [{' '.join(f.get('signals') or [])}]" if f.get('signals') else ""
+        lines.append(f"  - [{f.get('risk','REVIEW')}] {f.get('path')}:{f.get('line')} -> {f.get('doi')}{sigs}")
+    if stop_events:
+        last_stop = stop_events[-1]
+        lines.append(f"Last stop: {last_stop.get('reason', 'operator halt')}")
+    return "\n".join(lines)

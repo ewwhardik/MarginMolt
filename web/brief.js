@@ -109,8 +109,11 @@ el("brief").onclick=()=>{
   for(const f of findings){
     lines.push("Line "+f.line+" | "+f.label+" | "+f.change,f.quote,"Paper: https://doi.org/"+f.doi,(f.noticeTitle||"Editorial notice")+(f.noticeDate?" ("+f.noticeDate+")":"")+" · https://doi.org/"+f.notice);
     if(f.risk)lines.push(f.risk+" · "+f.riskExplanation);
+    if(f.signals?.length)lines.push("Signals: "+f.signals.join(", "));
+    if(f.inferredFrom)lines.push("Inferred from prose reference: "+f.inferredFrom);
     if(f.noticeType||f.retractionReason)lines.push((f.noticeType||"notice")+" · "+(f.retractionReason||""));
     for(const r of f.replacements||[])lines.push("Candidate: "+r.title+" ("+r.year+", "+r.citations+" citations) — https://doi.org/"+r.doi,r.note);
+    if(f.safePatch?.diff)lines.push("```diff",f.safePatch.diff,"```");
     lines.push("");
   }
   for(const issue of report.unresolved||[])lines.push("Unresolved: "+issue.doi+" | lines "+issue.lines.join(", ")+" | "+issue.reason);
@@ -132,4 +135,17 @@ el("brief").onclick=()=>{
   }
   const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"})),link=node("a");
   link.href=url;link.download="marginmolt-review-"+report.run+".md";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+if(el("patch-export"))el("patch-export").onclick=()=>{
+  const findings=ui.state?.findings||[];
+  const diffs=[], bibs=new Set();
+  for(const f of findings){
+    if(f.safePatch?.diff)diffs.push(f.safePatch.diff);
+    if(f.safePatch?.bibtex)bibs.add(f.safePatch.bibtex);
+  }
+  if(!diffs.length)return;
+  const out=diffs.join("\n\n")+(bibs.size?"\n\n# Suggested BibTeX replacements\n"+[...bibs].join("\n\n"):"");
+  const url=URL.createObjectURL(new Blob([out],{type:"text/x-diff;charset=utf-8"})),link=node("a");
+  link.href=url;link.download="marginmolt-safe-revisions-"+(ui.state?.report?.run||"patch")+".diff";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast("Downloaded safe revision patch (.diff)");
 };

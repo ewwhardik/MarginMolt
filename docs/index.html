@@ -376,6 +376,13 @@ button.det-chip:hover{background:#d7ebe0;border-color:var(--accent-2);transform:
 .upload-portal strong{font:650 15px/1.3 var(--sans)}
 .upload-portal p{margin:0;max-width:44ch;font-size:13px;color:var(--muted)}
 .upload-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.topic-watch{display:grid;gap:12px;padding:4px 0}
+.topic-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.topic-results{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;max-height:280px;overflow-y:auto}
+.topic-item{padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#fafbf8;display:grid;gap:6px}
+.topic-item-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.topic-item-head a{font:600 13.5px/1.35 var(--sans);color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.topic-item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/1.3 var(--mono);color:var(--muted)}
 
 /* Structured 3-Column Configuration & Run Deck */
 .config-deck{
@@ -482,13 +489,30 @@ body[data-status=stopped] .stage-dot,body[data-status=error] .stage-dot{backgrou
 .risk-box[data-risk="CRITICAL"]{border-color:var(--danger);background:var(--danger-bg)}
 .risk-box[data-risk="EXPRESSION_OF_CONCERN"]{border-color:var(--warn);background:var(--warn-bg)}
 .risk-box[data-risk="REINSTATED"]{border-color:var(--ok);background:var(--ok-bg)}
+.risk-box[data-risk="CORRECTION_ON_RECORD"]{border-color:#1e5f8a;background:#eef6fc}
 .risk-box[data-risk="MODERATE"]{border-color:#9a3412;background:#fff6ed}
 .risk-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .risk-badge{font:650 10px/1 var(--mono);padding:4px 8px;border-radius:99px;background:var(--accent);color:#fff;letter-spacing:.05em}
 .risk-box[data-risk="CRITICAL"] .risk-badge{background:var(--danger)}
 .risk-box[data-risk="EXPRESSION_OF_CONCERN"] .risk-badge{background:var(--warn)}
 .risk-box[data-risk="REINSTATED"] .risk-badge{background:var(--ok)}
+.risk-box[data-risk="CORRECTION_ON_RECORD"] .risk-badge{background:#1e5f8a}
 .risk-box[data-risk="MODERATE"] .risk-badge{background:#9a3412}
+.sig-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sig-pill{font:600 10px/1 var(--mono);padding:3px 8px;border-radius:99px;background:#eaf1ed;color:#1b4a40;border:1px solid #c3d7cb;letter-spacing:.04em}
+.sig-pill[data-sig="CORRECTION_ON_RECORD"]{background:#e7f2fa;color:#174c74;border-color:#bdd9ee}
+.sig-pill[data-sig="REPLICATION_AVAILABLE"]{background:#e5f4ec;color:#155e43;border-color:#b8dfc8}
+.sig-pill[data-sig="POST_PUBLICATION_COMMENTARY"]{background:#fff3de;color:#7c470b;border-color:#ecd19e}
+.sig-pill[data-sig="INFERRED_AUTHOR_YEAR"]{background:#efeafd;color:#4a2b82;border-color:#d2c4f6}
+.patch-box{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid #c4d5cb;background:#f7f9f7}
+.patch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.patch-head strong{font:650 11.5px/1.2 var(--mono);text-transform:uppercase;color:#184239}
+.diff-pre{margin:0;padding:10px 12px;border-radius:8px;background:#122326;color:#dbe7e1;font:12px/1.55 var(--mono);overflow-x:auto;white-space:pre-wrap}
+.diff-line{display:block;padding:1px 4px;border-radius:3px}
+.diff-line.del{background:rgba(217,74,66,.22);color:#ffd4d1}
+.diff-line.add{background:rgba(42,163,115,.22);color:#cbf7e2}
+.patch-bib{margin:8px 0 0;padding:8px 10px;border-radius:7px;background:#fff;border:1px solid var(--line);font:11.5px/1.45 var(--mono);color:var(--ink);white-space:pre-wrap}
+.patch-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .risk-box p{margin:0;font-size:14px;line-height:1.5;color:#1b2e2a}
 .risk-box small{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .notice-title{margin:.35rem 0 0;font-size:.86rem;color:#31564d;overflow-wrap:anywhere}
@@ -672,7 +696,8 @@ body:not([data-view=workspace]) .guide{display:none}
     <div class="intake-tabs" role="tablist" aria-label="Choose input source">
       <button type="button" id="intake-write" role="tab" aria-selected="true" aria-controls="panel-write">Markdown &amp; .bib</button>
       <button type="button" id="intake-github" role="tab" aria-selected="false" aria-controls="panel-github">GitHub Raw URL <span id="url-active-dot" class="doc-badge" hidden>Active</span></button>
-      <button type="button" id="intake-upload" role="tab" aria-selected="false" aria-controls="panel-upload">Upload .md / .bib</button>
+      <button type="button" id="intake-upload" role="tab" aria-selected="false" aria-controls="panel-upload">Upload .md / .tex / .pdf / .bib</button>
+      <button type="button" id="intake-watch" role="tab" aria-selected="false" aria-controls="panel-watch">Topic / ORCID Watch</button>
     </div>
     <div class="head-tools">
       <button type="button" id="preset-sample" class="subtle">Sample</button>
@@ -680,7 +705,7 @@ body:not([data-view=workspace]) .guide{display:none}
       <button type="button" id="preset-multi" class="subtle">Multi-ID</button>
       <button type="button" id="preset-clear" class="subtle">Clear all</button>
       <button type="button" id="import" class="subtle">Browse files</button>
-      <input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden>
+      <input type="file" id="file" accept=".md,.markdown,.bib,.tex,.pdf,text/markdown,text/x-tex,application/pdf,text/plain" hidden>
     </div>
   </div>
 
@@ -700,17 +725,17 @@ body:not([data-view=workspace]) .guide{display:none}
       </div>
 
       <div id="dropzone" class="dropzone">
-        <div class="drop-overlay" aria-hidden="true">Drop Markdown (.md) or BibTeX (.bib) file into Input Studio</div>
+        <div class="drop-overlay" aria-hidden="true">Drop .md, .tex, .pdf, or .bib file into Input Studio</div>
         <div id="split-panes" class="split-panes" data-split="single">
           <div id="md-pane" class="editor-frame">
             <div class="quick-insert" aria-label="Insert citation syntax">
-              <div class="quick-insert-left"><span class="qi-label">Insert citation</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div>
+              <div class="quick-insert-left"><span class="qi-label">Insert citation</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" \cite{lacour2014}">+ \cite</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div>
               <span class="cursor-pill" id="active-line-badge">Ln 1</span>
             </div>
-            <label for="editor" class="sr" id="editor-label">Notebook.md</label>
+            <label for="editor" class="sr" id="editor-label">Notebook.md / Manuscript.tex</label>
             <div class="ide-grid">
               <div id="editor-gutter" class="editor-gutter" aria-hidden="true"><span class="g-line">1</span></div>
-              <textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown research notes with inline DOIs, [citation links](https://doi.org/...), [@bibKeys], [^footnotes], PMID:, arXiv:, or drop a .md / .bib file..." disabled></textarea>
+              <textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown or LaTeX (\cite{key}), DOIs, [links](https://doi.org/...), [^footnotes], PMID:, arXiv:, or drop a .md / .tex / .pdf / .bib file..." disabled></textarea>
             </div>
           </div>
 
@@ -765,10 +790,25 @@ body:not([data-view=workspace]) .guide{display:none}
     <div id="panel-upload" role="tabpanel" aria-labelledby="intake-upload" hidden>
       <div id="upload-portal" class="upload-portal">
         <div class="upload-icon" aria-hidden="true">↑</div>
-        <strong>Drag &amp; drop <code>.md</code> or <code>.bib</code> files here</strong>
-        <p>Import a Markdown manuscript (up to 24,000 chars) and/or its BibTeX library (up to 48,000 chars). Loaded files populate the editor automatically for inspection.</p>
-        <button type="button" class="btn primary" id="portal-browse" style="width:auto"><span>Choose .md or .bib file</span></button>
+        <strong>Drag &amp; drop <code>.md</code>, <code>.tex</code>, <code>.pdf</code>, or <code>.bib</code> files here</strong>
+        <p>Import a Markdown or LaTeX manuscript, extract native PDF citations locally in your browser, or load a BibTeX library (<code>.bib</code> up to 48,000 chars).</p>
+        <button type="button" class="btn primary" id="portal-browse" style="width:auto"><span>Choose .md, .tex, .pdf, or .bib file</span></button>
         <div class="upload-stats"><span class="tel-pill" id="portal-md-stat">Notebook: 0 chars</span><span class="tel-pill" id="portal-bib-stat">BibTeX: 0 keys</span></div>
+      </div>
+    </div>
+
+    <!-- Intake Mode 4: Literature Topic & ORCID Retraction Watch -->
+    <div id="panel-watch" role="tabpanel" aria-labelledby="intake-watch" hidden>
+      <div class="topic-watch">
+        <label class="control-label" for="topic-query">Topic keyword or ORCID author watch <span class="opt-pill">Atom 1.0 XML Feed</span></label>
+        <div class="topic-row">
+          <div class="input-shell" style="flex:1"><span class="input-prefix">topic/orcid</span><input id="topic-query" type="text" placeholder="e.g. canvassing attitude change, CRISPR editing, or 0000-0002-1825-0097" autocomplete="off"></div>
+          <button type="button" class="btn primary" id="topic-scan" style="min-height:42px;width:auto">Scan retracted literature</button>
+          <button type="button" class="btn quiet" id="topic-atom" disabled>Download Atom XML ↓</button>
+        </div>
+        <div class="quick-insert-left"><span class="qi-label">Quick topics</span><button type="button" class="chip-btn" data-topic="canvassing attitudes">canvassing</button><button type="button" class="chip-btn" data-topic="Alzheimer amyloid">Alzheimer amyloid</button><button type="button" class="chip-btn" data-topic="CRISPR off-target">CRISPR</button></div>
+        <ul id="topic-results" class="topic-results"></ul>
+        <p id="topic-empty" class="empty" style="padding:8px 0">Search a research keyword or ORCID identifier to track retracted papers, inspect Crossref notices, or export a subscribable Atom RSS feed.</p>
       </div>
     </div>
   </div>
@@ -779,9 +819,10 @@ body:not([data-view=workspace]) .guide{display:none}
       <span class="control-label" id="scope-label">Review scope <span class="opt-pill">Depth</span></span>
       <select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select>
       <div class="seg-group" role="radiogroup" aria-labelledby="scope-label">
-        <button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + up to 128 cited refs &amp; S2 context</span></button>
+        <button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + up to 128 cited refs &amp; S2/Keenable</span></button>
         <button type="button" class="seg-btn" data-depth="direct" role="radio" aria-checked="false"><strong>Direct citations only</strong><span>Fast verification of matched DOIs, PMIDs &amp; preprints</span></button>
       </div>
+      <label class="check-row" style="margin-top:8px"><input type="checkbox" id="resolve-prose"> <span>Resolve unambiguous Author-Year cites <small class="meta">(e.g. LaCour &amp; Green, 2014)</small></span></label>
     </div>
 
     <div class="deck-card">
@@ -828,7 +869,7 @@ body:not([data-view=workspace]) .guide{display:none}
 </div>
 </section>
 
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row" style="gap:8px;flex-wrap:wrap"><span id="find-count" class="meta"></span><button class="btn quiet" id="patch-export" disabled>Download .diff patch ↓</button><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
 <div class="evidence-summary"><div class="sum-card"><span>Needs review</span><strong id="sum-open">0</strong></div><div class="sum-card"><span>Critical empirical</span><strong id="sum-critical">0</strong></div><div class="sum-card"><span>Upstream chain flags</span><strong id="sum-chains">0</strong></div><div class="sum-card"><span>Reviewed</span><strong id="sum-done">0</strong></div></div>
 <article class="box" id="reference-box" hidden><div class="box-inner"><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">2-hop citation blast radius</span></div><div class="reference-body" id="reference-body"></div></div></article><article class="box"><div class="box-inner"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><div class="empty-panel" id="finding-empty"><p class="empty" id="finding-empty-text" style="padding:0">Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.</p><button type="button" class="subtle" id="empty-run-demo">Run sample demo ↗</button></div></div></article></section>
 <section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Execution log</span><h2>Audit trail</h2></div><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
@@ -895,7 +936,7 @@ function syncGutter(){
   for(let i=0;i<count;i++){
     const sp=document.createElement("span");
     const ln=lines[i]||"";
-    sp.className="g-line"+(/(?:10\.\d{4,9}\/|PMID:|arXiv:|@[\w:.-]+|\[\^[\w.-]+\])/i.test(ln)?" has-cite":"");
+    sp.className="g-line"+(/(?:10\.\d{4,9}\/|PMID:|arXiv:|\\cite|\[\^[\w.-]+\]|@[\w:.-]+)/i.test(ln)?" has-cite":"");
     sp.textContent=String(i+1);
     frag.append(sp);
   }
@@ -914,7 +955,7 @@ el("editor").addEventListener("keyup",updateActiveLine);
 
 function setIntake(tab){
   ui.intake=tab;
-  for(const k of ["write","github","upload"]){
+  for(const k of ["write","github","upload","watch"]){
     el("intake-"+k).setAttribute("aria-selected",String(k===tab));
     el("panel-"+k).hidden=k!==tab;
   }
@@ -922,6 +963,7 @@ function setIntake(tab){
 el("intake-write").onclick=()=>setIntake("write");
 el("intake-github").onclick=()=>{setIntake("github");el("source-url").focus()};
 el("intake-upload").onclick=()=>setIntake("upload");
+el("intake-watch").onclick=()=>{setIntake("watch");el("topic-query").focus()};
 
 function setDocView(mode){
   ui.docView=mode;
@@ -953,24 +995,31 @@ function analyzeInputs(){
 
   let totalCtx=0, longPara=false, fence="";
   const dois=new Set(), specials=new Set(), defs=new Map(keys);
+  const isTeX=/\\(?:documentclass|begin|section|subsection|cite[a-z*]*|usepackage)\b/i.test(text);
+  if(isTeX)specials.add("LaTeX");
+  if(el("resolve-prose")?.checked)specials.add("Author-Year");
   const srcLines=text.split(/\r?\n/);
   let block="";
-  for(const line of srcLines){
-    const m=line.match(/^ {0,3}(`{3,}|~{3,})/);
-    if(block){if(line.trim().startsWith(block)&&/^(`+|~+)$/.test(line.trim()))block="";continue;}
-    if(m){block=m[1];continue;}
-    const def=line.match(/^ {0,3}\[(\^?[\w.-]+|@[\w.:-]+)\]:\s+(.*)$/);
-    if(def){const ids=[...new Set((def[2].match(doiRegex)||[]).map(normDoi))];if(ids.length===1){defs.set(def[1].toLowerCase(),ids[0]);}}
+  if(!isTeX){
+    for(const line of srcLines){
+      const m=line.match(/^ {0,3}(`{3,}|~{3,})/);
+      if(block){if(line.trim().startsWith(block)&&/^(`+|~+)$/.test(line.trim()))block="";continue;}
+      if(m){block=m[1];continue;}
+      const def=line.match(/^ {0,3}\[(\^?[\w.-]+|@[\w.:-]+)\]:\s+(.*)$/);
+      if(def){const ids=[...new Set((def[2].match(doiRegex)||[]).map(normDoi))];if(ids.length===1){defs.set(def[1].toLowerCase(),ids[0]);}}
+    }
   }
   let buf=[];
   const flush=()=>{
     if(!buf.length)return;
-    const q=buf.join(" ").trim(), paraDois=new Set();
+    const rawQ=buf.join(" ").trim();
+    const q=isTeX?rawQ.replace(/\\(?:cite[a-z*]*)\s*(?:\[[^\]]*\]){0,2}\{([^}]+)\}/gi,(_,l)=>"["+l.split(",").map(k=>"@"+k.trim()).filter(k=>k.length>1).join(", ")+"]").replace(/\\(?:href|url)\{([^}]+)\}(?:\{[^}]*\})?/gi," $1 "):rawQ;
+    const paraDois=new Set();
     const segs=q.split(/(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bFig\.)(?<!\bDr\.)(?<!\bpp\.)(?<!\bp\.)(?<=[.!?])\s+(?=[A-Z0-9"'(\[])/);
     for(const seg of segs){
       for(const m of (seg.match(doiRegex)||[])){const n=normDoi(m);paraDois.add(n);dois.add(n);if(/^10\.1101\//i.test(n))specials.add("bioRxiv");}
       for(const m of seg.matchAll(/\bPMID:\s*(\d{1,9})\b|pubmed\.ncbi\.nlm\.nih\.gov\/(\d{4,9})/gi)){const pm=m[1]||m[2];paraDois.add("pmid:"+pm);dois.add("pmid:"+pm);specials.add("PMID");}
-      for(const m of seg.matchAll(/(?:\barxiv:\s*|arxiv\.org\/abs\/)(\d{4}\.\d{4,5})(?:v\d+)?\b/gi)){paraDois.add("arxiv:"+m[1]);dois.add("arxiv:"+m[1]);specials.add("arXiv");}
+      for(const m of seg.matchAll(/(?:\barxiv:\s*|arxiv\.org\/(?:abs|pdf)\/)(\d{4}\.\d{4,5})(?:v\d+)?\b/gi)){paraDois.add("arxiv:"+m[1]);dois.add("arxiv:"+m[1]);specials.add("arXiv");}
       for(const m of seg.matchAll(/\[\[([^\]]+)\]\]|\[([^\]]+)\]/g)){
         const br=m[1]||m[2];
         for(const k of [br,...Array.from(br.matchAll(/@([\w:.-]+)/g),x=>"@"+x[1])]){
@@ -982,8 +1031,18 @@ function analyzeInputs(){
     if(paraDois.size){totalCtx+=paraDois.size;if(q.length>4000)longPara=true;}
     buf=[];
   };
-  srcLines.forEach(line=>{
-    if(line.match(/^ {0,3}\[(\^?[\w.-]+|@[\w.:-]+)\]:\s+(.*)$/)&&defs.size&&!fence){flush();return;}
+  let texEnv="";
+  srcLines.forEach(rawLine=>{
+    const line=isTeX?rawLine.replace(/(?<!\\)%.*$/,""):rawLine;
+    if(!isTeX&&line.match(/^ {0,3}\[(\^?[\w.-]+|@[\w.:-]+)\]:\s+(.*)$/)&&defs.size&&!fence){flush();return;}
+    if(isTeX){
+      if(texEnv){if(new RegExp("\\\\end\\{"+texEnv+"\\}").test(line))texEnv="";return;}
+      const env=line.match(/\\begin\{(verbatim|lstlisting|minted|comment)\}/);
+      if(env){flush();texEnv=env[1];return;}
+      if(!line.trim()){flush();return;}
+      if(/^\s*\\(?:section|subsection|subsubsection|chapter|paragraph|part|item|begin|end)\b/.test(line)&&buf.length)flush();
+      buf.push(line);return;
+    }
     const m=line.match(/^ {0,3}(`{3,}|~{3,})/);
     if(m&&!fence){flush();fence=m[1];return;}
     if(fence){if(line.trim().startsWith(fence)&&/^(`+|~+)$/.test(line.trim()))fence="";return;}
@@ -993,32 +1052,33 @@ function analyzeInputs(){
   });
   flush();
 
-  const pct=Math.min(100,Math.round((text.length/24000)*100));
+  const maxChars=ui.staticMode?80000:24000, maxDois=ui.staticMode?32:6, maxCtx=ui.staticMode?48:12;
+  const pct=Math.min(100,Math.round((text.length/maxChars)*100));
   el("budget-fill").style.width=pct+"%";
-  el("budget-fill").dataset.level=text.length>24000?"over":text.length>20400?"warn":"";
-  el("tel-dois").textContent=dois.size+" / 6 DOIs";el("tel-dois").dataset.level=dois.size>6?"over":"";
-  el("tel-ctx").textContent=totalCtx+" / 12 contexts";el("tel-ctx").dataset.level=totalCtx>12?"over":"";
+  el("budget-fill").dataset.level=text.length>maxChars?"over":text.length>Math.round(maxChars*0.85)?"warn":"";
+  el("tel-dois").textContent=dois.size+" / "+maxDois+" DOIs";el("tel-dois").dataset.level=dois.size>maxDois?"over":"";
+  el("tel-ctx").textContent=totalCtx+" / "+maxCtx+" contexts";el("tel-ctx").dataset.level=totalCtx>maxCtx?"over":"";
   el("tel-special").textContent=[...specials].join(" · ");el("tel-special").hidden=specials.size===0;
   el("viz-passages").textContent=totalCtx+" ctx";
 
   el("detected-row").hidden=dois.size===0;
   if(dois.size){
     const df=document.createDocumentFragment();
-    for(const id of [...dois].slice(0,6)){
+    for(const id of [...dois].slice(0,8)){
       const btn=node("button",id,"det-chip");btn.type="button";btn.title="Jump to citation in editor";
       btn.onclick=()=>{const idx=(el("editor").value||"").toLowerCase().indexOf(id.replace(/^(pmid|arxiv):/i,"").toLowerCase());if(idx>=0){el("editor").focus();el("editor").setSelectionRange(idx,idx+id.length);updateActiveLine();showToast("Highlighted "+id);}};
       df.append(btn);
     }
-    if(dois.size>6)df.append(node("span","+"+(dois.size-6)+" more","det-chip"));
+    if(dois.size>8)df.append(node("span","+"+(dois.size-8)+" more","det-chip"));
     el("detected-chips").replaceChildren(df);
   }
 
   let valErr="";
   if(!srcUrl){
-    if(text.length>24000)valErr="Notebook exceeds 24,000 characters ("+text.length.toLocaleString()+"). Trim before scanning.";
+    if(text.length>maxChars)valErr="Notebook exceeds "+maxChars.toLocaleString()+" characters ("+text.length.toLocaleString()+"). Trim before scanning.";
     else if(bib.length>48000)valErr="Companion .bib exceeds 48,000 characters.";
-    else if(dois.size>6)valErr="Detected "+dois.size+" distinct identifiers (limit 6 per web run). Use the Python CLI for up to 100.";
-    else if(totalCtx>12)valErr="Detected "+totalCtx+" citation contexts (limit 12 per web run). Split large drafts.";
+    else if(dois.size>maxDois)valErr="Detected "+dois.size+" distinct identifiers (limit "+maxDois+" per run). Use the Python CLI for up to 100.";
+    else if(totalCtx>maxCtx)valErr="Detected "+totalCtx+" citation contexts (limit "+maxCtx+" per run). Split large drafts.";
     else if(longPara)valErr="A cited paragraph exceeds 4,000 characters. Add a blank line to split it.";
   }
   ui.validationError=valErr;
@@ -1026,17 +1086,17 @@ function analyzeInputs(){
 
   let urlErr="";
   if(srcUrl){
-    const match=srcUrl.match(/^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(?:refs\/heads\/)?([^/]+)\/([\w./-]+\.md)$/i);
+    const match=srcUrl.match(/^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(?:refs\/heads\/)?([^/]+)\/([\w./-]+\.(?:md|tex))$/i);
     const validRaw=Boolean(match) && srcUrl.length<=1500 && !srcUrl.split("/").some(x=>x==="."||x==="..");
-    if(!validRaw)urlErr="Must match https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md";
-    el("url-badge").hidden=false;el("url-badge").dataset.state=validRaw?"valid":"invalid";el("url-badge").textContent=validRaw?"Valid .md":"Check URL";
+    if(!validRaw)urlErr="Must match https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md|.tex";
+    el("url-badge").hidden=false;el("url-badge").dataset.state=validRaw?"valid":"invalid";el("url-badge").textContent=validRaw?"Valid source":"Check URL";
     el("url-shell").dataset.valid=String(validRaw);
     el("gh-preview").hidden=!validRaw;
     if(validRaw){
       el("gh-repo").textContent=match[1]+"/"+match[2];
       el("gh-branch").textContent=match[3];
       el("gh-file").textContent=match[4];
-      el("gh-bib").textContent=match[4].replace(/\.md$/i,".bib");
+      el("gh-bib").textContent=match[4].replace(/\.(?:md|tex)$/i,".bib");
     }
   }else{
     el("url-badge").hidden=true;delete el("url-shell").dataset.valid;el("gh-preview").hidden=true;
@@ -1113,6 +1173,7 @@ function writeFindings(findings){
  li.style.animationDelay=(idx*45)+"ms";
  li.dataset.queue=group(item);top.append(tag);
  if(item.mixed)top.append(node("span","Targeted · "+item.doi,"tag history"));
+ if(item.inferredFrom)top.append(node("span","Inferred · "+item.inferredFrom,"sig-pill"));
  const lineBtn=node("button",(item.change==="unverified"?"Previous evidence · last verified line ":item.change==="added"?"New · line ":item.change==="changed"?"Changed · line ":"Line ")+item.line+" ↗","meta");
  lineBtn.onclick=()=>jumpToEditorLine(item.line);
  top.append(lineBtn);
@@ -1134,6 +1195,11 @@ function writeFindings(findings){
    const box=node("div",null,"risk-box");box.dataset.risk=item.risk;
    const head=node("div",null,"risk-head");head.append(node("span",item.risk.replaceAll("_"," "),"risk-badge"),node("span",item.noticeType||"notice","meta"));
    box.append(head,node("p",item.riskExplanation));
+   if(item.signals?.length){
+     const sr=node("div",null,"sig-row");
+     for(const sig of item.signals){const sp=node("span",sig.replaceAll("_"," "),"sig-pill");sp.dataset.sig=sig;sr.append(sp);}
+     box.append(sr);
+   }
    if(item.retractionReason)box.append(node("small","Reason: "+item.retractionReason));
    if(item.noticeTitle)box.append(node("small",(item.noticeDate?item.noticeDate+" · ":"")+item.noticeTitle,"notice-title"));
    li.append(box);
@@ -1149,6 +1215,43 @@ function writeFindings(findings){
      entry.append(row,node("small",r.note));altBox.append(entry);
    }
    li.append(altBox);
+ }
+ if(item.safePatch){
+   const pbox=node("div",null,"patch-box");pbox.hidden=true;
+   const ph=node("div",null,"patch-head");
+   ph.append(node("strong",item.safePatch.kind==="replace"?"Proposed replacement revision (.diff)":"Proposed historical caveat (.diff)"),node("span","Line "+item.line,"meta"));
+   const pre=node("pre",null,"diff-pre");
+   for(const ln of item.safePatch.diff.split("\n")){
+     const cls=ln.startsWith("- ")?"diff-line del":ln.startsWith("+ ")?"diff-line add":"diff-line";
+     pre.append(node("span",ln+"\n",cls));
+   }
+   pbox.append(ph,pre);
+   if(item.safePatch.bibtex)pbox.append(node("pre",item.safePatch.bibtex,"patch-bib"));
+   const pa=node("div",null,"patch-actions");
+   const applyBtn=node("button","Apply to editor","btn quiet");applyBtn.type="button";
+   applyBtn.onclick=()=>{
+     const ed=el("editor");if(ed.disabled){showToast("Stop or wait for scan to finish before editing");return;}
+     const lines=ed.value.split(/\r?\n/), idx=Math.max(0,(Number(item.line)||1)-1);
+     if(lines[idx]!==undefined&&lines[idx].trim()&&item.safePatch.original&&ed.value.includes(item.safePatch.original)){
+       ed.value=ed.value.replace(item.safePatch.original,item.safePatch.proposed);
+     }else if(lines[idx]!==undefined){
+       lines[idx]=item.safePatch.proposed;
+       ed.value=lines.join("\n");
+     }
+     if(item.safePatch.bibtex&&el("bib-editor").value.trim()&&!el("bib-editor").value.includes(item.safePatch.bibtex.split("{")[1]?.split(",")[0]||"mm_")){
+       el("bib-editor").value=el("bib-editor").value.trimEnd()+"\n\n"+item.safePatch.bibtex;
+       el("bib-editor").dispatchEvent(new Event("input"));
+     }
+     el("source-url").value="";setIntake("write");getView("workspace",true);ed.dispatchEvent(new Event("input"));ed.focus();
+     showToast("Applied safe revision to line "+item.line+" — re-run scan to re-verify");
+   };
+   const copyDiffBtn=node("button","Copy .diff","btn quiet");copyDiffBtn.type="button";
+   copyDiffBtn.onclick=async()=>{try{await navigator.clipboard.writeText(item.safePatch.diff+(item.safePatch.bibtex?"\n\n"+item.safePatch.bibtex:""));copyDiffBtn.textContent="Copied ✓";showToast("Copied unified diff");setTimeout(()=>copyDiffBtn.textContent="Copy .diff",1400);}catch{}};
+   pa.append(applyBtn,copyDiffBtn);pbox.append(pa);
+   const togglePatch=node("button","Safe revision diff","btn quiet");togglePatch.type="button";
+   togglePatch.onclick=()=>{pbox.hidden=!pbox.hidden;togglePatch.textContent=pbox.hidden?"Safe revision diff":"Hide diff";};
+   btns.append(togglePatch);
+   li.append(pbox);
  }
  li.append(bottom);f.append(li)}el("findings").replaceChildren(f)}
 let demoMode=false;
@@ -1265,8 +1368,11 @@ el("brief").onclick=()=>{
   for(const f of findings){
     lines.push("Line "+f.line+" | "+f.label+" | "+f.change,f.quote,"Paper: https://doi.org/"+f.doi,(f.noticeTitle||"Editorial notice")+(f.noticeDate?" ("+f.noticeDate+")":"")+" · https://doi.org/"+f.notice);
     if(f.risk)lines.push(f.risk+" · "+f.riskExplanation);
+    if(f.signals?.length)lines.push("Signals: "+f.signals.join(", "));
+    if(f.inferredFrom)lines.push("Inferred from prose reference: "+f.inferredFrom);
     if(f.noticeType||f.retractionReason)lines.push((f.noticeType||"notice")+" · "+(f.retractionReason||""));
     for(const r of f.replacements||[])lines.push("Candidate: "+r.title+" ("+r.year+", "+r.citations+" citations) — https://doi.org/"+r.doi,r.note);
+    if(f.safePatch?.diff)lines.push("```diff",f.safePatch.diff,"```");
     lines.push("");
   }
   for(const issue of report.unresolved||[])lines.push("Unresolved: "+issue.doi+" | lines "+issue.lines.join(", ")+" | "+issue.reason);
@@ -1289,6 +1395,19 @@ el("brief").onclick=()=>{
   const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"})),link=node("a");
   link.href=url;link.download="marginmolt-review-"+report.run+".md";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+if(el("patch-export"))el("patch-export").onclick=()=>{
+  const findings=ui.state?.findings||[];
+  const diffs=[], bibs=new Set();
+  for(const f of findings){
+    if(f.safePatch?.diff)diffs.push(f.safePatch.diff);
+    if(f.safePatch?.bibtex)bibs.add(f.safePatch.bibtex);
+  }
+  if(!diffs.length)return;
+  const out=diffs.join("\n\n")+(bibs.size?"\n\n# Suggested BibTeX replacements\n"+[...bibs].join("\n\n"):"");
+  const url=URL.createObjectURL(new Blob([out],{type:"text/x-diff;charset=utf-8"})),link=node("a");
+  link.href=url;link.download="marginmolt-safe-revisions-"+(ui.state?.report?.run||"patch")+".diff";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast("Downloaded safe revision patch (.diff)");
+};
 
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  analyzeInputs();
@@ -1305,7 +1424,7 @@ function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status===
  el("bib-template-btn").disabled=el("fill-sample-url").disabled=el("portal-browse").disabled=!s||running;
  el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-multi").disabled=el("preset-clear").disabled=!s||running;
  el("clear-source").hidden=!el("source-url").value.trim()||running;
- el("export").disabled=!s;el("brief").disabled=!s?.report;for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
+ el("export").disabled=!s;el("brief").disabled=!s?.report;el("patch-export").disabled=!(s?.findings||[]).some(x=>x.safePatch);for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
 }
 function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)return;ui.accepted=serial;ui.online=true;
  if(!ui.state){el("source-url").value=s.sourceUrl||"";setScope(s.depth||(s.run?"direct":"deep"));el("allow-groq").checked=s.run?!!s.allowGroq:true}
@@ -1335,7 +1454,7 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  else if(s.usedGroq)el("usage").textContent="Tokens · "+s.tokens.input+" input / "+s.tokens.output+" output";
  else el("usage").textContent=ui.staticMode?"Browser local rules (zero cost)":"Usage estimate pending";
  const receipt=s.receipt;el("receipt").hidden=!receipt||s.status!=="stopped";if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
- if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000 chars";
+ if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / "+(ui.staticMode?"80,000":"24,000")+" chars";
  el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
  const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,6))}
  const activeEv=events.filter(event=>event.run===s.run);
@@ -1345,7 +1464,8 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("changes").hidden=!report;
  if(report){
    const title=node("strong",report.trigger==="timer"?"Scheduled review report":"Review report");
-   const summary=node("p",report.added+" new reviews · "+report.changed+" changed classifications · "+report.reviewed+" already reviewed · "+report.unresolved.length+" unresolved sources");
+   const openPending=report.open??openCount;
+   const summary=node("p",report.added+" new reviews · "+openPending+" open awaiting review · "+report.changed+" changed · "+report.reviewed+" reviewed · "+report.unresolved.length+" unresolved");
    const details=report.unresolved.map(u=>node("p","Line "+u.lines.join(", ")+": "+u.reason));
    if(report.trace){
      const link=node("button","Inspect bibliography investigation ↗","subtle");link.onclick=()=>getView("evidence",true);details.push(link);
@@ -1435,29 +1555,96 @@ el("clear-source").onclick=()=>{el("source-url").value="";controls();el("source-
 el("byo-key").oninput=()=>{try{sessionStorage.setItem("mm-byo-key",el("byo-key").value.trim())}catch{}};
 el("byo-endpoint").oninput=()=>{try{sessionStorage.setItem("mm-byo-endpoint",el("byo-endpoint").value.trim())}catch{}};
 el("byo-model").oninput=()=>{try{sessionStorage.setItem("mm-byo-model",el("byo-model").value.trim())}catch{}};
-el("start").onclick=()=>command("start",{text:el("editor").value,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked});
+el("start").onclick=()=>command("start",{text:el("editor").value,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked,resolveProse:Boolean(el("resolve-prose")?.checked)});
+el("resolve-prose").onchange=controls;
 el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
-el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000 chars";controls()};
+el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / "+(ui.staticMode?"80,000":"24,000")+" chars";controls()};
 el("bib-editor").oninput=()=>{ui.bibDirty=true;ui.revision++;controls()};
 const MULTI_MD=`# Multi-Format Synthesis\n\nOur primary survey design relies on https://doi.org/10.1126/science.1256151.\n\nRelated clinical background appears in PMID: 25504724 and preprint [arXiv study](https://arxiv.org/abs/2401.00001). See also footnote [^note1].\n\n[^note1]: https://doi.org/10.1126/science.aad9713`;
 el("preset-multi").onclick=()=>{el("source-url").value="";el("editor").value=MULTI_MD;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Multi-format preset loaded.");showToast("Loaded multi-ID preset (DOI, PMID, arXiv, footnote)")};
 el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
 el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setIntake("write");setDocView("split");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX split view")};
 el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";setIntake("write");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
+function decodePdfLiteral(raw){
+  return raw.replace(/\\([nrtbf()\\]|[0-7]{1,3}|\r?\n)/g,(_,g)=>{
+    if(g==="n")return "\n";if(g==="r")return "\r";if(g==="t")return "\t";if(g==="b")return "\b";if(g==="f")return "\f";
+    if(g==="("||g===")"||g==="\\")return g;if(/^\r?\n$/.test(g))return "";
+    return String.fromCharCode(parseInt(g,8));
+  });
+}
+async function extractPdfText(buf){
+  const bytes=new Uint8Array(buf);
+  const head=new TextDecoder("latin1").decode(bytes.slice(0,2048));
+  if(!head.trimStart().startsWith("%PDF"))throw Error("Invalid PDF file.");
+  const rawLatin=new TextDecoder("latin1").decode(bytes);
+  if(/\/Encrypt\b/.test(rawLatin))throw Error("Encrypted PDFs are not supported; export to plain text.");
+  const chunks=[];
+  const streamRe=/stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let m;
+  while((m=streamRe.exec(rawLatin))!==null){
+    const startIdx=m.index+m[0].indexOf(m[1]), endIdx=startIdx+m[1].length;
+    const rawSlice=bytes.slice(startIdx,endIdx);
+    let textStream="";
+    if(typeof DecompressionStream==="function"){
+      try{
+        const ds=new DecompressionStream("deflate");
+        const writer=ds.writable.getWriter();
+        writer.write(rawSlice);writer.close();
+        textStream=await new Response(ds.readable).text();
+      }catch{}
+    }
+    if(!textStream && m[1].includes("BT") && (m[1].includes("Tj")||m[1].includes("TJ")))textStream=m[1];
+    if(!textStream || (!textStream.includes("Tj")&&!textStream.includes("TJ")))continue;
+    const blocks=[];
+    for(const btMatch of textStream.matchAll(/\bBT\b([\s\S]*?)\bET\b/g)){
+      const b=btMatch[1];let out="",pos=0;
+      while(pos<b.length){
+        if(b[pos]==="("){
+          let depth=1,j=pos+1;
+          while(j<b.length&&depth>0){if(b[j]==="\\"&&j+1<b.length){j+=2;continue;}if(b[j]==="(")depth++;else if(b[j]===")")depth--;j++;}
+          out+=decodePdfLiteral(b.slice(pos+1,j-1));
+          const tail=b.slice(j,j+12);
+          if(/^\s*['"]/.test(tail))out+="\n";
+          pos=j;continue;
+        }
+        const mv=b.slice(pos,pos+32).match(/^[-+]?\d*\.?\d+\s+[-+]?\d*\.?\d+\s+(?:Td|TD)\b|^\bT\*/);
+        if(mv){out+="\n";pos+=mv[0].length;continue;}
+        pos++;
+      }
+      const clean=out.replace(/[ \t]+/g," ").trim();
+      if(clean)blocks.push(clean);
+    }
+    if(blocks.length)chunks.push(blocks.join("\n\n"));
+  }
+  const joined=chunks.join("\n\n").trim();
+  if(joined.replace(/\s+/g,"").length<30 || !/[A-Za-z]{3,}/.test(joined)){
+    throw Error("PDF contains no extractable text (possibly scanned images or custom fonts); paste text or DOIs instead.");
+  }
+  return joined;
+}
 async function loadUploadedFile(file){
  if(!file)return;
- const isBib=/\.bib$/i.test(file.name);
- if(file.size>(isBib?192000:96000))throw Error(isBib?"Use a .bib file up to 48,000 characters.":"Use a notebook up to 24,000 characters.");
+ const maxChars=ui.staticMode?80000:24000;
+ const isBib=/\.bib$/i.test(file.name), isPdf=/\.pdf$/i.test(file.name), isTex=/\.tex$/i.test(file.name);
+ if(isPdf){
+   if(file.size>5000000)throw Error("Use a PDF file up to 5 MB.");
+   const extracted=await extractPdfText(await file.arrayBuffer());
+   const clipped=extracted.slice(0,maxChars);
+   el("editor").value=clipped;setIntake("write");if(ui.docView==="bib")setDocView("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
+   message("PDF text extracted ("+clipped.length.toLocaleString()+" chars).");showToast("Extracted text from "+file.name);
+   error("");return;
+ }
+ if(file.size>(isBib?192000:maxChars*4))throw Error(isBib?"Use a .bib file up to 48,000 characters.":"Use a manuscript up to "+maxChars.toLocaleString()+" characters.");
  const t=await file.text();
  if(isBib){
    if(t.length>48000)throw Error("Use a .bib file up to 48,000 characters.");
    el("bib-editor").value=t;setIntake("write");if(ui.docView==="md")setDocView("split");el("bib-editor").dispatchEvent(new Event("input"));el("bib-editor").focus();
    const k=extractBibKeys(t).size;message("Companion .bib imported ("+k+" keys).");showToast("Imported .bib ("+k+" keys)");
  }else{
-   if(t.length>24000)throw Error("Use a notebook up to 24,000 characters.");
+   if(t.length>maxChars)throw Error("Use a manuscript up to "+maxChars.toLocaleString()+" characters.");
    el("editor").value=t;setIntake("write");if(ui.docView==="bib")setDocView("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
-   message("Markdown notebook imported.");showToast("Imported Markdown notebook");
+   message((isTex?"LaTeX manuscript":"Markdown notebook")+" imported.");showToast("Imported "+(isTex?"LaTeX":"Markdown")+" file");
  }
  error("");
 }
@@ -1498,6 +1685,7 @@ const commands=[
   {label:"Switch input to Markdown + BibTeX",keys:"Input",act:()=>{getView("workspace",true);setIntake("write");el("editor").focus()}},
   {label:"Switch input to GitHub Raw URL",keys:"Input",act:()=>{getView("workspace",true);setIntake("github")}},
   {label:"Switch input to Upload files",keys:"Input",act:()=>{getView("workspace",true);setIntake("upload")}},
+  {label:"Open Topic / ORCID Retraction Watch",keys:"Watch",act:()=>{getView("workspace",true);setIntake("watch");el("topic-query").focus()}},
   {label:"Toggle Markdown & .bib Split View",keys:"View",act:()=>{getView("workspace",true);setIntake("write");setDocView(ui.docView==="split"?"md":"split")}},
   {label:"Switch to Deep bibliography scope",keys:"Scope",act:()=>setScope("deep")},
   {label:"Switch to Direct citations scope",keys:"Scope",act:()=>setScope("direct")},
@@ -1543,6 +1731,40 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!el("start").disabled&&ui.tab==="workspace"&&el("cmdk-dialog").hidden){e.preventDefault();el("start").click();}
 });
 el("export").onclick=async()=>{try{const d=await api("export"),link=node("a"),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));link.href=url;link.download="marginmolt-audit.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Downloaded marginmolt-audit.json")}catch(err){error(err.message)}};
+let latestTopicAtom="";
+async function runTopicWatch(query){
+  const q=(query??el("topic-query").value).trim();
+  if(!q){error("Enter a topic keyword or ORCID identifier.");return;}
+  el("topic-query").value=q;
+  el("topic-scan").disabled=true;el("topic-scan").textContent="Scanning…";error("");
+  try{
+    const res=await api("topic-watch",{query:q});
+    const items=res.items||[];
+    latestTopicAtom=res.atom||"";
+    el("topic-atom").disabled=!latestTopicAtom;
+    el("topic-empty").hidden=items.length>0;
+    if(!items.length)el("topic-empty").textContent="No retracted studies returned for '"+q+"'.";
+    const frag=document.createDocumentFragment();
+    for(const it of items){
+      const li=node("li",null,"topic-item"),head=node("div",null,"topic-item-head");
+      const ins=node("button","Insert DOI","copy-cit");ins.type="button";
+      ins.onclick=()=>{const ed=el("editor");ed.value=(ed.value.trimEnd()?ed.value.trimEnd()+"\n\n":"")+"Check claim relying on https://doi.org/"+it.doi;setIntake("write");ed.dispatchEvent(new Event("input"));showToast("Inserted "+it.doi+" into Notebook");};
+      head.append(doiLink(it.doi,it.title+(it.year?" ("+it.year+")":"")),ins);
+      const meta=node("div",null,"topic-item-meta");
+      meta.append(node("span",(it.verified?"Verified Crossref":"OpenAlex retracted"),"tag "+(it.verified?"":"history")),node("span",(it.citations??0)+" citations"));
+      if(it.journal)meta.append(node("span",it.journal));
+      li.append(head,meta,node("small",it.reason));
+      frag.append(li);
+    }
+    el("topic-results").replaceChildren(frag);
+    showToast("Found "+items.length+" retracted study record(s)");
+  }catch(err){error(err.message||"Topic watch failed.");}
+  finally{el("topic-scan").disabled=false;el("topic-scan").textContent="Scan retracted literature";}
+}
+el("topic-scan").onclick=()=>runTopicWatch();
+el("topic-query").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();runTopicWatch();}};
+for(const b of document.querySelectorAll("[data-topic]"))b.onclick=()=>runTopicWatch(b.dataset.topic);
+el("topic-atom").onclick=()=>{if(!latestTopicAtom)return;const url=URL.createObjectURL(new Blob([latestTopicAtom],{type:"application/atom+xml;charset=utf-8"})),link=node("a");link.href=url;link.download="marginmolt-watch.atom";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Downloaded Atom 1.0 feed");};
 async function poll(){await refresh();setTimeout(poll,document.hidden?6500:ui.staticMode?(ui.state?.status==="running"?300:2500):ui.state?.status==="running"?650:2000)}poll();window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 </script>
 </body></html>

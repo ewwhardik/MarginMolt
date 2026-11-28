@@ -117,7 +117,7 @@ class ResearchAndOperatorTests(unittest.TestCase):
                 serve(argparse.Namespace(notebook=notes, state=state, snapshot=snap))
             replies = [json.loads(line) for line in stdout_buf.getvalue().splitlines()]
             self.assertEqual(replies[0]["result"]["serverInfo"]["name"], "MarginMolt")
-            self.assertEqual(len(replies[1]["result"]["tools"]), 4)
+            self.assertEqual(len(replies[1]["result"]["tools"]), 6)
             self.assertEqual(len(json.loads(replies[2]["result"]["content"][0]["text"])["findings"]), 1)
 
     def test_negation_not_promoted_to_dependent(self):

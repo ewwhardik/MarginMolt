@@ -1,6 +1,8 @@
 import argparse
 import json
-from .operator import audit, mark, sidecars, enforce_stop
+from .operator import audit, mark, sidecars, enforce_stop, generate_patch, deliver_webhook, status_summary
+from .research import Investigation, build_atom_feed
+from .sources import Crossref
 from .mcp import serve
 import os
 from tempfile import NamedTemporaryFile
@@ -22,13 +24,18 @@ def main():
         sub.add_argument("--state", type=Path, default=Path(".marginmolt"))
         if name != "review":
             sub.add_argument("--deep",action="store_true",help="Inspect bibliography citation chains")
-            sub.add_argument("notebook", type=Path)
+            sub.add_argument("notebook", type=Path, nargs="?")
+            sub.add_argument("--zotero", type=Path, help="Read-only path to zotero.sqlite library")
+            sub.add_argument("--resolve-prose", action="store_true", help="Resolve unambiguous Author-Year citations")
+            sub.add_argument("--webhook", help="HTTPS Slack, Discord, or JSON webhook for open findings")
             sub.add_argument("--model", choices=("local", "cloudflare"), default="local")
             sub.add_argument("--snapshot", type=Path, help="Use recorded Crossref evidence")
         if name == "watch":
             sub.add_argument("--interval", type=int, default=3600)
             sub.add_argument("--emit-sidecars",type=Path,metavar="DIR")
-    for name in ("stop","reset","mark","export","mcp"):
+            sub.add_argument("--topic", help="Monitor retracted literature matching a topic or ORCID")
+            sub.add_argument("--atom", type=Path, help="Write RFC 4287 Atom feed XML for --topic alerts")
+    for name in ("stop","reset","mark","export","mcp","patch","status"):
         sub=commands.add_parser(name)
         sub.add_argument("--state",type=Path,default=Path(".marginmolt"))
         if name=="mark":
@@ -37,6 +44,9 @@ def main():
         if name=="mcp":
             sub.add_argument("notebook",type=Path)
             sub.add_argument("--snapshot",type=Path)
+        if name=="patch":
+            sub.add_argument("--out",type=Path,help="Write unified diff cleanly using exclusive creation")
+            sub.add_argument("--finding",help="Limit patch to one finding ID")
     args = parser.parse_args()
     try:
         if args.command in {"scan","watch","mcp"}:
@@ -59,31 +69,73 @@ def main():
         if args.command=="mcp":
             serve(args)
             return 0
+        if args.command=="patch":
+            diff_text, bib_text = generate_patch(args.state, args.finding)
+            combined = diff_text + (("\n\n# Suggested BibTeX additions\n" + bib_text) if bib_text else "")
+            if args.out:
+                with args.out.open("x", encoding="utf-8") as handle:
+                    handle.write(combined + ("\n" if combined else ""))
+                print(str(args.out))
+            else:
+                print(combined or "# No open dependent or ambiguous passages require patching.")
+            return 0
+        if args.command=="status":
+            print(status_summary(args.state))
+            return 0
         if args.command == "prepare":
             print(model_files())
         elif args.command == "review":
             print(reading_copy(args.state))
-        elif args.command == "scan":
-            scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader, deep=args.deep)
-        else:
-            if args.interval < 10:
-                parser.error("Minimum interval is 10 seconds")
-            while True:
-                result = scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader, deep=args.deep)
-                brief = reading_copy(args.state)
-                if result["unresolved"]:
-                    brief += "\nUnresolved sources: " + ", ".join(result["unresolved"]) + "\n"
-                with NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.state, delete=False) as draft:
-                    draft.write(brief)
+        elif args.command in ("scan", "watch"):
+            if args.command == "watch" and args.topic and not args.notebook and not args.zotero:
+                src = Crossref(args.snapshot)
                 try:
-                    stop_check(args.state)
-                    os.replace(draft.name, args.state / "review-brief.md")
+                    inv = Investigation(src, lambda: stop_check(args.state))
+                    args.state.mkdir(parents=True, exist_ok=True)
+                    hits = inv.topic_watch(args.topic)
+                    if args.atom:
+                        args.atom.write_text(build_atom_feed(args.topic, hits), encoding="utf-8")
+                    print(json.dumps({"topic": args.topic, "count": len(hits), "items": hits}, indent=2))
                 finally:
-                    Path(draft.name).unlink(missing_ok=True)
-                if args.emit_sidecars:sidecars(args.state,args.notebook,args.emit_sidecars)
-                for _ in range(args.interval):
-                    stop_check(args.state)
-                    time.sleep(1)
+                    src.session.close()
+                return 0
+            if not args.notebook and not args.zotero:
+                parser.error("Provide a notebook directory or --zotero <path-to-zotero.sqlite>")
+            reader_cls = CloudReader if args.model == "cloudflare" else Reader
+            if args.command == "scan":
+                result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero)
+                if args.webhook and result.get("tasks"):
+                    deliver_webhook(args.webhook, audit(args.state)["workspace"])
+            else:
+                if args.interval < 10:
+                    parser.error("Minimum interval is 10 seconds")
+                while True:
+                    result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero)
+                    if args.webhook and result.get("tasks"):
+                        deliver_webhook(args.webhook, audit(args.state)["workspace"])
+                    if args.topic:
+                        src = Crossref(args.snapshot)
+                        try:
+                            hits = Investigation(src, lambda: stop_check(args.state)).topic_watch(args.topic)
+                            if args.atom:
+                                args.atom.write_text(build_atom_feed(args.topic, hits), encoding="utf-8")
+                        finally:
+                            src.session.close()
+                    brief = reading_copy(args.state)
+                    if result["unresolved"]:
+                        brief += "\nUnresolved sources: " + ", ".join(result["unresolved"]) + "\n"
+                    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.state, delete=False) as draft:
+                        draft.write(brief)
+                    try:
+                        stop_check(args.state)
+                        os.replace(draft.name, args.state / "review-brief.md")
+                    finally:
+                        Path(draft.name).unlink(missing_ok=True)
+                    if args.emit_sidecars and args.notebook:
+                        sidecars(args.state,args.notebook,args.emit_sidecars)
+                    for _ in range(args.interval):
+                        stop_check(args.state)
+                        time.sleep(1)
     except KeyboardInterrupt:
         return 130
     except Exception as err:

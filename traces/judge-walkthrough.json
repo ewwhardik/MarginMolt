@@ -1,14 +1,17 @@
 {
-  "role": "AI acting as researcher; illustrative walkthrough",
-  "first_scan_seconds": 3.66,
+  "role": "AI acting as researcher; illustrative deep-trace walkthrough",
+  "first_scan_seconds": 8.13,
   "reviewed_claim": "Our outreach plan relies on the study's finding that one conversation produces lasting attitude change. https://doi.org/10.1126/science.1256151",
+  "replacements_found": 2,
+  "safe_patch_preview": "--- a/notebook.md\n+++ b/notebook.md\n@@ -3,1 +3,1 @@\n- Our outreach plan relies on the study's finding that one conversation produces lasting attitude change. https://doi.org/10.1126/science.1256151\n+ Our outreach plan builds cautiously on the replacement study's finding that one conversation produces lasting attitude change. https://doi.org/10.1007/s11211-014-0226-2 [Verified replacement for retracted 10.1126/science.1256151 (notice 10.1126/science.aac6638): \"Balance Without Equality: Just World Beliefs, the Gay Affluence Myth, and Support for Gay Rights\" (2014)]",
   "moved_review_preserved": true,
   "operator_report": {
-    "run": "2387fef3-5116-47a2-a637-8588e3efa6c2",
+    "run": "e48b2282-908b-4b30-90df-2f03239d7586",
     "trigger": "operator",
     "added": 0,
     "changed": 0,
     "reviewed": 1,
+    "open": 1,
     "trace": null,
     "unresolved": [
       {
@@ -22,11 +25,12 @@
     "retained": 0
   },
   "scheduled_report": {
-    "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+    "run": "fc837761-030e-4990-9c35-73918dfb9b62",
     "trigger": "timer",
     "added": 0,
     "changed": 0,
     "reviewed": 1,
+    "open": 1,
     "trace": null,
     "unresolved": [
       {
@@ -41,53 +45,53 @@
   },
   "scheduled_events": [
     {
-      "time": 1795882942066,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886297671,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Planned 5 citation checks.",
       "type": "plan",
       "epoch": 4
     },
     {
-      "time": 1795882942080,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886297688,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.1126/science.1256151",
       "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/1"
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/1"
     },
     {
-      "time": 1795882942801,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298418,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.1126/science.1256151",
       "type": "tool_return",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/1",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/1",
       "outcome": "received"
     },
     {
-      "time": 1795882942801,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298418,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.1126/science.aac6638",
       "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/2"
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/2"
     },
     {
-      "time": 1795882943049,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298668,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.1126/science.aac6638",
       "type": "tool_return",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/2",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/2",
       "outcome": "received"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Reused verified passage assessment.",
       "type": "reuse",
       "line": 5,
       "doi": "10.1126/science.1256151"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Classified passage as dependent.",
       "type": "decision",
       "doi": "10.1126/science.1256151",
@@ -97,16 +101,16 @@
       "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Reused verified passage assessment.",
       "type": "reuse",
       "line": 9,
       "doi": "10.1126/science.1256151"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Classified passage as historical.",
       "type": "decision",
       "doi": "10.1126/science.1256151",
@@ -116,16 +120,16 @@
       "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Reused verified passage assessment.",
       "type": "reuse",
       "line": 13,
       "doi": "10.1126/science.1256151"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Classified passage as dependent.",
       "type": "decision",
       "doi": "10.1126/science.1256151",
@@ -135,98 +139,188 @@
       "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     },
     {
-      "time": 1795882943056,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886298673,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.1126/science.aad9713",
       "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/3"
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/3"
     },
     {
-      "time": 1795882943782,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886299418,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.1126/science.aad9713",
       "type": "tool_return",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/3",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/3",
       "outcome": "received"
     },
     {
-      "time": 1795882943787,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886299424,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "No deposited retraction relation.",
       "doi": "10.1126/science.aad9713",
       "line": 17
     },
     {
-      "time": 1795882943787,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886299424,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.5555/mm-missing-source-2026",
       "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/4"
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/4"
     },
     {
-      "time": 1795882944525,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886300168,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read Crossref \u00b7 10.5555/mm-missing-source-2026",
       "type": "tool_return",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/4",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/4",
       "outcome": "missing"
     },
     {
-      "time": 1795882944525,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886300168,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Crossref could not verify 10.5555/mm-missing-source-2026",
       "type": "unresolved",
       "doi": "10.5555/mm-missing-source-2026",
       "line": 19
     },
     {
-      "time": 1795882944525,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886300168,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read api.openalex.org",
       "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/5"
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/5"
     },
     {
-      "time": 1795882944718,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886300636,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Read api.openalex.org",
-      "type": "tool_error",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/5",
-      "reason": "Research provider returned HTTP 429"
-    },
-    {
-      "time": 1795882944718,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
-      "message": "Read api.semanticscholar.org",
-      "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/6"
-    },
-    {
-      "time": 1795882944927,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
-      "message": "Read api.semanticscholar.org",
-      "type": "tool_error",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/6",
-      "reason": "Research provider returned HTTP 429"
-    },
-    {
-      "time": 1795882944927,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
-      "message": "Search api.keenable.ai",
-      "type": "tool_start",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/7"
-    },
-    {
-      "time": 1795882945312,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
-      "message": "Search api.keenable.ai",
       "type": "tool_return",
-      "callId": "b042754e-d107-474b-80c9-dc66ed3c796b/7",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/5",
       "outcome": "received"
     },
     {
-      "time": 1795882945312,
-      "run": "b042754e-d107-474b-80c9-dc66ed3c796b",
+      "time": 1795886300636,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.openalex.org",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/6"
+    },
+    {
+      "time": 1795886300834,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.openalex.org",
+      "type": "tool_error",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/6",
+      "reason": "Research provider returned HTTP 429"
+    },
+    {
+      "time": 1795886300834,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.openalex.org",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/7"
+    },
+    {
+      "time": 1795886301023,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.openalex.org",
+      "type": "tool_error",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/7",
+      "reason": "Research provider returned HTTP 429"
+    },
+    {
+      "time": 1795886301023,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.semanticscholar.org",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/8"
+    },
+    {
+      "time": 1795886301230,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.semanticscholar.org",
+      "type": "tool_error",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/8",
+      "reason": "Research provider returned HTTP 429"
+    },
+    {
+      "time": 1795886301230,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Search api.keenable.ai",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/9"
+    },
+    {
+      "time": 1795886301586,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Search api.keenable.ai",
+      "type": "tool_return",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/9",
+      "outcome": "received"
+    },
+    {
+      "time": 1795886301592,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read Crossref \u00b7 10.1126/science.1259530",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/10"
+    },
+    {
+      "time": 1795886301876,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read Crossref \u00b7 10.1126/science.1259530",
+      "type": "tool_return",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/10",
+      "outcome": "received"
+    },
+    {
+      "time": 1795886301876,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.crossref.org",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/11"
+    },
+    {
+      "time": 1795886302254,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read api.crossref.org",
+      "type": "tool_return",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/11",
+      "outcome": "received"
+    },
+    {
+      "time": 1795886302260,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read Crossref \u00b7 10.1007/s11211-014-0226-2",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/12"
+    },
+    {
+      "time": 1795886302564,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read Crossref \u00b7 10.1007/s11211-014-0226-2",
+      "type": "tool_return",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/12",
+      "outcome": "received"
+    },
+    {
+      "time": 1795886302570,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read Crossref \u00b7 10.1007/s11109-017-9396-6",
+      "type": "tool_start",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/13"
+    },
+    {
+      "time": 1795886302830,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
+      "message": "Read Crossref \u00b7 10.1007/s11109-017-9396-6",
+      "type": "tool_return",
+      "callId": "fc837761-030e-4990-9c35-73918dfb9b62/13",
+      "outcome": "received"
+    },
+    {
+      "time": 1795886302830,
+      "run": "fc837761-030e-4990-9c35-73918dfb9b62",
       "message": "Partially verified",
       "type": "commit",
       "count": 3,

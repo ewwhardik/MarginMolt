@@ -6,11 +6,13 @@ import requests
 import time
 from contextlib import closing
 from dataclasses import replace
+from pathlib import Path
 from uuid import uuid4
 
 from filelock import FileLock
 
 from .research import Investigation, editorial, indexed
+from .operator import compute_signals, propose_rewrite
 from .model import Reader
 from .sources import Crossref, EvidenceError, passages
 
@@ -28,10 +30,16 @@ def trace(state, run, event, **fields):
     print(line, flush=True)
 
 
-def scan(folder, state, snapshot=None, reader_factory=Reader, deep=False):
-    folder, state = folder.resolve(), state.resolve()
-    if not folder.is_dir() or state == folder or folder in state.parents:
-        raise ValueError("Choose a notebook directory and a separate state directory outside it")
+def scan(folder=None, state=None, snapshot=None, reader_factory=Reader, deep=False, resolve_prose=False, zotero=None):
+    state = state.resolve()
+    if folder is not None:
+        folder = Path(folder).resolve()
+        if not folder.is_dir() or state == folder or folder in state.parents:
+            raise ValueError("Choose a notebook directory and a separate state directory outside it")
+    elif zotero is None:
+        raise ValueError("Choose a notebook directory or a Zotero SQLite vault")
+    zotero_path = Path(zotero).resolve() if zotero is not None else None
+    scope_id = str(folder or zotero_path)
     state.mkdir(parents=True, exist_ok=True)
     with FileLock(state / "run.lock", timeout=0):
         run = uuid4().hex
@@ -39,17 +47,18 @@ def scan(folder, state, snapshot=None, reader_factory=Reader, deep=False):
             stop_check(state)
             trace(state, run, "started", source="snapshot" if snapshot else "crossref",
                   reader=getattr(reader_factory, "__name__", "custom"))
-            return _scan(folder, state, snapshot, reader_factory, run, deep)
+            return _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose, zotero_path, scope_id)
         except Exception as err:
             trace(state, run, "stopped", reason=str(err))
             raise
 
 
-def _scan(folder, state, snapshot, reader_factory, run, deep):
+def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=False, zotero=None, scope_id=""):
     source = Crossref(snapshot)
     research = Investigation(source, lambda: stop_check(state))
     chains, warnings, suggestions = [], [], {}
     findings = {}
+    occ_counts = {}
     reader = None
     decisions = {}
     unresolved = set()
@@ -69,8 +78,10 @@ def _scan(folder, state, snapshot, reader_factory, run, deep):
             trace(state,run,"tool_error",callId=call_id)
             raise
     def resolved_passages():
-        for entry in passages(folder):
+        for entry in passages(folder, resolve_prose=resolve_prose, zotero_db=zotero, prose_resolver=research.resolve_author_year):
             stop_check(state)
+            if entry.inferred_from:
+                trace(state, run, "inferred_citation", raw=entry.inferred_from, doi=entry.doi, path=entry.path, line=entry.line)
             try:
                 ids=research.resolve(entry.doi)
             except (EvidenceError, requests.RequestException):
@@ -127,18 +138,28 @@ def _scan(folder, state, snapshot, reader_factory, run, deep):
                         meta["replacements"]=suggestions[p.doi]
                     except (requests.RequestException,ValueError) as err:
                         warnings.append(str(err))
-                key = json.dumps([p.path, p.line, p.doi, notice])
-                findings[key] = json.dumps(dict(path=p.path, line=p.line, doi=p.doi, notice=notice,
-                                                  quote=p.text, label=label, scores=scores, **meta), sort_keys=True)
+                norm_text = re.sub(r"\s+", " ", p.text).strip()
+                occ_base = (p.path, p.doi, notice, norm_text)
+                occ_idx = occ_counts.get(occ_base, 0)
+                occ_counts[occ_base] = occ_idx + 1
+                key = json.dumps([p.path, p.doi, notice, norm_text, occ_idx])
+                finding_doc = dict(path=p.path, line=p.line, doi=p.doi, notice=notice,
+                                   quote=p.text, label=label, scores=scores,
+                                   **({"inferredFrom": p.inferred_from} if p.inferred_from else {}),
+                                   **meta)
+                finding_doc["signals"] = compute_signals(finding_doc, paper)
+                if label != "historical" and finding_doc.get("risk") != "REINSTATED":
+                    finding_doc["safePatch"] = propose_rewrite(finding_doc)
+                findings[key] = json.dumps(finding_doc, sort_keys=True)
                 trace(state, run, "assessed", path=p.path, line=p.line, label=label, scores=scores)
     finally:
         source.session.close()
     with closing(sqlite3.connect(state / "review.sqlite3")) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS notebook (path TEXT PRIMARY KEY)")
         previous = db.execute("SELECT path FROM notebook").fetchone()
-        if previous and previous[0] != str(folder):
+        if previous and previous[0] != (scope_id or str(folder)):
             raise ValueError("State belongs to another notebook")
-        db.execute("INSERT OR IGNORE INTO notebook VALUES (?)", (str(folder),))
+        db.execute("INSERT OR IGNORE INTO notebook VALUES (?)", (scope_id or str(folder),))
         db.execute("CREATE TABLE IF NOT EXISTS findings (id TEXT PRIMARY KEY, finding TEXT)")
         old = dict(db.execute("SELECT id, finding FROM findings"))
         for key, value in old.items():
@@ -174,6 +195,8 @@ def _scan(folder, state, snapshot, reader_factory, run, deep):
 def _core_evidence(raw):
     data = json.loads(raw)
     data.pop("unverified", None)
+    data.pop("line", None)
+    data.pop("safePatch", None)
     return json.dumps(data, sort_keys=True)
 
 

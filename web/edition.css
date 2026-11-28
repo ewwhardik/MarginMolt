@@ -357,6 +357,13 @@ button.det-chip:hover{background:#d7ebe0;border-color:var(--accent-2);transform:
 .upload-portal strong{font:650 15px/1.3 var(--sans)}
 .upload-portal p{margin:0;max-width:44ch;font-size:13px;color:var(--muted)}
 .upload-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.topic-watch{display:grid;gap:12px;padding:4px 0}
+.topic-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.topic-results{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;max-height:280px;overflow-y:auto}
+.topic-item{padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#fafbf8;display:grid;gap:6px}
+.topic-item-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.topic-item-head a{font:600 13.5px/1.35 var(--sans);color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.topic-item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:12px/1.3 var(--mono);color:var(--muted)}
 
 /* Structured 3-Column Configuration & Run Deck */
 .config-deck{
@@ -463,13 +470,30 @@ body[data-status=stopped] .stage-dot,body[data-status=error] .stage-dot{backgrou
 .risk-box[data-risk="CRITICAL"]{border-color:var(--danger);background:var(--danger-bg)}
 .risk-box[data-risk="EXPRESSION_OF_CONCERN"]{border-color:var(--warn);background:var(--warn-bg)}
 .risk-box[data-risk="REINSTATED"]{border-color:var(--ok);background:var(--ok-bg)}
+.risk-box[data-risk="CORRECTION_ON_RECORD"]{border-color:#1e5f8a;background:#eef6fc}
 .risk-box[data-risk="MODERATE"]{border-color:#9a3412;background:#fff6ed}
 .risk-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .risk-badge{font:650 10px/1 var(--mono);padding:4px 8px;border-radius:99px;background:var(--accent);color:#fff;letter-spacing:.05em}
 .risk-box[data-risk="CRITICAL"] .risk-badge{background:var(--danger)}
 .risk-box[data-risk="EXPRESSION_OF_CONCERN"] .risk-badge{background:var(--warn)}
 .risk-box[data-risk="REINSTATED"] .risk-badge{background:var(--ok)}
+.risk-box[data-risk="CORRECTION_ON_RECORD"] .risk-badge{background:#1e5f8a}
 .risk-box[data-risk="MODERATE"] .risk-badge{background:#9a3412}
+.sig-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sig-pill{font:600 10px/1 var(--mono);padding:3px 8px;border-radius:99px;background:#eaf1ed;color:#1b4a40;border:1px solid #c3d7cb;letter-spacing:.04em}
+.sig-pill[data-sig="CORRECTION_ON_RECORD"]{background:#e7f2fa;color:#174c74;border-color:#bdd9ee}
+.sig-pill[data-sig="REPLICATION_AVAILABLE"]{background:#e5f4ec;color:#155e43;border-color:#b8dfc8}
+.sig-pill[data-sig="POST_PUBLICATION_COMMENTARY"]{background:#fff3de;color:#7c470b;border-color:#ecd19e}
+.sig-pill[data-sig="INFERRED_AUTHOR_YEAR"]{background:#efeafd;color:#4a2b82;border-color:#d2c4f6}
+.patch-box{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid #c4d5cb;background:#f7f9f7}
+.patch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.patch-head strong{font:650 11.5px/1.2 var(--mono);text-transform:uppercase;color:#184239}
+.diff-pre{margin:0;padding:10px 12px;border-radius:8px;background:#122326;color:#dbe7e1;font:12px/1.55 var(--mono);overflow-x:auto;white-space:pre-wrap}
+.diff-line{display:block;padding:1px 4px;border-radius:3px}
+.diff-line.del{background:rgba(217,74,66,.22);color:#ffd4d1}
+.diff-line.add{background:rgba(42,163,115,.22);color:#cbf7e2}
+.patch-bib{margin:8px 0 0;padding:8px 10px;border-radius:7px;background:#fff;border:1px solid var(--line);font:11.5px/1.45 var(--mono);color:var(--ink);white-space:pre-wrap}
+.patch-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .risk-box p{margin:0;font-size:14px;line-height:1.5;color:#1b2e2a}
 .risk-box small{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .notice-title{margin:.35rem 0 0;font-size:.86rem;color:#31564d;overflow-wrap:anywhere}

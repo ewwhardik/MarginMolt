@@ -14,7 +14,7 @@ with requests.Session() as s:
     s.headers["Origin"]=URL
     seed=s.get(URL+"/api/state",timeout=15).json()["text"]
     started=time.monotonic()
-    first=run(s,seed)
+    first=run(s,seed,depth="deep")
     seconds=round(time.monotonic()-started,2)
     claim=next(f for f in first["findings"] if f["label"]=="dependent")
     post(s,"review",id=claim["id"],done=True)
@@ -34,8 +34,10 @@ with requests.Session() as s:
     try:
         assert latest["status"]=="complete" and latest["report"]["trigger"]=="timer", latest["stage"]
         assert latest["report"]["added"]==0 and latest["report"]["reviewed"]==1
-        evidence={"role":"AI acting as researcher; illustrative walkthrough","first_scan_seconds":seconds,
-                  "reviewed_claim":claim["quote"],"moved_review_preserved":True,
+        evidence={"role":"AI acting as researcher; illustrative deep-trace walkthrough","first_scan_seconds":seconds,
+                  "reviewed_claim":claim["quote"],"replacements_found":len(claim.get("replacements") or []),
+                  "safe_patch_preview":claim.get("safePatch",{}).get("diff",""),
+                  "moved_review_preserved":True,
                   "operator_report":partial["report"],"scheduled_report":latest["report"],
                   "scheduled_events":[e for e in latest["events"] if e["run"]==latest["run"]]}
         (ROOT/"traces/judge-walkthrough.json").write_text(json.dumps(evidence,indent=2)+"\n")

@@ -1,6 +1,6 @@
 import { plan, bibKeys } from "./citations.mjs";
 import { EvidenceError, verifiedNotices, traceReferences, noticeType } from "./references.mjs";
-import { researchTools, diagnosis, boundedText } from "./research.mjs";
+import { researchTools, diagnosis, boundedText, computeSignals, proposeSafeRewrite } from "./research.mjs";
 
 const HOUR = 3_600_000;
 const STORAGE_PREFIX = "mm-static-v1:";
@@ -54,6 +54,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
     sourceEtag: null,
     depth: "deep",
     allowGroq: true,
+    resolveProse: false,
     watch: false,
     watchUntil: null,
     events: [],
@@ -150,7 +151,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         return;
       }
       try {
-        const started = beginScan(mode, current.text, "timer", current.depth || "deep", Boolean(current.allowGroq), current.sourceUrl || "", current.bib || "");
+        const started = beginScan(mode, current.text, "timer", current.depth || "deep", Boolean(current.allowGroq), current.sourceUrl || "", current.bib || "", Boolean(current.resolveProse));
         started.worker();
       } catch {}
     }, Math.min(wait, 2147483647));
@@ -198,7 +199,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
     }
   }
 
-  function beginScan(mode, text, trigger, depth, allowGroq, sourceUrl, bib) {
+  function beginScan(mode, text, trigger, depth, allowGroq, sourceUrl, bib, resolveProse = false) {
     const s = load(mode);
     if (["running", "stopped"].includes(s.status)) {
       throw Error("Stop or re-arm the current workspace first.");
@@ -209,15 +210,16 @@ export function createStaticClient(sampleNotebook, onUpdate) {
     if (typeof bib !== "string" || bib.length > 48000) {
       throw Error("Companion .bib exceeds 48,000 characters.");
     }
-    if (typeof sourceUrl !== "string" || (sourceUrl && !/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.md$/i.test(sourceUrl))) {
-      throw Error("Use a public raw.githubusercontent.com Markdown file URL.");
+    if (typeof sourceUrl !== "string" || (sourceUrl && !/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.(?:md|tex)$/i.test(sourceUrl))) {
+      throw Error("Use a public raw.githubusercontent.com .md or .tex file URL.");
     }
     if (sourceUrl && (sourceUrl.length > 1500 || sourceUrl.split("/").some(x => x === "." || x === ".."))) {
       throw Error("Invalid GitHub file path.");
     }
-    const bibMap = new Map();
-    if (bib.trim()) bibKeys(bib, bibMap);
-    const planned = sourceUrl ? [] : plan(text, bibMap);
+    const bibMap = new Map(), bibMeta = [];
+    if (bib.trim()) bibKeys(bib, bibMap, bibMeta);
+    const STATIC_LIMITS = { maxChars: 80000, maxDois: 32, maxContexts: 48, resolveProse: Boolean(resolveProse), bibMeta };
+    const planned = sourceUrl ? [] : plan(text, bibMap, STATIC_LIMITS);
     if (sourceUrl !== s.sourceUrl) s.sourceEtag = null;
 
     const epoch = s.epoch + 1;
@@ -232,6 +234,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
       trigger,
       depth,
       allowGroq,
+      resolveProse: Boolean(resolveProse),
       status: "running",
       stage: "Planning citation checks",
       run,
@@ -330,8 +333,8 @@ export function createStaticClient(sampleNotebook, onUpdate) {
             const response = await fetch(s.sourceUrl, { headers, redirect: "manual", signal: makeSignal(controller, 12000) });
             if (response.status === 304 && s.sourceEtag) return null;
             if (!response.ok) throw Error("Notebook source returned HTTP " + response.status);
-            const bodyText = await boundedText(response, 96000);
-            plan(bodyText, bibMap);
+            const bodyText = await boundedText(response, 320000);
+            plan(bodyText, bibMap, STATIC_LIMITS);
             return { text: bodyText, etag: response.headers.get("etag") };
           });
           guard();
@@ -342,12 +345,12 @@ export function createStaticClient(sampleNotebook, onUpdate) {
           pushEvent(snapshot ? "Loaded source revision." : "Source unchanged; recheck citation metadata.", { type: "source", etag: s.sourceEtag });
         }
 
-        const keys = new Map(bibMap);
-        if (s.sourceUrl && /\[.*(?:@|\[)/.test(s.text)) {
-          for (const file of new Set([s.sourceUrl.replace(/\.md$/i, ".bib"), new URL("references.bib", s.sourceUrl).href])) {
+        const keys = new Map(bibMap), metaList = [...bibMeta];
+        if (s.sourceUrl && (/\[\s*(?:@|\[)/.test(s.text) || /\\cite/i.test(s.text))) {
+          for (const file of new Set([s.sourceUrl.replace(/\.(?:md|tex)$/i, ".bib"), new URL("references.bib", s.sourceUrl).href])) {
             try {
               const bibBody = await research.fetchText(new URL(file), 96000);
-              if (bibBody) bibKeys(bibBody, keys);
+              if (bibBody) bibKeys(bibBody, keys, metaList);
             } catch (err) {
               guard();
               if (!(err instanceof EvidenceError)) throw err;
@@ -357,8 +360,23 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         }
 
         const tasks = [];
-        for (const task of plan(s.text, keys)) {
-          const origin = task.doi;
+        for (const task of plan(s.text, keys, { ...STATIC_LIMITS, bibMeta: metaList })) {
+          let origin = task.doi;
+          if (task.proseRef) {
+            try {
+              const resolved = await research.resolveAuthorYear(task.proseRef.author1, task.proseRef.author2, task.proseRef.year);
+              if (!resolved) {
+                unresolved.set(origin, { doi: origin, lines: [task.line], reason: "Author-Year citation " + task.proseRef.raw + " was ambiguous; supply explicit DOI or .bib." });
+                continue;
+              }
+              origin = resolved.doi;
+              pushEvent("Inferred " + task.proseRef.raw + " → " + origin, { type: "inferred", doi: origin, line: task.line });
+            } catch {
+              guard();
+              unresolved.set(origin, { doi: origin, lines: [task.line], reason: "Author-Year lookup unavailable." });
+              continue;
+            }
+          }
           let ids = [origin];
           try {
             if (/^(pmid|arxiv):/.test(origin)) ids = await research.resolve(origin);
@@ -470,7 +488,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
             for (const parent of src.via) {
               const chain = { parent, verdict: "chain_unverified", contexts: [] };
               try {
-                const snippets = await research.contexts(parent, src.doi);
+                const snippets = await research.contexts(parent, src.doi, records.get(parent), records.get(src.doi));
                 for (const quote of snippets) {
                   const assessment = await classifyWithOptionalKey({ quote, doi: src.doi }, records.get(src.doi), controller, guard);
                   chain.contexts.push({ quote, label: assessment.label });
@@ -511,6 +529,11 @@ export function createStaticClient(sampleNotebook, onUpdate) {
           }
         }
 
+        for (const f of verified) {
+          f.signals = computeSignals(f, records.get(f.doi));
+          if (f.label !== "historical" && f.risk !== "REINSTATED") f.safePatch = proposeSafeRewrite(f);
+        }
+
         const retained = s.findings.filter(f => unresolved.has(f.doi)).map(f => ({ ...f, change: "unverified" }));
         const findings = [...verified, ...retained];
         const queueDigest = await digest(JSON.stringify(findings.map(f => [f.id, f.label]).sort()));
@@ -521,6 +544,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
           added: verified.filter(f => f.change === "added" && f.label !== "historical").length,
           changed: verified.filter(f => f.change === "changed").length,
           reviewed: verified.filter(f => f.done).length,
+          open: verified.filter(f => !f.done && f.label !== "historical").length,
           trace,
           unresolved: [...unresolved.values()],
           retained: retained.length
@@ -612,7 +636,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         return s;
       }
       if (route === "start") {
-        const started = beginScan(mode, body.text ?? s.text, "operator", body.depth || "deep", Boolean(body.allowGroq), body.sourceUrl || "", body.bib || "");
+        const started = beginScan(mode, body.text ?? s.text, "operator", body.depth || "deep", Boolean(body.allowGroq), body.sourceUrl || "", body.bib || "", Boolean(body.resolveProse));
         queueMicrotask(() => started.worker());
         return structuredClone(started.state);
       }
@@ -636,6 +660,20 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         s.events = [...s.events.slice(-149), { time: Date.now(), run: s.run, message: body.done ? "Marked review complete." : "Reopened review.", id: item.id }];
         save(mode, s);
         return s;
+      }
+      if (route === "topic-watch") {
+        const ac = new AbortController();
+        const read = async doi => {
+          const r = await fetch("https://api.crossref.org/works/" + encodeURIComponent(doi), { redirect: "manual", signal: makeSignal(ac, 8000) });
+          if (r.status === 404) return null;
+          if (!r.ok) return null;
+          const rec = JSON.parse(await boundedText(r, 1200000)).message;
+          return rec?.DOI?.toLowerCase() === doi ? rec : null;
+        };
+        const rt = researchTools({ controller: ac, guard() {}, tool: (_e, _n, c) => c(), env: { INDEX: { fetch: u => fetch(new URL("./data/" + new URL(u).pathname.slice(1), import.meta.url), { signal: makeSignal(ac, 8000) }) } } }, 1, read);
+        const items = await rt.topicWatch(body?.query || "");
+        const { buildAtomFeed } = await import("./research.mjs");
+        return { query: body?.query || "", items, atom: buildAtomFeed(body?.query || "", items) };
       }
       throw Error("Unknown command.");
     }

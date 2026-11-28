@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 URL = "https://marginmolt.niktan.workers.dev"
 DOI = "10.1126/science.1256151"
 
-def run(session, text):
-    response = session.post(URL + "/api/start", json={"text": text}, timeout=20)
+def run(session, text, depth="direct"):
+    response = session.post(URL + "/api/start", json={"text": text, "depth": depth}, timeout=20)
     response.raise_for_status()
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:

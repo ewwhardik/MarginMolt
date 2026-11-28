@@ -751,3 +751,37 @@ test('OpenAlex cites graph, stemmed terms, Keenable chain context, LaTeX, prose,
   assert.equal(latest.findings[0].replacements[0].doi,repDoi);
   assert.equal(latest.report.trace.sources[0].chains[0].verdict,'chain_contrasting_or_historical');
 });
+
+test('stop revokes an in-flight OSV batch or FDA enforcement lookup',async t=>{
+  for(const [domain,text] of [['software','Deploy lodash@4.17.15'],['clinical','Administer [fda-drug: valsartan]']]){
+    const ctx=context(),w=actor(ctx);
+    let active;
+    const mock=t.mock.method(globalThis,'fetch',async (url,init)=>{
+      active=init.signal;
+      assert.equal(init.redirect,'manual');
+      return new Promise((_,reject)=>active.addEventListener('abort',()=>reject(Error('aborted'))));
+    });
+    await command(w,'start',{text,domains:[domain]});const alarm=w.alarm();
+    await until(()=>active);await command(w,'stop');await alarm;
+    assert.equal(active.aborted,true);
+    assert.equal((await state(w)).status,'stopped');mock.mock.restore();
+  }
+});
+
+test('registry ingestion batches packages and preserves uncertain ranges',async()=>{
+  const {extract,auditTargets,interchange}=await import('../marginmolt/registry.mjs');
+  const docs=extract('{"dependencies":{"alpha":"^1.2.3","beta":"2.0.0"}}',new Set(['software']),{filename:'package.json'});
+  let batches=0;
+  const io={postJson:async(u,b)=>{batches++;assert.equal(b.queries.length,2);return JSON.stringify({results:[{vulns:[{id:'GHSA-fixture'}]},{}]})},
+    fetchText:async u=>JSON.stringify(u.hostname==='api.osv.dev'?{id:'GHSA-fixture',database_specific:{severity:'HIGH'}}:{version:'1.2.3'})};
+  const result=await auditTargets(docs.tasks,io);
+  assert.equal(batches,1);assert.equal(result.findings.length,1);
+  assert.equal(interchange('openvex',result).statements[0].status,'under_investigation');
+});
+
+test('FDA class I matches exact product names before critical SOP flags',async()=>{
+  const {extract,auditTargets}=await import('../marginmolt/registry.mjs');
+  const {tasks}=extract('Administer [fda-drug: valsartan]',new Set(['clinical']));
+  const result=await auditTargets(tasks,{fetchText:async()=>JSON.stringify({results:[{recall_number:'D-0001-2023',classification:'Class I',status:'Ongoing',openfda:{generic_name:['VALSARTAN']}}]})});
+  assert.equal(result.findings[0].risk,'CRITICAL');
+});

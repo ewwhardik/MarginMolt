@@ -38,6 +38,13 @@ def compute_signals(finding, paper=None):
 
 
 def propose_rewrite(finding):
+    if finding.get("sourceUrl"):
+        original=finding["quote"];path=_clean_md(finding["path"]);line=finding["line"]
+        proposed=original+" [Review required: "+_clean_md(finding["sourceUrl"])+"]"
+        if finding.get("fixed") and finding["kind"]=="pkg":
+            proposed=original.replace(finding["targetId"].rsplit("@",1)[1],finding["fixed"],1)
+        return dict(kind="review",original=original,proposed=proposed,bibtex="",diff="\n".join([f"--- a/{path}",f"+++ b/{path}",f"@@ -{line},1 +{line},1 @@","-"+original,"+"+proposed]))
+
     """Generate a non-destructive unified diff and BibTeX snippet for a risky citation."""
     doi = str(finding.get("doi") or "")
     notice = str(finding.get("notice") or "")
@@ -96,7 +103,7 @@ def _core_evidence(raw):
     return json.dumps(data,sort_keys=True)
 
 def _clean_md(text):
-    return " ".join(str(text or "").splitlines()).strip().lstrip(">").strip()
+    return re.sub(r"[<>\x00-\x1f\`]", " ", " ".join(str(text or "").splitlines())).strip()
 
 def audit(state):
     path=state.resolve()/"review.sqlite3"

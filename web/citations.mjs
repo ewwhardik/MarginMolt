@@ -78,7 +78,7 @@ export function plan(text, bibliography=new Map(), limits={}) {
       const entry={doi,quote,line:first,mixed:contexts.size>1,context:contexts.size>1?context.join(" "):quote};
       if(inferredMap.has(doi))entry.inferredFrom=inferredMap.get(doi);
       if(proseMap.has(doi)){entry.proseRef=proseMap.get(doi);entry.inferredFrom=proseMap.get(doi).raw;}
-      work.push(entry);
+      work.push({...entry,domain:"scholarly",kind:entry.doi.startsWith("pmid:")?"pmid":entry.doi.startsWith("arxiv:")?"arxiv":"doi",targetId:entry.doi});
     }
     lines = [];
   }

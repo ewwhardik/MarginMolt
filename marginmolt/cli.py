@@ -1,4 +1,6 @@
 import argparse
+from contextlib import redirect_stdout
+from .domains import bridge
 import json
 from .operator import audit, mark, sidecars, enforce_stop, generate_patch, deliver_webhook, status_summary
 from .research import Investigation, build_atom_feed
@@ -23,6 +25,9 @@ def main():
         sub = commands.add_parser(name)
         sub.add_argument("--state", type=Path, default=Path(".marginmolt"))
         if name != "review":
+            sub.add_argument("--domains",default="scholarly",help="Comma-separated audit domains")
+            sub.add_argument("--format",choices=["text","json","openvex","quarantine"],default="text")
+            sub.add_argument("--out",type=Path)
             sub.add_argument("--deep",action="store_true",help="Inspect bibliography citation chains")
             sub.add_argument("notebook", type=Path, nargs="?")
             sub.add_argument("--zotero", type=Path, help="Read-only path to zotero.sqlite library")
@@ -103,14 +108,24 @@ def main():
                 parser.error("Provide a notebook directory or --zotero <path-to-zotero.sqlite>")
             reader_cls = CloudReader if args.model == "cloudflare" else Reader
             if args.command == "scan":
-                result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero)
+                with redirect_stdout(sys.stderr):
+                    result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero,domains=args.domains.split(","))
+                ws=audit(args.state)["workspace"]
+                if args.format in ("openvex","quarantine"):
+                    ws["report"]["unresolved"]=ws["report"].get("registryUnresolved",[])
+                    output=json.dumps(bridge({"format":args.format,"workspace":ws}),indent=2)
+                elif args.format=="json":output=json.dumps(ws,indent=2)
+                else:output=reading_copy(args.state)
+                if args.out:
+                    with args.out.open("x",encoding="utf-8") as stream:stream.write(output+"\n")
+                else:print(output)
                 if args.webhook and result.get("tasks"):
                     deliver_webhook(args.webhook, audit(args.state)["workspace"])
             else:
                 if args.interval < 10:
                     parser.error("Minimum interval is 10 seconds")
                 while True:
-                    result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero)
+                    result = scan(args.notebook, args.state, args.snapshot, reader_cls, deep=args.deep, resolve_prose=args.resolve_prose, zotero=args.zotero,domains=args.domains.split(","))
                     if args.webhook and result.get("tasks"):
                         deliver_webhook(args.webhook, audit(args.state)["workspace"])
                     if args.topic:

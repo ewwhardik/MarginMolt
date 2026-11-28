@@ -22,6 +22,7 @@ TOOLS = {
         "description": "Find verified non-retracted replacement studies for flagged citations or a specific DOI.",
         "schema": {"type": "object", "properties": {"doi": {"type": "string"}}, "additionalProperties": False},
     },
+    "audit_rag_chunks":{"description":"Audit JSONL chunks in the configured notebook and return their quarantine manifest.","schema":{"type":"object","properties":{},"additionalProperties":False}},
     "check_passage": {
         "description": "Assess whether a raw passage relies on or historically discusses cited DOI(s).",
         "schema": {"type": "object", "properties": {"text": {"type": "string"}, "doi": {"type": "string"}}, "required": ["text"], "additionalProperties": False},
@@ -48,6 +49,12 @@ def _run_tool(name, arguments, args):
         if req not in arguments:
             raise ValueError(f"Missing required argument: {req}")
 
+    if name=="audit_rag_chunks":
+        from .domains import bridge, PROFILES
+        scan(args.notebook,args.state,args.snapshot,domains=sorted(PROFILES))
+        ws=audit(args.state)["workspace"]
+        ws["report"]["unresolved"]=ws["report"].get("registryUnresolved",[])
+        return bridge({"format":"quarantine","workspace":ws})
     if name == "get_audit_trail":
         ws = audit(args.state)["workspace"]
         limit = arguments.get("limit")
@@ -104,7 +111,12 @@ def _run_tool(name, arguments, args):
         else:
             dois = list(dict.fromkeys(identifier(m) for m in DOI.findall(text)))[:6]
         if not dois:
-            raise ValueError("Provide a DOI or include one in the passage text")
+            from .domains import bridge, PROFILES
+            src=Crossref(args.snapshot)
+            try:
+                inv=Investigation(src,lambda:stop_check(args.state))
+                return bridge({"domains":sorted(PROFILES),"documents":[{"text":text,"filename":"passage.md"}]},inv)
+            finally:src.session.close()
         src = Crossref(args.snapshot)
         reader = Reader()
         inv = Investigation(src, lambda: stop_check(args.state))

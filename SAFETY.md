@@ -25,3 +25,6 @@
 - Supports English Markdown paragraphs, BibTeX (`.bib`), LaTeX (`.tex`), native uncompressed/FlateDecode `.pdf` text extraction (`<= 5 MB`), read-only Zotero SQLite (`zotero.sqlite`), footnotes, DOIs, publisher/PubMed/arXiv/bioRxiv URLs, and opt-in strict `(Author, Year)` citations (`--resolve-prose`).
 - Scanned image-only PDFs without embedded text streams and encrypted PDFs fail loudly with actionable errors rather than reporting false clean scans; ambiguous Author-Year prose mentions without unique author+year agreement remain flagged under `unresolved`.
 - Hosted Worker limits: `24,000` chars, `6` DOIs, `12` contexts (`24` scans / `32` inferences/day). GitHub Pages standalone limits: `80,000` chars, `32` DOIs, `48` contexts (zero Worker quota). CLI limits: `100` distinct DOIs per run.
+
+
+Registry adapters construct requests against a fixed HTTPS host set, reject redirect responses, and use bounded reads and per-scan request limits. A RAG source URL is submitted to archive.org only in a selected provenance profile. The source origin itself is never contacted by this adapter. The instruction-pattern check is a screening rule, with no guarantee of detecting every injection. An OSV-listed fix is offered only after a new lookup on that version and registry release verification. Verify all range-based proposals against the deployment inventory.

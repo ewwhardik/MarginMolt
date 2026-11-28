@@ -30,3 +30,17 @@ Outbound research requests are restricted (`HOSTS` in `marginmolt/research.py`, 
 - `api.semanticscholar.org` — 2-hop citing context snippets (`/references`) and candidate fallback (`/paper/search`).
 - `api.keenable.ai` — Keyed (`/v1/search`) or keyless public (`/v1/search/public`) fallback for both replacement DOIs and empty-S2 2-hop chain context snippets.
 - `www.ebi.ac.uk`, `api.datacite.org`, `raw.githubusercontent.com` — `PMID:` resolution, `arXiv:` resolution, and watched GitHub `.md`/`.tex`/`.bib` polling.
+
+
+## Registry profiles
+
+The CLI, Worker and Pages client share the same JavaScript extraction and verification rules. The CLI uses a Node subprocess over local pipes and performs HTTP requests in its bounded Python transport. Scholarly-only scans use the original Python path. The browser and Worker use their existing guarded research transport. Public API data remains subject to each upstream provider’s terms. No third-party adapter code is vendored.
+
+| Profile | Official evidence | Interpretation |
+|---|---|---|
+| Software | OSV batch queries and advisory details, MITRE CVE records, PyPI and npm release metadata | Check reported fixed versions against OSV and the release registry. A version range specifies a lower bound. Resolved deployment versions require a lockfile or inventory. |
+| Clinical | openFDA enforcement records and ClinicalTrials.gov v2 study status | Match the product or recall identifier. A registry flag is a source-review task. Product names alone do not establish lot exposure. |
+| Regulatory | SEC submissions, Federal Register records, Wayback availability | Item 4.02 identifies an issuer-level notice. Amendments, citation matches and archived URLs require review for applicability. |
+| RAG | The selected registries and a local instruction-pattern screen | Quarantine and unresolved lists are exported for an operator to inspect. No vector-store mutation occurs. |
+
+OpenVEX uses the v0.2.0 context. Historical prose alone cannot prove vulnerable code is absent in a package. Such statements use under_investigation. Corrections and proposed changes stay in downloadable artifacts. Configure SEC_CONTACT as a real operator contact for server-side SEC requests. Pages clients depend on registry CORS support.

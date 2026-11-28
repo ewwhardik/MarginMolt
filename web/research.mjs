@@ -1,6 +1,7 @@
+import {domainsOf, extract, auditTargets, usage, registryHosts} from "../marginmolt/registry.mjs";
 import {EvidenceError, verifiedNotices} from "./references.mjs";
 
-const hosts = new Set(["api.openalex.org","api.semanticscholar.org","www.ebi.ac.uk","api.datacite.org","raw.githubusercontent.com","api.keenable.ai","api.crossref.org"]);
+const hosts = new Set([...registryHosts,"api.openalex.org","api.semanticscholar.org","www.ebi.ac.uk","api.datacite.org","raw.githubusercontent.com","api.keenable.ai","api.crossref.org"]);
 const validDoi=id=>/^10\.\d{4,9}\/[\w./;():-]+$/i.test(id);
 const doiRe=/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/ig;
 const STOPWORDS=new Set(["study","paper","using","based","effect","effects","analysis","evidence","toward","towards","between","through","after","before","about","their","these","those","other","which","where","under","among","across","results","findings","research","article"]);
@@ -47,6 +48,7 @@ export function researchTools(workspace,epoch,read){
     if(--remaining<0)throw new EvidenceError("Research call budget exhausted.");
     const text=await workspace.tool(epoch,"Read "+target.hostname,async()=>{
       const headers=typeof window==="undefined"?{"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"}:{};
+      if(target.hostname==="data.sec.gov" && workspace.env.SEC_CONTACT)headers["User-Agent"]="MarginMolt/1.0 ("+workspace.env.SEC_CONTACT+")";
       if(target.hostname==="api.semanticscholar.org" && workspace.env.SEMANTIC_SCHOLAR_API_KEY)headers["x-api-key"]=workspace.env.SEMANTIC_SCHOLAR_API_KEY;
       const sig=typeof AbortSignal.any==="function"?AbortSignal.any([workspace.controller.signal,AbortSignal.timeout(9000)]):workspace.controller.signal;
       const response=await fetch(target,{headers,redirect:"manual",signal:sig});

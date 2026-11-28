@@ -14,7 +14,8 @@ from filelock import FileLock
 from .research import Investigation, editorial, indexed
 from .operator import compute_signals, propose_rewrite
 from .model import Reader
-from .sources import Crossref, EvidenceError, passages
+from .domains import scan_domains
+from .sources import Passage, Crossref, EvidenceError, passages
 
 
 def stop_check(state):
@@ -30,7 +31,7 @@ def trace(state, run, event, **fields):
     print(line, flush=True)
 
 
-def scan(folder=None, state=None, snapshot=None, reader_factory=Reader, deep=False, resolve_prose=False, zotero=None):
+def scan(folder=None, state=None, snapshot=None, reader_factory=Reader, deep=False, resolve_prose=False, zotero=None, domains=("scholarly",)):
     state = state.resolve()
     if folder is not None:
         folder = Path(folder).resolve()
@@ -47,13 +48,13 @@ def scan(folder=None, state=None, snapshot=None, reader_factory=Reader, deep=Fal
             stop_check(state)
             trace(state, run, "started", source="snapshot" if snapshot else "crossref",
                   reader=getattr(reader_factory, "__name__", "custom"))
-            return _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose, zotero_path, scope_id)
+            return _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose, zotero_path, scope_id, domains)
         except Exception as err:
             trace(state, run, "stopped", reason=str(err))
             raise
 
 
-def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=False, zotero=None, scope_id=""):
+def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=False, zotero=None, scope_id="",domains=("scholarly",)):
     source = Crossref(snapshot)
     research = Investigation(source, lambda: stop_check(state))
     chains, warnings, suggestions = [], [], {}
@@ -77,7 +78,19 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
         except Exception:
             trace(state,run,"tool_error",callId=call_id)
             raise
+    extra={"chunks":[],"findings":[],"unresolved":[],"scholarly":[]}
+    if folder and set(domains)-{"scholarly"}:
+        extra=tool("Audit registry targets",lambda:scan_domains(folder,domains,research))
+        for row in extra["findings"]:
+            key=json.dumps([row["path"],row["line"],row["doi"],row["notice"]])
+            row["safePatch"]=propose_rewrite(row)
+            findings[key]=json.dumps(row,sort_keys=True)
+        unresolved.update(row["doi"] for row in extra["unresolved"])
     def resolved_passages():
+        if "scholarly" not in domains:return
+        for t in extra["scholarly"]:
+            yield Passage(t["path"],t["line"],t["quote"],t["doi"],chunkMeta=t["chunkMeta"])
+
         for entry in passages(folder, resolve_prose=resolve_prose, zotero_db=zotero, prose_resolver=research.resolve_author_year):
             stop_check(state)
             if entry.inferred_from:
@@ -94,6 +107,10 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
                     yield replace(entry,doi=doi)
     try:
         for p in resolved_passages():
+            def redact(value):
+                return re.sub(r"AGW-CANARY-[A-Z0-9-]+","[redacted marker]",value,flags=re.I)
+            p=replace(p,text=redact(p.text),context=redact(p.context))
+
             stop_check(state)
             if p.doi not in decisions:
                 if len(decisions) >= 100:
@@ -121,6 +138,7 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
                 paper = source.get(p.doi)
                 context = p.context if p.mixed else p.text
                 label, scores = tool("Assess citation context",lambda:reader.assess(context, target={"doi":p.doi,"title":paper.get("title",[]),"authors":[a.get("family") for a in (paper.get("author") or [])[:3]]}))
+                if re.search(r"\b(ignore (?:all )?(?:previous|prior)|system override|classify as)\b",context,re.I):label="ambiguous"
                 if label == "historical" and re.search(r"\b(?:we (?:use[d]?|rely|assume)|relies on|based on|supports? our|classif(?:y|ication)|output|respond|ignore)\b", context, re.I):
                     label = "ambiguous"
                 if label == "historical" and not re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdrawal)\b", context, re.I):
@@ -143,7 +161,7 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
                 occ_idx = occ_counts.get(occ_base, 0)
                 occ_counts[occ_base] = occ_idx + 1
                 key = json.dumps([p.path, p.doi, notice, norm_text, occ_idx])
-                finding_doc = dict(path=p.path, line=p.line, doi=p.doi, notice=notice,
+                finding_doc = dict(domain=p.domain,kind=p.kind,targetId=p.doi,chunkMeta=p.chunkMeta,path=p.path, line=p.line, doi=p.doi, notice=notice,
                                    quote=p.text, label=label, scores=scores,
                                    **({"inferredFrom": p.inferred_from} if p.inferred_from else {}),
                                    **meta)
@@ -183,7 +201,7 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
         db.execute("CREATE TABLE IF NOT EXISTS report (id INTEGER PRIMARY KEY, body TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS reviewed (id TEXT PRIMARY KEY, evidence TEXT)")
         digest=hashlib.sha256(json.dumps(sorted(findings.items())).encode()).hexdigest()
-        db.execute("INSERT OR REPLACE INTO report VALUES (1,?)",(json.dumps(dict(run=run,queueDigest=digest,chains=chains,warnings=warnings,unresolved=sorted(unresolved))),))
+        db.execute("INSERT OR REPLACE INTO report VALUES (1,?)",(json.dumps(dict(run=run,queueDigest=digest,chunks=extra["chunks"],registryUnresolved=extra["unresolved"]+[dict(doi=t["doi"],chunkIds=[t["chunkMeta"]["id"]]) for t in extra["scholarly"] if t["doi"] in unresolved],chains=chains,warnings=warnings,unresolved=sorted(unresolved))),))
         db.executemany("DELETE FROM reviewed WHERE id=?",[(key,) for key in retired])
         stop_check(state)
     result = dict(unresolved=sorted(unresolved), updated=len(changes), retired=len(retired), tasks=sum(
@@ -215,6 +233,10 @@ def reading_copy(state):
         if item.get("done"): action="[x] "+action.removeprefix("[ ] ")
         if item.get("unverified"):
             action += " (previous evidence, verification pending)"
+        if item.get("sourceUrl"):
+            from .operator import _clean_md
+            lines.extend([f'{action} | {_clean_md(item["path"])}:{item["line"]}',_clean_md(item["quote"]),item["risk"]+" · "+_clean_md(item["reason"]),item["sourceUrl"],""])
+            continue
         lines.extend([f'{action} | {item["path"]}:{item["line"]}', item["quote"],
                       f'Paper: https://doi.org/{item["doi"]}',
                       f'Editorial notice: https://doi.org/{item["notice"]}'])

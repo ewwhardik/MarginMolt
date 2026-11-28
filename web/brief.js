@@ -107,6 +107,11 @@ el("brief").onclick=()=>{
   const safe=v=>String(v||"").replaceAll('"',"'");
   const lines=["# MarginMolt review brief","Run "+report.run,"","## Direct passage reviews"];
   for(const f of findings){
+    if(f.domain && f.domain!=="scholarly"){
+      lines.push("Line "+f.line+" | "+f.domain+" | "+f.risk, f.targetId, f.quote, f.reason, f.sourceUrl||"Local chunk screen");
+      if(f.fixed)lines.push("Checked upgrade: "+f.fixed);
+      continue;
+    }
     lines.push("Line "+f.line+" | "+f.label+" | "+f.change,f.quote,"Paper: https://doi.org/"+f.doi,(f.noticeTitle||"Editorial notice")+(f.noticeDate?" ("+f.noticeDate+")":"")+" · https://doi.org/"+f.notice);
     if(f.risk)lines.push(f.risk+" · "+f.riskExplanation);
     if(f.signals?.length)lines.push("Signals: "+f.signals.join(", "));

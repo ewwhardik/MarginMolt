@@ -25,7 +25,7 @@ def parse_unified_diff(diff_text):
     findings = []
     cur_file = None
     cur_line = 0
-    supported = (".md", ".markdown", ".tex", ".bib")
+    supported = (".md", ".markdown", ".tex", ".bib",".jsonl","package.json","requirements.txt","pyproject.toml")
     for raw in diff_text.splitlines():
         if raw.startswith("+++ b/"):
             path = raw[6:].strip()
@@ -55,6 +55,24 @@ def audit_diff(diff_text, snapshot=None, reader=None):
     unresolved = []
     seen_targets = {}
     try:
+        from marginmolt.domains import bridge
+        documents=[]
+        for idx,(path,line_no,content) in enumerate(added):
+            text=content
+            if path.endswith("package.json"):
+                m=re.search(r'"([@\w./-]+)"\s*:\s*"([~^]?)([\d.]+)"',content)
+                if m:text="Review dependency "+m[1]+"@"+m[3] if m[2] else "Production uses "+m[1]+"@"+m[3]
+            documents.append({"text":text,"filename":str(idx)+".md"})
+        if documents:
+            audited=bridge({"domains":["software","clinical","regulatory"],"documents":documents},inv)
+            for item in audited["findings"]:
+                path,line_no,original=added[int(item["path"].split(".")[0])]
+                if item["label"]=="historical":continue
+                item.update(path=path,line=line_no,quote=original)
+                body=item["risk"]+" · "+item["noticeType"]+" · "+item["sourceUrl"]
+                if item.get("fixed") and "```" not in original:body+="\n\n```suggestion\n"+propose_rewrite(item)["proposed"]+"\n```"
+                comments.append(dict(path=path,line=line_no,side="RIGHT",risk=item["risk"],doi=item["doi"],body=body))
+            unresolved.extend(audited["unresolved"])
         for path, line_no, content in added:
             ids = list(dict.fromkeys(identifier(m) for m in DOI.findall(content)))
             for pm in re.findall(r"\bPMID:\s*(\d{1,9})\b|pubmed\.ncbi\.nlm\.nih\.gov/(\d{4,9})", content, re.I):

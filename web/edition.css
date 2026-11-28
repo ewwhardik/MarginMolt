@@ -604,3 +604,7 @@ body:not([data-view=workspace]) .guide{display:none}
   .toast{left:14px;right:14px;bottom:14px;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+#domain-profile{font:inherit;color:inherit;background:var(--paper,#f4f5ef);padding:.45rem .65rem;border:1px solid #98ada5;border-radius:1rem;max-width:100%}
+#domain-profile:focus-visible{outline:2px solid #127261;outline-offset:2px}
+.risk-box[data-risk="TERMINATED_TRIAL"],.risk-box[data-risk="HIGH_RISK"],.risk-box[data-risk="YANKED_RELEASE"]{border-left:3px solid #a9672b}

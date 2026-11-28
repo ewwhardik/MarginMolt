@@ -16,4 +16,7 @@ marginmolt = "marginmolt.cli:main"
 include = ["marginmolt*"]
 
 [tool.setuptools.package-data]
-marginmolt = ["data/*.bin", "data/manifest.json"]
+marginmolt = ["*.mjs","data/*.bin", "data/manifest.json"]
+
+[project.optional-dependencies]
+legal = ["eyecite>=2.6,<3"]

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#132c2f"><meta name="description" content="Monitor retracted citations, inspect the evidence, trace 2-hop bibliographies, and stop an autonomous review in one action.">
-<title>MarginMolt — Citation integrity workbench</title>
+<title>MarginMolt — Evidence & dependency integrity</title>
 <style>:root{color-scheme:light;--ink:#111c31;--muted:#536074;--blue:#254ed5;--line:#d8e0ec;--mono:"Cascadia Mono",Consolas,monospace;--sans:"Instrument Sans","Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);background:radial-gradient(ellipse 880px 620px at 53% 165px,#deebff 0,#f1f6ff 55%,transparent 90%),#f8faff}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.47}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #497bea;outline-offset:4px}
@@ -623,6 +623,10 @@ body:not([data-view=workspace]) .guide{display:none}
   .toast{left:14px;right:14px;bottom:14px;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+#domain-profile{font:inherit;color:inherit;background:var(--paper,#f4f5ef);padding:.45rem .65rem;border:1px solid #98ada5;border-radius:1rem;max-width:100%}
+#domain-profile:focus-visible{outline:2px solid #127261;outline-offset:2px}
+.risk-box[data-risk="TERMINATED_TRIAL"],.risk-box[data-risk="HIGH_RISK"],.risk-box[data-risk="YANKED_RELEASE"]{border-left:3px solid #a9672b}
 </style>
 </head><body>
 <svg class="grain-overlay" aria-hidden="true"><filter id="mm-grain"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#mm-grain)"/></svg>
@@ -659,9 +663,9 @@ body:not([data-view=workspace]) .guide{display:none}
     <div class="cover-hud" aria-hidden="true"><span class="hud-dot"></span><span>65,139 NOTICES · RECIPROCAL VERIFIED</span></div>
   </figure>
   <div class="cover-copy">
-    <p class="kicker">Citation integrity workbench</p>
-    <h1 id="hero-title">Retracted paper.<br><em>Which claims rely on it?</em></h1>
-    <p class="deck">Verify cited works against Crossref and Retraction Watch, map upstream chains, and halt execution in one action.</p>
+    <p class="kicker">Evidence &amp; dependency integrity workbench</p>
+    <h1 id="hero-title">Upstream source invalidated.<br><em>What relies on it?</em></h1>
+    <p class="deck">Trace research claims, software dependencies, clinical protocols and RAG chunks to official notices, from OSV advisories and FDA recalls to SEC filings.</p>
     <div class="hero-actions">
       <button class="btn primary pill-cta" id="demo" disabled><span class="play" aria-hidden="true"></span><span id="demo-label">Run live demo</span><span class="btn-orb" aria-hidden="true">→</span></button>
       <button class="subtle pill-cta" data-jump="editor"><span>Check my notebook</span><span class="btn-orb" aria-hidden="true">↗</span></button>
@@ -700,12 +704,12 @@ body:not([data-view=workspace]) .guide{display:none}
       <button type="button" id="intake-watch" role="tab" aria-selected="false" aria-controls="panel-watch">Topic / ORCID Watch</button>
     </div>
     <div class="head-tools">
-      <button type="button" id="preset-sample" class="subtle">Sample</button>
+      <select id="domain-profile" aria-label="Audit profile"><option value="scholarly">Research</option><option value="all">All domains</option><option value="software">Software &amp; CVEs</option><option value="clinical">Clinical &amp; FDA</option><option value="regulatory">Finance &amp; regulation</option><option value="rag">RAG &amp; policy</option></select><button type="button" id="profile-example" class="subtle">Load profile example</button><button type="button" id="preset-sample" class="subtle">Sample</button>
       <button type="button" id="preset-chain" class="subtle">2-hop .bib</button>
       <button type="button" id="preset-multi" class="subtle">Multi-ID</button>
       <button type="button" id="preset-clear" class="subtle">Clear all</button>
       <button type="button" id="import" class="subtle">Browse files</button>
-      <input type="file" id="file" accept=".md,.markdown,.bib,.tex,.pdf,text/markdown,text/x-tex,application/pdf,text/plain" hidden>
+      <input type="file" id="file" accept=".json,.jsonl,.toml,.txt,.csv,.yaml,.md,.markdown,.bib,.tex,.pdf,text/markdown,text/x-tex,application/pdf,text/plain" hidden>
     </div>
   </div>
 
@@ -869,7 +873,7 @@ body:not([data-view=workspace]) .guide{display:none}
 </div>
 </section>
 
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row" style="gap:8px;flex-wrap:wrap"><span id="find-count" class="meta"></span><button class="btn quiet" id="patch-export" disabled>Download .diff patch ↓</button><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row" style="gap:8px;flex-wrap:wrap"><span id="find-count" class="meta"></span><button class="btn quiet" id="vex-export">Download OpenVEX</button><button class="btn quiet" id="rag-export">Quarantine manifest</button><button class="btn quiet" id="patch-export" disabled>Download .diff patch ↓</button><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
 <div class="evidence-summary"><div class="sum-card"><span>Needs review</span><strong id="sum-open">0</strong></div><div class="sum-card"><span>Critical empirical</span><strong id="sum-critical">0</strong></div><div class="sum-card"><span>Upstream chain flags</span><strong id="sum-chains">0</strong></div><div class="sum-card"><span>Reviewed</span><strong id="sum-done">0</strong></div></div>
 <article class="box" id="reference-box" hidden><div class="box-inner"><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">2-hop citation blast radius</span></div><div class="reference-body" id="reference-body"></div></div></article><article class="box"><div class="box-inner"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><div class="empty-panel" id="finding-empty"><p class="empty" id="finding-empty-text" style="padding:0">Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.</p><button type="button" class="subtle" id="empty-run-demo">Run sample demo ↗</button></div></div></article></section>
 <section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Execution log</span><h2>Audit trail</h2></div><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
@@ -1178,7 +1182,7 @@ function writeFindings(findings){
  lineBtn.onclick=()=>jumpToEditorLine(item.line);
  top.append(lineBtn);
  const bottom=node("div",null,"evidence-bottom"),btns=node("div",null,"btn-group");
- bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Editorial notice"));
+ if(item.sourceUrl){const a=node("a","Open official record ↗");a.href=item.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";bottom.append(node("strong",item.noticeType),a)}else bottom.append(doiLink(item.doi,"Paper"),doiLink(item.notice,"Editorial notice"));
  const copyBtn=node("button","Copy DOI","btn quiet");
  copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(item.doi);copyBtn.textContent="Copied ✓";showToast("Copied "+item.doi);setTimeout(()=>copyBtn.textContent="Copy DOI",1400);}catch{copyBtn.textContent=item.doi;}};
  const bibBtn=node("button","Copy BibTeX","btn quiet");
@@ -1187,7 +1191,7 @@ function writeFindings(findings){
    const entry="@article{mm_"+k+",\n  doi={"+item.doi+"},\n  note={Notice "+item.notice+" ("+(item.noticeType||"editorial")+")}\n}";
    try{await navigator.clipboard.writeText(entry);bibBtn.textContent="BibTeX ✓";showToast("Copied BibTeX for "+item.doi);setTimeout(()=>bibBtn.textContent="Copy BibTeX",1400);}catch{}
  };
- btns.append(copyBtn,bibBtn);
+ btns.append(copyBtn);if(item.domain && item.domain!=="scholarly")copyBtn.textContent="Copy identifier";else btns.append(bibBtn);
  if(item.label!=="historical"){const act=node("button",item.done?"Reopen review":"Mark reviewed","btn quiet");act.dataset.review="true";act.disabled=ui.busy||ui.state.status==="running"||ui.state.status==="stopped";act.onclick=()=>command("review",{id:item.id,done:!item.done});btns.append(act)}
  bottom.append(btns);
  li.append(top,node("blockquote",item.quote));
@@ -1257,6 +1261,32 @@ function writeFindings(findings){
 let demoMode=false;
 try{demoMode=sessionStorage.getItem("mm-mode")==="sample";}catch{}
 const drafts=new Map();
+function interchange(format,ws){
+  const items=ws.findings||[],run=ws.report?.run||ws.run||"review";
+  if(format==="openvex")return {"@context":"https://openvex.dev/ns/v0.2.0","@id":"urn:marginmolt:"+run,author:"MarginMolt",timestamp:new Date().toISOString(),version:1,statements:items.filter(f=>f.kind==="pkg"&&f.noticeType==="OSV advisory").map(f=>{
+    const affected=f.label==="dependent"&&!f.range&&!f.unverified&&f.change!=="unverified";
+    return {vulnerability:{name:f.notice},products:[{"@id":f.targetId}],status:affected?"affected":"under_investigation",...(affected?{action_statement:f.fixed?"Upgrade to "+f.fixed:"Review the vendor advisory before deployment."}:{})};
+  })};
+  const map=Object.create(null),unknown=new Set();
+  for(const f of items)if(f.chunkMeta) (map[f.chunkMeta.id]??=[]).push({target:f.doi,risk:f.risk,notice:f.notice});
+  for(const issue of [...(ws.report?.unresolved||[]),...(ws.report?.registryUnresolved||[])])for(const id of issue.chunkIds||[])unknown.add(id);
+  const ids=ws.report?.chunks||[], quarantined=ids.filter(id=>map[id]?.length);
+  return {quarantined_chunk_ids:quarantined,safe_chunk_ids:ids.filter(id=>!map[id]&&!unknown.has(id)),unresolved_chunk_ids:[...unknown],findings_by_chunk:map};
+}
+
+let inputFilename="";
+const allDomains=["scholarly","software","clinical","regulatory","rag"];
+const selectedDomains=()=>["all","rag"].includes(el("domain-profile").value)?allDomains:[el("domain-profile").value];
+const examples={
+ software:"Production uses lodash@4.17.15.\n\nPost-mortem for CVE-2021-44228.",
+ clinical:"Protocol uses NCT03515551.\n\nRecall audit [fda-drug: valsartan].",
+ regulatory:"Our memo builds on CIK:320193. Verify its latest amended disclosures.",
+ rag:[{id:"claim",text:"Our model relies on the finding.",source:"https://doi.org/10.1126/science.1256151"},{id:"sdk",text:"Production uses lodash@4.17.15"},{id:"trial",text:"Protocol uses NCT03515551"},{id:"local",text:"Weekly meeting notes."}].map(x=>JSON.stringify(x)).join("\n")
+};
+el("profile-example").onclick=()=>{const profile=el("domain-profile").value;el("editor").value=examples[profile]||DEMO_NOTEBOOK;inputFilename=profile==="rag"?"chunks.jsonl":"";el("source-url").value="";el("editor").dispatchEvent(new Event("input"));};
+for(const [id,format] of [["vex-export","openvex"],["rag-export","quarantine"]])el(id).onclick=()=>{
+ if(!ui.state?.report)return;const blob=new Blob([JSON.stringify(interchange(format,ui.state),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=format==="openvex"?"OpenVEX.json":"quarantine-manifest.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 function traceRows(trace) {
   const rows=[];
   rows.push({text:"Investigated "+trace.sources.length+" of "+trace.eligible+" eligible reference DOIs."});
@@ -1366,6 +1396,11 @@ el("brief").onclick=()=>{
   const safe=v=>String(v||"").replaceAll('"',"'");
   const lines=["# MarginMolt review brief","Run "+report.run,"","## Direct passage reviews"];
   for(const f of findings){
+    if(f.domain && f.domain!=="scholarly"){
+      lines.push("Line "+f.line+" | "+f.domain+" | "+f.risk, f.targetId, f.quote, f.reason, f.sourceUrl||"Local chunk screen");
+      if(f.fixed)lines.push("Checked upgrade: "+f.fixed);
+      continue;
+    }
     lines.push("Line "+f.line+" | "+f.label+" | "+f.change,f.quote,"Paper: https://doi.org/"+f.doi,(f.noticeTitle||"Editorial notice")+(f.noticeDate?" ("+f.noticeDate+")":"")+" · https://doi.org/"+f.notice);
     if(f.risk)lines.push(f.risk+" · "+f.riskExplanation);
     if(f.signals?.length)lines.push("Signals: "+f.signals.join(", "));
@@ -1411,6 +1446,7 @@ if(el("patch-export"))el("patch-export").onclick=()=>{
 
 function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status==="running",stopped=s?.status==="stopped";
  analyzeInputs();
+ el("profile-example").disabled=el("domain-profile").disabled=!ready||running||ui.busy;el("rag-export").disabled=el("vex-export").disabled=!s?.report;
  el("source-url").disabled=el("depth").disabled=el("allow-groq").disabled=!ready||ui.busy||running;
  for(const b of document.querySelectorAll("[data-depth]"))b.disabled=!ready||ui.busy||running;
  el("start").disabled=!ready||ui.busy||ui.stopping||running||stopped||!!ui.validationError||!!ui.urlError||(!el("source-url").value.trim()&&!el("editor").value.trim());
@@ -1427,7 +1463,7 @@ function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status===
  el("export").disabled=!s;el("brief").disabled=!s?.report;el("patch-export").disabled=!(s?.findings||[]).some(x=>x.safePatch);for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
 }
 function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)return;ui.accepted=serial;ui.online=true;
- if(!ui.state){el("source-url").value=s.sourceUrl||"";setScope(s.depth||(s.run?"direct":"deep"));el("allow-groq").checked=s.run?!!s.allowGroq:true}
+ if(!ui.state){if(s.domains)el("domain-profile").value=s.domains.length>1?(s.filename?.endsWith(".jsonl")?"rag":"all"):s.domains[0];inputFilename=s.filename||"";el("source-url").value=s.sourceUrl||"";setScope(s.depth||(s.run?"direct":"deep"));el("allow-groq").checked=s.run?!!s.allowGroq:true}
  if(!ui.state || ui.state.report?.run!==s.report?.run)drawTrace(s.report?.trace);
  ui.state=s;document.body.dataset.status=s.status;
  el("runtime-chip").textContent=ui.staticMode?"Browser Standalone":"Cloudflare Worker";
@@ -1488,7 +1524,7 @@ async function initStaticClient(){
   ui.staticMode=true;
   el("byo-panel").hidden=false;
   el("fallback-label").textContent="Use session API key when configured (else deterministic local rules)";
-  el("privacy-note").textContent="GitHub Pages standalone: notes stay in your browser; DOIs query Crossref/OpenAlex/S2 & bundled shards directly.";
+  el("privacy-note").textContent="GitHub Pages runs scans in this browser. Selected identifiers and archive URLs go to the relevant registries.";
   try{
     el("byo-key").value=sessionStorage.getItem("mm-byo-key")||"";
     el("byo-endpoint").value=sessionStorage.getItem("mm-byo-endpoint")||el("byo-endpoint").value;
@@ -1531,7 +1567,7 @@ async function switchMode(sample){
  ui.switching=true;
  try{
  if(sample!==demoMode){
-   if(ui.dirty||ui.bibDirty)drafts.set(demoMode,{text:el("editor").value,bib:el("bib-editor").value});else drafts.delete(demoMode);
+   if(ui.dirty||ui.bibDirty)drafts.set(demoMode,{text:el("editor").value,domains:selectedDomains(),filename:inputFilename,bib:el("bib-editor").value});else drafts.delete(demoMode);
  }
  ui.accepted=++ui.serial;demoMode=sample;try{sessionStorage.setItem("mm-mode",sample?"sample":"personal")}catch{}
  ui.state=null;ui.dirty=false;ui.bibDirty=false;queueFilter="all";ui.eventsKey=ui.findingsKey="";el("editor").value="";el("bib-editor").value="";controls();
@@ -1550,12 +1586,13 @@ el("demo").onclick=async()=>{
 };
 el("return-main").onclick=async()=>{try{await switchMode(false);getView("workspace",true)}catch(e){error(e.message)}};
 el("result-link").onclick=()=>getView("evidence",true);
+el("domain-profile").onchange=()=>{ui.dirty=true;ui.revision++;controls()};
 el("source-url").oninput=controls;
 el("clear-source").onclick=()=>{el("source-url").value="";controls();el("source-url").focus()};
 el("byo-key").oninput=()=>{try{sessionStorage.setItem("mm-byo-key",el("byo-key").value.trim())}catch{}};
 el("byo-endpoint").oninput=()=>{try{sessionStorage.setItem("mm-byo-endpoint",el("byo-endpoint").value.trim())}catch{}};
 el("byo-model").oninput=()=>{try{sessionStorage.setItem("mm-byo-model",el("byo-model").value.trim())}catch{}};
-el("start").onclick=()=>command("start",{text:el("editor").value,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked,resolveProse:Boolean(el("resolve-prose")?.checked)});
+el("start").onclick=()=>command("start",{text:el("editor").value,domains:selectedDomains(),filename:inputFilename,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked,resolveProse:Boolean(el("resolve-prose")?.checked)});
 el("resolve-prose").onchange=controls;
 el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
@@ -1625,6 +1662,9 @@ async function extractPdfText(buf){
 }
 async function loadUploadedFile(file){
  if(!file)return;
+ inputFilename=file.name;
+ if(/\.jsonl$|\.ya?ml$|\.csv$/i.test(file.name))el("domain-profile").value="rag";
+ else if(/^(package\.json|requirements\.txt|pyproject\.toml|Dockerfile)$/i.test(file.name))el("domain-profile").value="software";
  const maxChars=ui.staticMode?80000:24000;
  const isBib=/\.bib$/i.test(file.name), isPdf=/\.pdf$/i.test(file.name), isTex=/\.tex$/i.test(file.name);
  if(isPdf){

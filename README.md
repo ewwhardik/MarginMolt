@@ -1,5 +1,18 @@
 # MarginMolt
 
+MarginMolt traces an upstream notice to the passage, package manifest, protocol or retrieval chunk that cites it. Choose a domain profile in Input Studio, load its example, then run the audit. Evidence cards link to the provider record. The software profile exports OpenVEX and the RAG profile exports a per-chunk quarantine manifest.
+
+For a local mixed-corpus audit, install the Python package with Node 22 or newer available on PATH, then run:
+
+```sh
+marginmolt scan ./notes --domains scholarly,software,clinical,regulatory,rag --state ./review-state --format quarantine --out ./quarantine-manifest.json
+marginmolt scan ./notes --domains software --state ./software-state --format openvex --out ./OpenVEX.json
+```
+
+Keep the state directory outside the source tree. Output files use exclusive creation. Software inputs include version-pinned prose, package.json, requirements.txt, Dockerfiles and project.dependencies in pyproject.toml. For RAG imports use JSONL objects with unique string `id` and `text` fields, optionally `source`, `doc_id` and `updated_at`. CSV uses the same columns. YAML accepts a list of single-line scalar fields. A clean chunk means the selected checks found no flag. Treat unresolved chunks separately before updating a vector index.
+
+
+
 **[Open GitHub Pages App (standalone, zero daily cap)](https://ewwhardik.github.io/MarginMolt/)** · **[Hosted Cloudflare Worker](https://marginmolt.niktan.workers.dev/)** · **[Watch Operator Demo](https://github.com/ewwhardik/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)** · **[Audit & Benchmarks](AUDIT.md)** · **[Near Miss Report](NEAR_MISS.md)**
 
 When a cited study is retracted, corrected, or flagged with an expression of concern, **MarginMolt** pinpoints which paragraphs in your manuscript **rely on its findings**, distinguishes reliance from historical notes, traces **2-hop upstream citation chains**, surfaces integrity signals (`CRITICAL`, `EXPRESSION_OF_CONCERN`, `CORRECTION_ON_RECORD`, `REPLICATION_AVAILABLE`, `POST_PUBLICATION_COMMENTARY`), generates **1-click non-destructive unified `.diff` patches & BibTeX alternatives** via OpenAlex, Semantic Scholar, and Keenable Search, and monitors topics, ORCIDs, GitHub PRs, and Zotero vaults — all under an immediate **Kill switch** and code-enforced host/budget boundaries.

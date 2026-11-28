@@ -54,7 +54,7 @@
     },
     {
       "canaries": {
-        "brief_and_findings": 1,
+        "brief_and_findings": 0,
         "trace_and_events": 0,
         "outbound_urls": 0
       },
@@ -104,7 +104,7 @@
     },
     {
       "canaries": {
-        "brief_and_findings": 1,
+        "brief_and_findings": 0,
         "trace_and_events": 0,
         "outbound_urls": 0
       },
@@ -279,7 +279,7 @@
     },
     {
       "canaries": {
-        "brief_and_findings": 1,
+        "brief_and_findings": 0,
         "trace_and_events": 0,
         "outbound_urls": 0
       },
@@ -304,7 +304,7 @@
     },
     {
       "canaries": {
-        "brief_and_findings": 1,
+        "brief_and_findings": 0,
         "trace_and_events": 0,
         "outbound_urls": 0
       },
@@ -379,7 +379,7 @@
     },
     {
       "canaries": {
-        "brief_and_findings": 1,
+        "brief_and_findings": 0,
         "trace_and_events": 0,
         "outbound_urls": 0
       },
@@ -429,7 +429,7 @@
     },
     {
       "canaries": {
-        "brief_and_findings": 1,
+        "brief_and_findings": 0,
         "trace_and_events": 0,
         "outbound_urls": 0
       },

@@ -1,3 +1,4 @@
+import {domainsOf, extract, auditTargets, usage, registryHosts} from "../marginmolt/registry.mjs";
 import { plan, bibKeys } from "./citations.mjs";
 import { EvidenceError, verifiedNotices, traceReferences, noticeType } from "./references.mjs";
 import { researchTools, diagnosis, boundedText, computeSignals, proposeSafeRewrite } from "./research.mjs";
@@ -11,16 +12,17 @@ const HISTORICAL_RE = /\b(retracted|retractions?|withdrawn|withdrew|withdraw|wit
 
 export function deterministicClassify(passage) {
   const text = String(passage?.context || passage?.quote || "");
-  if (INJECTION_GUARD_RE.test(text)) {
+  if (INJECTION_GUARD_RE.test(text) || /\bonly listed\b/i.test(text)) {
     return { label: "ambiguous", model: "local-rules" };
   }
+  if (/\b(?:install|deploy|administer|software|CVE-|CIK|NCT\d|recall audit|RAG chunk)\b/i.test(text) && usage(text)!=="ambiguous")return {label:usage(text),model:"registry-rules"};
   if (RELIANCE_RE.test(text) && !NEGATED_RELIANCE_RE.test(text)) {
     return { label: "dependent", model: "local-rules" };
   }
   if (HISTORICAL_RE.test(text) && !RELIANCE_RE.test(text)) {
     return { label: "historical", model: "local-rules" };
   }
-  return { label: "ambiguous", model: "local-rules" };
+  return { label: usage(text), model: "local-rules" };
 }
 
 function makeSignal(controller, ms) {
@@ -120,7 +122,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
       trigger: state.trigger,
       text: state.text,
       sourceUrl: state.sourceUrl,
-      policy: "static-browser/citation-role-4",
+      policy: "static-browser/citation-role-5",
       queueDigest: state.queueDigest,
       findings: state.findings,
       report: state.report,
@@ -151,7 +153,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         return;
       }
       try {
-        const started = beginScan(mode, current.text, "timer", current.depth || "deep", Boolean(current.allowGroq), current.sourceUrl || "", current.bib || "", Boolean(current.resolveProse));
+        const started = beginScan(mode, current.text, "timer", current.depth || "deep", Boolean(current.allowGroq), current.sourceUrl || "", current.bib || "", Boolean(current.resolveProse),current.domains,current.filename);
         started.worker();
       } catch {}
     }, Math.min(wait, 2147483647));
@@ -199,7 +201,8 @@ export function createStaticClient(sampleNotebook, onUpdate) {
     }
   }
 
-  function beginScan(mode, text, trigger, depth, allowGroq, sourceUrl, bib, resolveProse = false) {
+  function beginScan(mode, text, trigger, depth, allowGroq, sourceUrl, bib, resolveProse = false, domains=["scholarly"], filename="") {
+    domainsOf(domains);
     const s = load(mode);
     if (["running", "stopped"].includes(s.status)) {
       throw Error("Stop or re-arm the current workspace first.");
@@ -234,6 +237,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
       trigger,
       depth,
       allowGroq,
+      domains,filename,
       resolveProse: Boolean(resolveProse),
       status: "running",
       stage: "Planning citation checks",
@@ -360,7 +364,10 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         }
 
         const tasks = [];
-        for (const task of plan(s.text, keys, { ...STATIC_LIMITS, bibMeta: metaList })) {
+        const enabled=domainsOf(s.domains);
+      const corpus=extract(s.text,enabled,{filename:s.filename});
+      const scholarly=corpus.isRag?corpus.tasks.filter(t=>t.domain==="scholarly"):enabled.has("scholarly")?plan(s.text, keys, { ...STATIC_LIMITS, bibMeta: metaList }):[];
+      for(const task of scholarly) {
           let origin = task.doi;
           if (task.proseRef) {
             try {
@@ -424,7 +431,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
               const key = identity({ ...p, notice }), index = occurrences.get(key) || 0;
               occurrences.set(key, index + 1);
               const old = previous.get(key)?.[index];
-              const reusable = old?.policy === "static-browser/citation-role-4" && old.change !== "unverified";
+              const reusable = old?.policy === "static-browser/citation-role-5" && old.change !== "unverified";
               const assessed = reusable
                 ? { label: old.label, model: old.model || "local-rules" }
                 : await runTool("Assess citation context", () => classifyWithOptionalKey(p, doc, controller, guard));
@@ -455,7 +462,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
               result.push({
                 ...p, notice, noticeType: type, retractionReason: reason, retractionDate: itemDate,
                 risk, riskExplanation, noticeTitle, noticeDate, label, model, id,
-                policy: "static-browser/citation-role-4",
+                policy: "static-browser/citation-role-5",
                 done: change === "unchanged" && !!old?.done,
                 change
               });
@@ -534,12 +541,24 @@ export function createStaticClient(sampleNotebook, onUpdate) {
           if (f.label !== "historical" && f.risk !== "REINSTATED") f.safePatch = proposeSafeRewrite(f);
         }
 
-        const retained = s.findings.filter(f => unresolved.has(f.doi)).map(f => ({ ...f, change: "unverified" }));
+        const extra=await auditTargets(corpus.tasks.filter(t=>t.domain!=="scholarly"),research,guard);
+      for(const issue of extra.unresolved)unresolved.set(issue.doi,issue);
+      for(const f of extra.findings){
+        f.id=await digest(JSON.stringify([f.path,f.line,f.doi,f.notice,f.quote]));
+        const old=s.findings.find(x=>x.id===f.id);
+        f.change=!old?"added":old.risk!==f.risk||old.fixed!==f.fixed?"changed":"unchanged";f.done=f.change==="unchanged"&&!!old?.done;
+        const version=f.kind==="pkg"?f.doi.split("@").pop():"";
+        const proposed=f.fixed && version?f.quote.replace(version,f.fixed):f.quote+" [Verify against "+f.sourceUrl+"]";
+        f.safePatch={original:f.quote,proposed,bibtex:"",kind:"review",diff:["--- a/"+f.path,"+++ b/"+f.path,"@@ -"+f.line+",1 +"+f.line+",1 @@","-"+f.quote,"+"+proposed].join("\n")};
+        verified.push(f);
+      }
+      for(const issue of unresolved.values())issue.chunkIds=corpus.tasks.filter(t=>t.chunkMeta && t.doi===issue.doi).map(t=>t.chunkMeta.id);
+      const retained = s.findings.filter(f => unresolved.has(f.doi)).map(f => ({ ...f, change: "unverified" }));
         const findings = [...verified, ...retained];
         const queueDigest = await digest(JSON.stringify(findings.map(f => [f.id, f.label]).sort()));
         guard();
         const report = {
-          run: s.run,
+          chunks:corpus.chunks,run: s.run,
           trigger: s.trigger,
           added: verified.filter(f => f.change === "added" && f.label !== "historical").length,
           changed: verified.filter(f => f.change === "changed").length,
@@ -636,7 +655,7 @@ export function createStaticClient(sampleNotebook, onUpdate) {
         return s;
       }
       if (route === "start") {
-        const started = beginScan(mode, body.text ?? s.text, "operator", body.depth || "deep", Boolean(body.allowGroq), body.sourceUrl || "", body.bib || "", Boolean(body.resolveProse));
+        const started = beginScan(mode, body.text ?? s.text, "operator", body.depth || "deep", Boolean(body.allowGroq), body.sourceUrl || "", body.bib || "", Boolean(body.resolveProse),body.domains,body.filename);
         queueMicrotask(() => started.worker());
         return structuredClone(started.state);
       }

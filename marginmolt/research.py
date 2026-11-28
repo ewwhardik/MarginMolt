@@ -58,6 +58,8 @@ def _stem_terms(text):
     return out
 
 
+HOSTS.update({"api.osv.dev","cveawg.mitre.org","pypi.org","registry.npmjs.org","api.fda.gov","clinicaltrials.gov","data.sec.gov","www.federalregister.gov","archive.org"})
+
 class Investigation:
     def __init__(self, source, checkpoint):
         self.source=source
@@ -77,6 +79,7 @@ class Investigation:
         self.remaining-=1
         started=time.monotonic()
         headers={"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"}
+        if target.hostname=="data.sec.gov" and os.getenv("SEC_CONTACT"):headers["User-Agent"]="MarginMolt/1.0 ("+os.environ["SEC_CONTACT"]+")"
         if target.hostname=="api.semanticscholar.org" and os.getenv("SEMANTIC_SCHOLAR_API_KEY"):
             headers["x-api-key"]=os.getenv("SEMANTIC_SCHOLAR_API_KEY")
         if target.hostname=="api.openalex.org" and os.getenv("OPENALEX_MAILTO"):
@@ -86,7 +89,7 @@ class Investigation:
             data=bytearray()
             for part in response.iter_content(16384):
                 self.checkpoint()
-                if len(data)+len(part)>320000 or time.monotonic()-started>12:return {}
+                if len(data)+len(part)>1500000 or time.monotonic()-started>12:return {}
                 data.extend(part)
         self.cache[key]=json.loads(data)
         return self.cache[key]
@@ -108,7 +111,7 @@ class Investigation:
             data=bytearray()
             for part in response.iter_content(16384):
                 self.checkpoint()
-                if len(data)+len(part)>320000 or time.monotonic()-started>12:return {}
+                if len(data)+len(part)>1500000 or time.monotonic()-started>12:return {}
                 data.extend(part)
         self.cache[key]=json.loads(data)
         return self.cache[key]

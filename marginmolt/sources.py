@@ -37,6 +37,16 @@ class Passage:
     mixed: bool = False
     context: str = ""
     inferred_from: str = ""
+    domain: str = "scholarly"
+    chunkMeta: dict | None = None
+
+    @property
+    def targetId(self):
+        return self.doi
+
+    @property
+    def kind(self):
+        return self.doi.partition(":")[0] if ":" in self.doi else "doi"
 
 
 def notebook_files(folder, pattern):

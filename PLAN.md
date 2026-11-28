@@ -18,3 +18,6 @@ When a paper is retracted, corrected, or flagged with an expression of concern, 
 - `crossref/retraction-watch-data` (CC0), Crossref REST API, OpenAlex, Semantic Scholar, Europe PMC, DataCite, Keenable AI.
 - `markdown-it-py` (MIT), `bibtexparser==1.4.4` (BSD/LGPLv3), `onnxruntime` (MIT), `tokenizers` (Apache-2.0), `filelock` (Unlicense), `requests` (Apache-2.0).
 - Local model weights fetched on demand from `Xenova/mobilebert-uncased-mnli` (`typeform/mobilebert-uncased-mnli`). Project code licensed under MIT.
+
+
+The registry expansion adds OSV, the CVE List, PyPI, npm, openFDA, ClinicalTrials.gov, EDGAR, Federal Register and Wayback lookups to explicit domain profiles. Source identities and provider facts are separate from passage-use labels. OpenVEX and RAG exports are review artifacts. Runtime requirements are Node 22 and the existing Python dependencies. The optional eyecite parser uses the BSD-2-Clause license.

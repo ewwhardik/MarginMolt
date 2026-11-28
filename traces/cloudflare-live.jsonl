@@ -1,0 +1,12 @@
+{"time": 1795854937.382172, "run": "082183fa3e224f00806ba183c5a9e87d", "event": "started", "source": "crossref", "reader": "CloudReader"}
+{"time": 1795854938.6134002, "run": "082183fa3e224f00806ba183c5a9e87d", "event": "checked_doi", "doi": "10.1126/science.1256151", "notices": ["10.1126/science.aac6638"]}
+{"time": 1795854939.3389106, "run": "082183fa3e224f00806ba183c5a9e87d", "event": "assessed", "path": "fieldwork.md", "line": 3, "label": "dependent", "scores": {}}
+{"time": 1795854940.46752, "run": "082183fa3e224f00806ba183c5a9e87d", "event": "assessed", "path": "history.md", "line": 3, "label": "historical", "scores": {}}
+{"time": 1795854941.0967975, "run": "082183fa3e224f00806ba183c5a9e87d", "event": "assessed", "path": "summary.md", "line": 3, "label": "dependent", "scores": {}}
+{"time": 1795854941.1185806, "run": "082183fa3e224f00806ba183c5a9e87d", "event": "committed", "updated": 3, "retired": 0, "tasks": 2}
+{"time": 1795854941.8154695, "run": "9dff2ecd5281472d8415226f208a93d3", "event": "started", "source": "crossref", "reader": "CloudReader"}
+{"time": 1795854943.02767, "run": "9dff2ecd5281472d8415226f208a93d3", "event": "checked_doi", "doi": "10.1126/science.1256151", "notices": ["10.1126/science.aac6638"]}
+{"time": 1795854943.9802456, "run": "9dff2ecd5281472d8415226f208a93d3", "event": "assessed", "path": "fieldwork.md", "line": 3, "label": "dependent", "scores": {}}
+{"time": 1795854944.674305, "run": "9dff2ecd5281472d8415226f208a93d3", "event": "assessed", "path": "history.md", "line": 3, "label": "historical", "scores": {}}
+{"time": 1795854945.5620682, "run": "9dff2ecd5281472d8415226f208a93d3", "event": "assessed", "path": "summary.md", "line": 3, "label": "dependent", "scores": {}}
+{"time": 1795854945.5647752, "run": "9dff2ecd5281472d8415226f208a93d3", "event": "committed", "updated": 0, "retired": 0, "tasks": 2}

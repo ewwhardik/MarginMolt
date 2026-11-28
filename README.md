@@ -29,6 +29,8 @@ marginmolt review
 
 ## Leave it running
 
+On the configured Windows development machine, run `./scripts/run-cloud.ps1` from the repository to use the current user's encrypted credential and display the resulting queue. The [live cloud trace](traces/cloudflare-live.jsonl) shows the initial scan and a replay.
+
 ```sh
 marginmolt watch examples/notebook --interval 3600
 ```

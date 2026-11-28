@@ -1,0 +1,73 @@
+"""Pinned, local natural-language inference. The model has no tools."""
+import hashlib
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import numpy as np
+import onnxruntime as ort
+import requests
+from filelock import FileLock
+from tokenizers import Tokenizer
+
+REV = "8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee"
+FILES = {
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "onnx/model_quantized.onnx": "1dc36bc1f41b1d1da9e8f28f69f8dc6fa316410b2cde057756ddfb7083a48021",
+}
+PROMPTS = {
+    "dependent": "The author uses the study's results as evidence for a claim.",
+    "historical": "The author discusses the fact that the paper was retracted.",
+}
+
+
+def model_files():
+    root = Path(os.getenv("LOCALAPPDATA") or Path.home() / ".cache") / "MarginMolt" / REV
+    root.mkdir(parents=True, exist_ok=True)
+    with FileLock(root / "download.lock", timeout=120):
+        for remote, digest in FILES.items():
+            path = root / Path(remote).name
+            if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+                continue
+            with NamedTemporaryFile(dir=root, delete=False) as tmp:
+                temp = Path(tmp.name)
+            try:
+                url = f"https://huggingface.co/Xenova/mobilebert-uncased-mnli/resolve/{REV}/{remote}"
+                with requests.get(url, stream=True, timeout=30) as response, temp.open("wb") as output:
+                    response.raise_for_status()
+                    for chunk in response.iter_content(65536):
+                        output.write(chunk)
+                if hashlib.sha256(temp.read_bytes()).hexdigest() != digest:
+                    raise ValueError("Model asset checksum mismatch")
+                os.replace(temp, path)
+            finally:
+                temp.unlink(missing_ok=True)
+    return root
+
+
+class Reader:
+    def __init__(self):
+        root = model_files()
+        self.tokenizer = Tokenizer.from_file(str(root / "tokenizer.json"))
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        self.session = ort.InferenceSession(str(root / "model_quantized.onnx"), options,
+                                            providers=["CPUExecutionProvider"])
+
+    def assess(self, text):
+        scores = {}
+        for label, hypothesis in PROMPTS.items():
+            enc = self.tokenizer.encode(text, hypothesis)
+            if len(enc.ids) > 512:
+                return "ambiguous", {}
+            arrays = {"input_ids": enc.ids, "attention_mask": enc.attention_mask,
+                      "token_type_ids": enc.type_ids}
+            feed = {item.name: np.array([arrays[item.name]], dtype=np.int64)
+                    for item in self.session.get_inputs()}
+            logits = self.session.run(None, feed)[0][0]
+            probs = np.exp(logits - logits.max())
+            scores[label] = round(float(probs[0] / probs.sum()), 4)
+        best = max(scores, key=scores.get)
+        if scores[best] < 0.65 or abs(scores["dependent"] - scores["historical"]) < 0.25:
+            best = "ambiguous"
+        return best, scores

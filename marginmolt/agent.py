@@ -1,0 +1,98 @@
+import hashlib
+import json
+import sqlite3
+import time
+from contextlib import closing
+from pathlib import Path
+from uuid import uuid4
+
+from filelock import FileLock
+
+from .model import Reader
+from .sources import Crossref, passages
+
+
+def stop_check(state):
+    if (state / "STOP").exists():
+        raise InterruptedError("STOP present")
+
+
+def trace(state, run, event, **fields):
+    record = dict(time=time.time(), run=run, event=event, **fields)
+    line = json.dumps(record, ensure_ascii=True)
+    with (state / "trace.jsonl").open("a", encoding="utf-8") as log:
+        log.write(line + "\n")
+    print(line, flush=True)
+
+
+def scan(folder, state, snapshot=None, reader_factory=Reader):
+    folder, state = folder.resolve(), state.resolve()
+    if not folder.is_dir() or state == folder or folder in state.parents:
+        raise ValueError("Choose a notebook directory and a separate state directory outside it")
+    state.mkdir(parents=True, exist_ok=True)
+    with FileLock(state / "run.lock", timeout=0):
+        run = uuid4().hex
+        trace(state, run, "started", source="snapshot" if snapshot else "crossref")
+        try:
+            stop_check(state)
+            return _scan(folder, state, snapshot, reader_factory, run)
+        except Exception as err:
+            trace(state, run, "stopped", reason=str(err))
+            raise
+
+
+def _scan(folder, state, snapshot, reader_factory, run):
+    source = Crossref(snapshot)
+    findings = {}
+    reader = None
+    decisions = {}
+    try:
+        for p in passages(folder):
+            stop_check(state)
+            if p.doi not in decisions:
+                if len(decisions) >= 100:
+                    raise ValueError("One notebook run supports up to 100 distinct DOIs")
+                decisions[p.doi] = list(source.notices(p.doi))
+                trace(state, run, "checked_doi", doi=p.doi, notices=decisions[p.doi])
+            for notice in decisions[p.doi]:
+                if reader is None:
+                    reader = reader_factory()
+                label, scores = reader.assess(p.text)
+                key = json.dumps([p.path, p.line, p.doi, notice])
+                findings[key] = json.dumps(dict(path=p.path, line=p.line, doi=p.doi, notice=notice,
+                                                  quote=p.text, label=label, scores=scores), sort_keys=True)
+                trace(state, run, "assessed", path=p.path, line=p.line, label=label, scores=scores)
+    finally:
+        source.session.close()
+    with closing(sqlite3.connect(state / "review.sqlite3")) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS notebook (path TEXT PRIMARY KEY)")
+        previous = db.execute("SELECT path FROM notebook").fetchone()
+        if previous and previous[0] != str(folder):
+            raise ValueError("State belongs to another notebook")
+        db.execute("INSERT OR IGNORE INTO notebook VALUES (?)", (str(folder),))
+        db.execute("CREATE TABLE IF NOT EXISTS findings (id TEXT PRIMARY KEY, finding TEXT)")
+        old = dict(db.execute("SELECT id, finding FROM findings"))
+        changes = [(key, val) for key, val in findings.items() if old.get(key) != val]
+        retired = old.keys() - findings.keys()
+        stop_check(state)
+        db.executemany("INSERT OR REPLACE INTO findings VALUES (?,?)", changes)
+        db.executemany("DELETE FROM findings WHERE id=?", [(key,) for key in retired])
+        stop_check(state)
+    result = dict(updated=len(changes), retired=len(retired), tasks=sum(
+        json.loads(v)["label"] != "historical" for v in findings.values()))
+    trace(state, run, "committed", **result)
+    return result
+
+
+def reading_copy(state):
+    db_path = state.resolve() / "review.sqlite3"
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+        items = [json.loads(row[0]) for row in db.execute("SELECT finding FROM findings")]
+    lines = ["# MarginMolt review", ""]
+    for item in sorted(items, key=lambda it: (it["path"], it["line"], it["doi"])):
+        label = item["label"]
+        action = "Historical mention" if label == "historical" else f"[ ] Review ({label})"
+        lines.extend([f'{action} | {item["path"]}:{item["line"]}', item["quote"],
+                      f'Paper: https://doi.org/{item["doi"]}',
+                      f'Retraction: https://doi.org/{item["notice"]}', ""])
+    return "\n".join(lines)

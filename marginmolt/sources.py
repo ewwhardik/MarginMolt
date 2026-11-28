@@ -127,7 +127,7 @@ class Crossref:
         self.records = json.loads(Path(snapshot).read_text(encoding="utf-8")) if snapshot else None
         self.cache = {}
         self.session = requests.Session()
-        self.session.headers["User-Agent"] = "MarginMolt/0.1 (https://github.com/adimataprabhata/MarginMolt)"
+        self.session.headers["User-Agent"] = "MarginMolt/0.1 (https://github.com/ewwhardik/MarginMolt)"
         self.session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, backoff_factor=0.3,
             status_forcelist=(429, 502, 503, 504), respect_retry_after_header=False)))
 

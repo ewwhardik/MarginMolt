@@ -163,7 +163,7 @@ export class Workspace {
   async paper(epoch,doi) {
     return this.tool(epoch,"Read Crossref · "+doi,async()=>{
       const response=await fetch("https://api.crossref.org/works/"+encodeURIComponent(doi),{
-        redirect:"manual",headers:{"User-Agent":"MarginMolt/1.0 (https://github.com/adimataprabhata/MarginMolt)"},
+        redirect:"manual",headers:{"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"},
         signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(12000)])});
       if(response.status===404) return null;
       if(!response.ok) throw Error("Crossref returned HTTP "+response.status);

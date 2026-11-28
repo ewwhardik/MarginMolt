@@ -31,7 +31,7 @@ export function researchTools(workspace,epoch,read){
     if(target.protocol!=="https:"||target.port||target.username||target.password||!hosts.has(target.hostname))throw Error("Invalid research destination.");
     if(--remaining<0)throw new EvidenceError("Research call budget exhausted.");
     const text=await workspace.tool(epoch,"Read "+target.hostname,async()=>{
-      const headers={"User-Agent":"MarginMolt/1.0 (https://github.com/adimataprabhata/MarginMolt)"};
+      const headers={"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"};
       if(target.hostname==="api.semanticscholar.org" && workspace.env.SEMANTIC_SCHOLAR_API_KEY)headers["x-api-key"]=workspace.env.SEMANTIC_SCHOLAR_API_KEY;
       const response=await fetch(target,{headers,redirect:"manual",signal:AbortSignal.any([workspace.controller.signal,AbortSignal.timeout(9000)])});
       if(response.status===404)return null;

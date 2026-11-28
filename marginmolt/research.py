@@ -55,7 +55,7 @@ class Investigation:
         if self.source.records is not None or self.remaining<=0:return {}
         self.remaining-=1
         started=time.monotonic()
-        headers={"User-Agent":"MarginMolt/1.0 (https://github.com/adimataprabhata/MarginMolt)"}
+        headers={"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"}
         if target.hostname=="api.semanticscholar.org" and os.getenv("SEMANTIC_SCHOLAR_API_KEY"):
             headers["x-api-key"]=os.getenv("SEMANTIC_SCHOLAR_API_KEY")
         if target.hostname=="api.openalex.org" and os.getenv("OPENALEX_MAILTO"):

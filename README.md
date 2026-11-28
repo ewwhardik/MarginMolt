@@ -1,6 +1,6 @@
 # MarginMolt
 
-[Open the live citation observatory](https://marginmolt.niktan.workers.dev/) · [Watch the operator demo](https://github.com/adimataprabhata/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)
+[Open the live citation observatory](https://marginmolt.niktan.workers.dev/) · [Watch the operator demo](https://github.com/ewwhardik/MarginMolt/raw/refs/heads/main/traces/operator-demo.mp4)
 
 [Model evaluation, researcher-role walkthrough and operational audit](AUDIT.md)
 

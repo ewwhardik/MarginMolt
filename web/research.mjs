@@ -48,10 +48,15 @@ export function researchTools(workspace,epoch,read){
     if(--remaining<0)throw new EvidenceError("Research call budget exhausted.");
     const text=await workspace.tool(epoch,"Read "+target.hostname,async()=>{
       const headers=typeof window==="undefined"?{"User-Agent":"MarginMolt/1.0 (https://github.com/ewwhardik/MarginMolt)"}:{};
-      if(target.hostname==="data.sec.gov" && workspace.env.SEC_CONTACT)headers["User-Agent"]="MarginMolt/1.0 ("+workspace.env.SEC_CONTACT+")";
+      if(target.hostname==="data.sec.gov" && typeof window==="undefined")headers["User-Agent"]="MarginMolt/1.0 ("+(workspace.env.SEC_CONTACT||"audit@marginmolt.dev")+")";
       if(target.hostname==="api.semanticscholar.org" && workspace.env.SEMANTIC_SCHOLAR_API_KEY)headers["x-api-key"]=workspace.env.SEMANTIC_SCHOLAR_API_KEY;
       const sig=typeof AbortSignal.any==="function"?AbortSignal.any([workspace.controller.signal,AbortSignal.timeout(9000)]):workspace.controller.signal;
-      const response=await fetch(target,{headers,redirect:"manual",signal:sig});
+      let response;
+      try{response=await fetch(target,{headers,redirect:"manual",signal:sig});}
+      catch(err){
+        if(typeof window!=="undefined" && target.hostname==="data.sec.gov")throw new EvidenceError("SEC EDGAR requires server or CLI execution (browser cannot set SEC User-Agent header).");
+        throw err;
+      }
       if(response.status===404)return null;
       if(!response.ok)throw new EvidenceError("Research provider returned HTTP "+response.status);
       return boundedText(response,limit);

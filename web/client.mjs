@@ -543,8 +543,12 @@ export function createStaticClient(sampleNotebook, onUpdate) {
 
         const extra=await auditTargets(corpus.tasks.filter(t=>t.domain!=="scholarly"),research,guard);
       for(const issue of extra.unresolved)unresolved.set(issue.doi,issue);
+      const extraOcc=new Map();
       for(const f of extra.findings){
-        f.id=await digest(JSON.stringify([f.path,f.line,f.doi,f.notice,f.quote]));
+        const k=JSON.stringify([f.path,f.doi,f.notice,f.quote.replace(/\s+/g," ").trim()]);
+        const idx=extraOcc.get(k)||0;
+        extraOcc.set(k,idx+1);
+        f.id=await digest(JSON.stringify([k,idx]));
         const old=s.findings.find(x=>x.id===f.id);
         f.change=!old?"added":old.risk!==f.risk||old.fixed!==f.fixed?"changed":"unchanged";f.done=f.change==="unchanged"&&!!old?.done;
 

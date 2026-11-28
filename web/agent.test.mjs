@@ -795,3 +795,38 @@ test("version suggestions edit only the audited package and preserve ranges", as
   assert.equal(registryPatch({...f,chunkMeta:{id:"sdk"}}).diff,"");
   assert.equal(registryPatch({...f,quote:'"other": "1.0.0"'}).diff,"");
 });
+
+test('non-scholarly review state survives line shifts and SEC EDGAR sends contact User-Agent by default',async t=>{
+  const ctx=context(),w=actor(ctx);
+  let secUserAgent='';
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    const u=new URL(url);
+    if(u.hostname==='api.osv.dev'&&u.pathname.endsWith('/querybatch')){
+      const body=JSON.parse(init.body);
+      if(body.queries.some(q=>q.version==='4.17.21'))return Response.json({results:[{}]});
+      return Response.json({results:[{vulns:[{id:'GHSA-fixture'}]}]});
+    }
+    if(u.hostname==='api.osv.dev'&&u.pathname.includes('/vulns/')){
+      return Response.json({id:'GHSA-fixture',summary:'Prototype pollution',database_specific:{severity:'HIGH'},affected:[{package:{name:'lodash',ecosystem:'npm'},ranges:[{events:[{fixed:'4.17.21'}]}]}]});
+    }
+    if(u.hostname==='registry.npmjs.org')return Response.json({version:u.pathname.endsWith('/4.17.21')?'4.17.21':'4.17.15'});
+    if(u.hostname==='data.sec.gov'){
+      secUserAgent=init.headers?.['User-Agent']||'';
+      return Response.json({cik:'0000320193',filings:{recent:{form:['8-K'],items:['4.02'],accessionNumber:['0000320193-26-000001'],filingDate:['2026-01-10']}}});
+    }
+    throw new Error('Unexpected '+u.toString());
+  });
+  await command(w,'start',{text:'Production uses lodash@4.17.15.',domains:['software']});await w.alarm();
+  let s=await state(w);
+  assert.equal(s.findings.length,1);
+  await command(w,'review',{id:s.findings[0].id,done:true});
+  await command(w,'start',{text:'# Updated Header\n\n\nProduction uses lodash@4.17.15.',domains:['software']});await w.alarm();
+  s=await state(w);
+  assert.equal(s.findings.length,1);
+  assert.equal(s.findings[0].done,true);
+  await command(w,'start',{text:'Our memo builds on CIK:320193.',domains:['regulatory']});await w.alarm();
+  s=await state(w);
+  assert.ok(secUserAgent.includes('@'),secUserAgent);
+  assert.equal(s.findings.length,1);
+  assert.equal(s.findings[0].noticeType,'SEC 8-K 4.02');
+});

@@ -82,7 +82,11 @@ def _scan(folder, state, snapshot, reader_factory, run, deep, resolve_prose=Fals
     if folder and set(domains)-{"scholarly"}:
         extra=tool("Audit registry targets",lambda:scan_domains(folder,domains,research))
         for row in extra["findings"]:
-            key=json.dumps([row["path"],row["line"],row["doi"],row["notice"]])
+            norm_text=re.sub(r"\s+"," ",row.get("quote","")).strip()
+            occ_base=(row["path"],row["doi"],row["notice"],norm_text)
+            occ_idx=occ_counts.get(occ_base,0)
+            occ_counts[occ_base]=occ_idx+1
+            key=json.dumps([row["path"],row["doi"],row["notice"],norm_text,occ_idx])
             findings[key]=json.dumps(row,sort_keys=True)
         unresolved.update(row["doi"] for row in extra["unresolved"])
     def resolved_passages():

@@ -12,7 +12,11 @@ from .sources import Crossref, DOI, EvidenceError, Passage, identifier
 TOOLS = {
     "scan_notebook": {
         "description": "Scan the configured notebook and commit a verified review.",
-        "schema": {"type": "object", "properties": {"deep": {"type": "boolean"}, "resolve_prose": {"type": "boolean"}}, "additionalProperties": False},
+        "schema": {"type": "object", "properties": {
+            "deep": {"type": "boolean"},
+            "resolve_prose": {"type": "boolean"},
+            "domains": {"type": "array", "items": {"type": "string", "enum": ["scholarly", "software", "clinical", "regulatory", "rag"]}},
+        }, "additionalProperties": False},
     },
     "trace_citation_chain": {
         "description": "Investigate bibliography chains for the configured notebook or a single DOI.",
@@ -77,7 +81,8 @@ def _run_tool(name, arguments, args):
         return ws
 
     if name == "scan_notebook":
-        scan(args.notebook, args.state, args.snapshot, deep=bool(arguments.get("deep", False)), resolve_prose=bool(arguments.get("resolve_prose", False)))
+        domains = tuple(arguments.get("domains") or ("scholarly",))
+        scan(args.notebook, args.state, args.snapshot, deep=bool(arguments.get("deep", False)), resolve_prose=bool(arguments.get("resolve_prose", False)), domains=domains)
         return audit(args.state)["workspace"]
 
     if name == "trace_citation_chain":

@@ -759,7 +759,7 @@ body:not([data-view=workspace]) .guide{display:none}
         <div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div>
         <div class="telemetry-row">
           <div class="tel-pills" id="doi-telemetry"><span class="tel-pill" id="tel-dois">0 / 6 DOIs</span><span class="tel-pill" id="tel-ctx">0 / 12 contexts</span><span class="tel-pill" id="tel-bib" hidden>0 .bib keys</span><span class="tel-pill" id="tel-special" hidden></span></div>
-          <span class="meta">Markdown up to 24k chars · Drag &amp; drop supported</span>
+          <span class="meta" id="limit-hint">Markdown / JSONL up to 24k chars · Drag &amp; drop supported</span>
         </div>
         <div class="detected-row" id="detected-row" hidden><span class="det-label">Parsed targets</span><div id="detected-chips" class="tel-pills"></div></div>
         <small id="editor-validation" class="field-error" hidden></small>
@@ -1056,6 +1056,16 @@ function analyzeInputs(){
   });
   flush();
 
+  const extraTargets=new Set();
+  for(const m of text.matchAll(/\bCVE-(?:1999|20\d\d)-\d{4,7}\b|(?:^|[\s"'`\x28])(@?[a-z0-9][a-z0-9._/-]*(?:@|==)\d+(?:\.\d+){1,3})|\bNCT\d{8}\b|\[fda-(?:drug|device):[^\]]+\]|\bCIK[:\s]*\d{1,10}\b|\bFR Doc\.?\s*\d{4}-\d{3,6}\b/gi)){
+    extraTargets.add((m[1]||m[0]).trim());
+    if(/\b(?:CVE-|lodash|@|==)/i.test(m[0]))specials.add("Software");
+    else if(/\bNCT|\[fda-/i.test(m[0]))specials.add("Clinical");
+    else specials.add("Regulatory");
+  }
+  if(/^\s*\{[^\n]*"text"\s*:/.test(text)||/\.jsonl$|\.ya?ml$|\.csv$/i.test(inputFilename))specials.add("RAG corpus");
+  const allTargets=[...dois,...extraTargets];
+
   const maxChars=ui.staticMode?80000:24000, maxDois=ui.staticMode?32:6, maxCtx=ui.staticMode?48:12;
   const pct=Math.min(100,Math.round((text.length/maxChars)*100));
   el("budget-fill").style.width=pct+"%";
@@ -1063,17 +1073,17 @@ function analyzeInputs(){
   el("tel-dois").textContent=dois.size+" / "+maxDois+" DOIs";el("tel-dois").dataset.level=dois.size>maxDois?"over":"";
   el("tel-ctx").textContent=totalCtx+" / "+maxCtx+" contexts";el("tel-ctx").dataset.level=totalCtx>maxCtx?"over":"";
   el("tel-special").textContent=[...specials].join(" · ");el("tel-special").hidden=specials.size===0;
-  el("viz-passages").textContent=totalCtx+" ctx";
+  el("viz-passages").textContent=(totalCtx||extraTargets.size)+(totalCtx?" ctx":" refs");
 
-  el("detected-row").hidden=dois.size===0;
-  if(dois.size){
+  el("detected-row").hidden=allTargets.length===0;
+  if(allTargets.length){
     const df=document.createDocumentFragment();
-    for(const id of [...dois].slice(0,8)){
-      const btn=node("button",id,"det-chip");btn.type="button";btn.title="Jump to citation in editor";
+    for(const id of allTargets.slice(0,8)){
+      const btn=node("button",id,"det-chip");btn.type="button";btn.title="Jump to identifier in editor";
       btn.onclick=()=>{const idx=(el("editor").value||"").toLowerCase().indexOf(id.replace(/^(pmid|arxiv):/i,"").toLowerCase());if(idx>=0){el("editor").focus();el("editor").setSelectionRange(idx,idx+id.length);updateActiveLine();showToast("Highlighted "+id);}};
       df.append(btn);
     }
-    if(dois.size>8)df.append(node("span","+"+(dois.size-8)+" more","det-chip"));
+    if(allTargets.length>8)df.append(node("span","+"+(allTargets.length-8)+" more","det-chip"));
     el("detected-chips").replaceChildren(df);
   }
 
@@ -1290,6 +1300,7 @@ let inputFilename="";
 const allDomains=["scholarly","software","clinical","regulatory","rag"];
 const selectedDomains=()=>el("domain-profile").value==="all"?allDomains:[el("domain-profile").value];
 const examples={
+ all:"Our study relies on https://doi.org/10.1126/science.1256151.\n\nProduction uses lodash@4.17.15.\n\nProtocol uses NCT03515551.\n\nOur policy uses FR Doc. 2021-01766 as a governing rule.",
  software:"Production uses lodash@4.17.15.\n\nPost-mortem for CVE-2021-44228.",
  clinical:"Protocol uses NCT03515551.\n\nRecall audit [fda-drug: valsartan].",
  regulatory:"Our policy uses FR Doc. 2021-01766 as a governing rule.\n\nOur memo builds on CIK:320193. Verify its latest amended disclosures.",
@@ -1507,6 +1518,7 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  else el("usage").textContent=ui.staticMode?"Browser local rules (zero cost)":"Usage estimate pending";
  const receipt=s.receipt;el("receipt").hidden=!receipt||s.status!=="stopped";if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
  if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / "+(ui.staticMode?"80,000":"24,000")+" chars";
+ if(el("limit-hint"))el("limit-hint").textContent="Markdown / LaTeX / JSONL up to "+(ui.staticMode?"80k":"24k")+" chars · Drag & drop supported";
  el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
  const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,6))}
  const activeEv=events.filter(event=>event.run===s.run);
@@ -1596,8 +1608,8 @@ async function switchMode(sample){
 el("demo").onclick=async()=>{
  try{const state=await switchMode(true);getView("workspace",false);el("journey").scrollIntoView({block:"start"});
  if(state.status==="stopped"){error("Sample workspace stopped. Re-arm it to run the example again.");return;}
- setIntake("write");setScope("deep");el("allow-groq").checked=true;
- if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK,bib:"",depth:"deep",allowGroq:true});
+ el("domain-profile").value="scholarly";inputFilename="";setIntake("write");setScope("deep");el("allow-groq").checked=true;
+ if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK,domains:["scholarly"],filename:"",bib:"",depth:"deep",allowGroq:true});
  }catch(e){error(e.message)}
 };
 el("return-main").onclick=async()=>{try{await switchMode(false);getView("workspace",true)}catch(e){error(e.message)}};
@@ -1615,10 +1627,10 @@ el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
 el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / "+(ui.staticMode?"80,000":"24,000")+" chars";controls()};
 el("bib-editor").oninput=()=>{ui.bibDirty=true;ui.revision++;controls()};
 const MULTI_MD=`# Multi-Format Synthesis\n\nOur primary survey design relies on https://doi.org/10.1126/science.1256151.\n\nRelated clinical background appears in PMID: 25504724 and preprint [arXiv study](https://arxiv.org/abs/2401.00001). See also footnote [^note1].\n\n[^note1]: https://doi.org/10.1126/science.aad9713`;
-el("preset-multi").onclick=()=>{el("source-url").value="";el("editor").value=MULTI_MD;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Multi-format preset loaded.");showToast("Loaded multi-ID preset (DOI, PMID, arXiv, footnote)")};
-el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
-el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setIntake("write");setDocView("split");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX split view")};
-el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";setIntake("write");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
+el("preset-multi").onclick=()=>{el("domain-profile").value="scholarly";inputFilename="";el("source-url").value="";el("editor").value=MULTI_MD;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Multi-format preset loaded.");showToast("Loaded multi-ID preset (DOI, PMID, arXiv, footnote)")};
+el("preset-sample").onclick=()=>{el("domain-profile").value="scholarly";inputFilename="";el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
+el("preset-chain").onclick=()=>{el("domain-profile").value="scholarly";inputFilename="";el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setIntake("write");setDocView("split");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX split view")};
+el("preset-clear").onclick=()=>{inputFilename="";el("source-url").value="";el("editor").value="";el("bib-editor").value="";setIntake("write");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
 function decodePdfLiteral(raw){
   return raw.replace(/\\([nrtbf()\\]|[0-7]{1,3}|\r?\n)/g,(_,g)=>{
     if(g==="n")return "\n";if(g==="r")return "\r";if(g==="t")return "\t";if(g==="b")return "\b";if(g==="f")return "\f";

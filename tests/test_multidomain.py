@@ -109,3 +109,69 @@ class RegistryTests(unittest.TestCase):
         data = self.run_doc("Protocol uses FDA: Z-0001-2024", ["clinical"], "notes.md", io)
         self.assertEqual(data["findings"][0]["risk"], "CRITICAL")
         self.assertIn("/device/recall.json", io.get.call_args_list[0].args[0])
+
+    def test_line_shift_preserves_non_scholarly_review_sec_ua_mcp_domains_and_pr_audit(self):
+        from marginmolt.agent import scan
+        from marginmolt.operator import audit, mark
+        from marginmolt.mcp import _run_tool
+        from scripts.pr_audit import audit_diff
+
+        src = Crossref()
+        inv = Investigation(src, lambda: None)
+        seen_headers = {}
+
+        class _Resp:
+            status_code = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def iter_content(self, _): yield b'{"cik":"0000320193"}'
+
+        with patch.object(src.session, "get", side_effect=lambda *a, **kw: (seen_headers.update(kw.get("headers") or {}), _Resp())[1]):
+            inv.get("https://data.sec.gov/submissions/CIK0000320193.json")
+        self.assertIn("@", seen_headers.get("User-Agent", ""))
+        src.session.close()
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            notes, state = root / "notes", root / "state"
+            notes.mkdir()
+            (notes / "stack.md").write_text("Production uses lodash@4.17.15.\n", encoding="utf-8")
+            fixture = {
+                "chunks": [],
+                "unresolved": [],
+                "scholarly": [],
+                "findings": [{
+                    "domain": "software", "kind": "pkg", "targetId": "pkg:npm/lodash@4.17.15",
+                    "chunkMeta": None, "path": "stack.md", "line": 1, "doi": "pkg:npm/lodash@4.17.15",
+                    "notice": "GHSA-fixture", "noticeType": "OSV advisory", "risk": "CRITICAL",
+                    "reason": "Prototype pollution", "sourceUrl": "https://api.osv.dev/v1/vulns/GHSA-fixture",
+                    "quote": "Production uses lodash@4.17.15.", "label": "dependent", "fixed": "4.17.21",
+                }],
+            }
+            with patch("marginmolt.agent.scan_domains", return_value=fixture):
+                scan(notes, state, snapshot=Path(__file__).resolve().parents[1] / "examples/crossref.json", domains=("software",))
+                fid = audit(state)["workspace"]["findings"][0]["id"]
+                mark(state, fid, True)
+                fixture2 = {**fixture, "findings": [{**fixture["findings"][0], "line": 4}]}
+            with patch("marginmolt.agent.scan_domains", return_value=fixture2):
+                scan(notes, state, snapshot=Path(__file__).resolve().parents[1] / "examples/crossref.json", domains=("software",))
+                ws = audit(state)["workspace"]
+            self.assertEqual(len(ws["findings"]), 1)
+            self.assertTrue(ws["findings"][0]["done"])
+
+            with patch("marginmolt.mcp.scan") as mock_scan, patch("marginmolt.mcp.audit", return_value={"workspace": {"findings": []}}):
+                _run_tool("scan_notebook", {"domains": ["software"]}, SimpleNamespace(notebook=notes, state=state, snapshot=None))
+                self.assertEqual(mock_scan.call_args.kwargs["domains"], ("software",))
+
+        req_diff = "+++ b/requirements.txt\n@@ -1,0 +1,2 @@\n+# urllib3==1.26.5\n+urllib3==1.26.5\n"
+        with patch("marginmolt.domains.bridge", return_value={"findings": [{
+            "path": "1/requirements.txt", "line": 1, "kind": "pkg", "targetId": "pkg:pypi/urllib3@1.26.5",
+            "doi": "pkg:pypi/urllib3@1.26.5", "label": "dependent", "risk": "CRITICAL",
+            "noticeType": "OSV advisory", "sourceUrl": "https://api.osv.dev/v1/vulns/PYSEC-1",
+            "reason": "CRLF injection", "fixed": "2.0.7",
+            "safePatch": {"diff": "--- a/1/requirements.txt\n+++ b/1/requirements.txt\n@@ -1,1 +1,1 @@\n-urllib3==1.26.5\n+urllib3==2.0.7", "proposed": "urllib3==2.0.7"},
+        }], "unresolved": []}) as mock_bridge:
+            pr = audit_diff(req_diff, snapshot=Path(__file__).resolve().parents[1] / "examples/crossref.json")
+            self.assertEqual(len(pr["comments"]), 1)
+            self.assertIn("```suggestion\nurllib3==2.0.7\n```", pr["comments"][0]["body"])
+            self.assertEqual(mock_bridge.call_args.args[0]["documents"][1]["filename"], "1/requirements.txt")

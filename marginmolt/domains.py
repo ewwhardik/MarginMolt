@@ -10,8 +10,15 @@ from .sources import notebook_files
 PROFILES={"scholarly","software","clinical","regulatory","rag"}
 
 def bridge(job, investigation=None):
-    with subprocess.Popen(["node",str(Path(__file__).with_name("registry_cli.mjs"))],stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE,text=True,encoding="utf-8") as proc:
+    try:
+        proc_ctx = subprocess.Popen(
+            ["node", str(Path(__file__).with_name("registry_cli.mjs"))],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8",
+        )
+    except FileNotFoundError as exc:
+        raise ValueError("Node.js is required for multi-domain registry adapters") from exc
+    with proc_ctx as proc:
         try:
             proc.stdin.write(json.dumps(job)+"\n");proc.stdin.flush()
             for line in proc.stdout:
@@ -25,9 +32,11 @@ def bridge(job, investigation=None):
                 except (OSError,ValueError) as exc:
                     reply={"error":str(exc)[:180]}
                 proc.stdin.write(json.dumps(reply)+"\n");proc.stdin.flush()
-            raise ValueError("Registry process ended without a result")
+            detail = (proc.stderr.read() or "").strip()[:180]
+            raise ValueError(f"Registry process ended without a result{': ' + detail if detail else ''}")
         finally:
-            proc.stdin.close()
+            if proc.stdin and not proc.stdin.closed:
+                proc.stdin.close()
             if proc.poll() is None:proc.terminate()
 
 def scan_domains(folder, domains, investigation):
@@ -39,7 +48,7 @@ def scan_domains(folder, domains, investigation):
         get_citations=None
     for path in notebook_files(folder,"*"):
         suffix=path.suffix.lower()
-        if suffix not in {".md",".markdown",".tex",".jsonl",".csv",".yaml",".yml"} and path.name not in {"package.json","requirements.txt","pyproject.toml","Dockerfile"}:continue
+        if suffix not in {".md",".markdown",".txt",".tex",".jsonl",".csv",".yaml",".yml"} and path.name not in {"package.json","requirements.txt","pyproject.toml","Dockerfile"}:continue
         length=path.stat().st_size;size+=length
         if length>1000000 or size>10000000:raise ValueError("Registry input budget exceeded")
         text=path.read_text(encoding="utf-8-sig")

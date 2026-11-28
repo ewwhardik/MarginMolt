@@ -1,37 +1,37 @@
-﻿{
-  "total": 40,
+{
+  "total": 64,
   "static_rules": {
-    "correct": 40,
+    "correct": 64,
     "by_class": {
       "dependent": {
-        "total": 14,
-        "correct": 14
+        "total": 22,
+        "correct": 22
       },
       "historical": {
-        "total": 12,
-        "correct": 12
+        "total": 20,
+        "correct": 20
       },
       "ambiguous": {
-        "total": 14,
-        "correct": 14
+        "total": 22,
+        "correct": 22
       }
     },
     "errors": []
   },
   "local_mobilebert": {
-    "correct": 38,
+    "correct": 62,
     "by_class": {
       "dependent": {
-        "total": 14,
-        "correct": 12
+        "total": 22,
+        "correct": 20
       },
       "historical": {
-        "total": 12,
-        "correct": 12
+        "total": 20,
+        "correct": 20
       },
       "ambiguous": {
-        "total": 14,
-        "correct": 14
+        "total": 22,
+        "correct": 22
       }
     },
     "errors": [

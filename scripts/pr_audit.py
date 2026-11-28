@@ -58,22 +58,26 @@ def audit_diff(diff_text, snapshot=None, reader=None):
         from marginmolt.domains import bridge
         documents=[]
         for idx,(path,line_no,content) in enumerate(added):
-            filename = str(idx) + ".md"
+            base = Path(path).name or "patch.md"
+            filename = str(idx) + "/" + base
             text = content
             if path.endswith("package.json"):
                 pins = dict(re.findall(r'"([@\w./-]+)"\s*:\s*"([~^]?\d+(?:\.\d+){1,3})"', content))
                 if not pins:
                     continue
                 text = json.dumps({"dependencies": pins})
-                filename = str(idx) + "/package.json"
+            elif path.endswith("pyproject.toml") and not re.search(r"==\d", content):
+                continue
             documents.append({"text": text, "filename": filename})
         if documents:
-            audited=bridge({"domains":["software","clinical","regulatory"],"documents":documents},inv)
+            audited=bridge({"domains":["software","clinical","regulatory","rag"],"documents":documents},inv)
             for item in audited["findings"]:
                 path,line_no,original=added[int(re.match(r"\d+", item["path"])[0])]
                 if item["label"]=="historical":continue
-                item.update(path=path,line=line_no,quote=original)
-                body=item["risk"]+" · "+item["noticeType"]+" · "+item["sourceUrl"]
+                item.update(path=path,line_no=line_no,line=line_no,quote=original)
+                body=f"**MarginMolt · {item['risk']}** (`{item['label']}` · {item['noticeType']})\n- Source: {item['sourceUrl'] or item['targetId']}"
+                if item.get("reason"):
+                    body+=f"\n- Detail: {item['reason']}"
                 if item.get("fixed") and "```" not in original and not path.endswith(".jsonl"):
                     suggested = None
                     if path.endswith("package.json"):

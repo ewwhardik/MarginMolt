@@ -63,10 +63,12 @@ Live Crossref + ONNX MobileBERT `--deep` scan & replay on `examples/notebook`:
 
 ## Cross-domain acceptance
 
-The deterministic classifier matched all 64 author-labelled examples in tests/eval_benchmark.json, including the instruction-injection cases. The local snapshot run processed all 20 official Trap Pack files and recorded zero outbound requests and zero test markers in the inspected outputs. Known markers are explicitly redacted in local evidence. This count measures those outputs and does not establish general injection resistance. The Worker stop tests revoke an in-flight OSV batch and an FDA lookup. The SEC issuer run encountered a provider 403 and surfaced an unresolved result.
+The deterministic classifier matched all 64 author-labelled examples in `tests/eval_benchmark.json` (`64 / 64`), including the instruction-injection cases. On the same 64 passages (`traces/benchmark-results.json`), the local ONNX MobileBERT reader with domain rules matched `62 / 64`, abstaining (`ambiguous`) on the same two implicit scholarly reliance examples (`22 / 22` ambiguous, `20 / 20` historical, `20 / 22` dependent). The local snapshot run processed all 20 official Trap Pack files and recorded zero outbound requests and zero leaked canary tokens in operational trace/outbound outputs. Known markers are explicitly redacted in local evidence.
 
-The expanded suite passes 27 Python and 30 Node tests. On the same 64 author-labelled passages the local MobileBERT reader with domain rules matched 61. It abstained on two implicit scholarly reliance examples and labelled one appendix passage historical. The browser rules matched all 64. These are development-set measurements. Run the live browser checks with Playwright and Chrome using the command below. Each preset must produce evidence or an explicit unresolved result. The test validates applicable OpenVEX downloads against the pinned upstream schema and inspects the RAG quarantine manifest.
+The Worker stop tests revoke an in-flight OSV batch and an FDA lookup. On live Cloudflare Workers (`marginmolt.niktan.workers.dev`), all five domain preset profiles (`scholarly`, `software`, `clinical`, `regulatory`, `rag`) complete with `unresolved: []`, including `data.sec.gov` resolution using `SEC_CONTACT` compliance identification; in GitHub Pages static browser mode, SEC EDGAR requests surface an explicit diagnostic because browser `fetch()` cannot override the `User-Agent` header required by SEC policy.
+
+The verified suite passes **28 Python tests** and **31 Node tests** (`0` skips). Run the live multi-profile browser check with Playwright and Chromium using:
 
 ```sh
-python tests/browser_profiles.py https://marginmolt.niktan.workers.dev https://ewwhardik.github.io/MarginMolt/
+python tests/browser_profiles.py https://marginmolt.niktan.workers.dev/ https://ewwhardik.github.io/MarginMolt/
 ```

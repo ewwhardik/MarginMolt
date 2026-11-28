@@ -17,7 +17,7 @@ button{border:0;background:transparent}a{color:inherit}h1,h2,h3,p{margin:0}[hidd
 .strip{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;border-bottom:1px solid var(--line);padding:0 0 18px}.strip-cell{padding:0 20px;border-left:1px solid var(--line)}.strip-cell:first-child{border:0}.strip-label,.key,.meta,.feed time,.filename{font:11px/1.5 var(--mono);color:#596880}.strip-value{font-size:17px;font-weight:650;letter-spacing:-.04em}.pip,.health:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:#278869;margin-right:7px}.pip.red{background:#b63c2e}.section-title{justify-content:space-between;margin:30px 0 15px}.section-title h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.055em;font-weight:570}.health,.disclosure,.empty,.box-footer,.setting p,.footer{color:var(--muted);font-size:12px}.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}.box{border:1px solid var(--line);border-radius:17px;background:#fff;overflow:hidden;min-width:0;box-shadow:0 5px 17px #2a477207}.box-head,.setting,.box-footer,.finding-top,.file-line,.footer{justify-content:space-between;gap:12px}.box-head{padding:14px 18px;border-bottom:1px solid var(--line)}.box-head h3{font-size:16px;letter-spacing:-.04em}.box-title{gap:7px}.symbol{color:#3d68c4}.editor,.monitor,.audit-body{padding:16px 18px}.file-line{margin-bottom:9px}.editor textarea{width:100%;min-height:155px;resize:vertical;border:1px solid #d6e0f1;background:#f5f8fe;color:#273a56;font:12px/1.6 var(--mono);padding:12px;border-radius:10px}.disclosure{padding:0 18px 15px}.setting,.box-footer{padding:13px 18px;border-top:1px solid var(--line)}.setting b{font-size:14px}.switch{width:40px;height:23px;border-radius:99px;background:#a8b2c1;padding:3px;flex:none}.switch:before{content:"";display:block;background:white;width:17px;height:17px;border-radius:50%}.switch[aria-checked=true]{background:var(--blue)}.switch[aria-checked=true]:before{transform:translateX(17px)}.current{font-weight:600;margin:4px 0 14px}.feed,.evidence-list{list-style:none;padding:0;margin:0}.feed li{display:grid;grid-template-columns:65px 1fr;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:13px;overflow-wrap:anywhere}.empty,.blank{padding:14px}.monitor .empty{padding:0 0 12px}.banner{padding:12px 15px;margin-top:16px;border:1px solid #efc6ba;color:#913322;background:#fff2ed;border-radius:12px}.evidence-list li{padding:18px;border-bottom:1px solid var(--line)}.tag{font:11px var(--mono);background:#e9efff;color:#234fba;padding:5px 9px;border-radius:99px}.tag.history{background:#e3f4ed;color:#1d624f}.tag.ambiguous{background:#fff0d7;color:#815713}.evidence-list blockquote{font:18px/1.5 Georgia,serif;margin:12px 0;overflow-wrap:anywhere}.evidence-bottom{gap:15px;flex-wrap:wrap}.evidence-bottom a{font-size:12px;color:#315793}.evidence-bottom button{margin-left:auto}.footer{padding:25px 0}.tab-panel{scroll-margin-top:90px}.tab-panel:focus{outline:0}body:not([data-view=workspace]) .overview{display:none}body:not([data-view=workspace]) .tab-panel{min-height:60vh}
 @media(max-width:700px){.wrap{width:calc(100% - 26px)}.top{width:calc(100% - 20px);top:6px;margin-top:6px}.top-inner{display:grid;grid-template-columns:1fr auto;gap:4px;padding:7px 9px}.brand{font-size:20px}.nav{grid-row:2;grid-column:1/-1;justify-content:center}.nav button{flex:1;padding:5px;font-size:12px}.row{grid-row:1;grid-column:2}.btn.stop{min-height:34px}.hero{padding:35px 3px 20px}.hero h1{font-size:clamp(38px,8.3vw,55px)}.deck{font-size:15px;max-width:36ch}.studio{min-height:226px;padding:21px;grid-template-columns:57% 1fr;border-radius:19px}.studio-art{inset:0 -11% 7% 46%;transform:scale(.67)}.studio h2{font-size:26px}.studio-copy p{font-size:13px}.hero-actions{flex-wrap:wrap;gap:5px}.strip-cell{padding:0 6px}.strip-label{font-size:9px}.strip-value{font-size:13px}.cols{grid-template-columns:1fr}.tab-panel{scroll-margin-top:110px}.section-title{margin:23px 0 12px}.footer{gap:15px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* MarginMolt Archival Editorial Design System — V2 Kinetic Workbench */
+/* MarginMolt Archival Editorial Design System — V3 Input Studio & Kinetic Observatory */
 :root{
   --paper:#f6f5f0;
   --surface:#ffffff;
@@ -41,7 +41,7 @@ button{border:0;background:transparent}a{color:inherit}h1,h2,h3,p{margin:0}[hidd
   --spring:cubic-bezier(.22,1,.36,1);
   --fluid:cubic-bezier(.32,.72,0,1);
   --focus:0 0 0 3px rgba(25,89,78,.22);
-  --ambient:0 10px 30px -12px rgba(19,44,47,.12),0 2px 6px rgba(19,44,47,.04);
+  --ambient:0 12px 32px -14px rgba(19,44,47,.12),0 2px 6px rgba(19,44,47,.04);
   --mono:"Cascadia Mono","JetBrains Mono",Consolas,ui-monospace,monospace;
   --sans:"Plus Jakarta Sans","Geist","Segoe UI",system-ui,-apple-system,sans-serif;
   --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
@@ -109,12 +109,17 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 /* Hero Cover & SVG Motion Mesh */
 .cover{
   isolation:isolate;position:relative;overflow:hidden;
-  display:grid;grid-template-columns:1.05fr .95fr;min-height:395px;margin:20px 0 0;
+  display:grid;grid-template-columns:1.05fr .95fr;min-height:385px;margin:20px 0 0;
   border-radius:18px;background:#132c2f;color:#faf8ed;
   border:1px solid rgba(255,255,255,.12);
   box-shadow:0 24px 54px -18px rgba(19,44,47,.38),inset 0 1px 0 rgba(255,255,255,.12);
 }
-.hero-mesh{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.85;transition:transform .5s var(--spring);transform:translate3d(calc(var(--px,0)*-8px),calc(var(--py,0)*-6px),0)}
+.hero-mesh{
+  position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.82;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 36%,black 60%);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 36%,black 60%);
+  transition:transform .5s var(--spring);transform:translate3d(calc(var(--px,0)*-8px),calc(var(--py,0)*-6px),0);
+}
 .mesh-path{stroke-dasharray:6 6}
 .mesh-pulse{stroke-dasharray:42 260;stroke-dashoffset:302;animation:flow-dash 4.8s cubic-bezier(.45,.05,.55,.95) infinite}
 .mesh-pulse.delay-1{animation-delay:-1.9s}
@@ -127,7 +132,7 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
   transition:transform .45s var(--spring);animation:lens-in 1.6s var(--spring) both;
 }
 .cover-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#132c2f 0%,rgba(19,44,47,.68) 24%,transparent 56%);pointer-events:none}
-.cover-copy{grid-row:1;grid-column:1;align-self:center;padding:38px clamp(24px,3.6vw,54px);z-index:2}
+.cover-copy{grid-row:1;grid-column:1;align-self:center;padding:36px clamp(24px,3.6vw,54px);z-index:2}
 .kicker{font:650 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.16em;color:#4f6861}
 .cover .kicker{color:#bad4c8}
 .cover h1{font:400 clamp(40px,4.5vw,66px)/.99 var(--serif);letter-spacing:-.05em;margin:14px 0;text-wrap:balance;animation:rise-in .7s var(--spring) both}
@@ -157,7 +162,7 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 .journey-heading{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .journey-heading strong{font:600 13px/1.3 var(--sans);color:#23463d}
 .journey ol{list-style:none;counter-reset:stage;display:grid;grid-template-columns:repeat(4,1fr);padding:0;margin:12px 0 0;border-top:1px solid var(--line)}
-.journey li{position:relative;padding:15px 18px 6px 32px;border:0;counter-increment:stage;transition:opacity .3s}
+.journey li{position:relative;padding:15px 18px 6px 32px;border:0;counter-increment:stage}
 .journey li:before{content:counter(stage,decimal-leading-zero);position:absolute;top:16px;left:0;font:650 11px var(--mono);color:#507163}
 .journey li b{display:block;font:650 15px var(--sans);letter-spacing:-.02em}
 .journey li span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
@@ -166,7 +171,7 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 .journey li[aria-current=step]:after{content:"";position:absolute;top:0;height:2.5px;width:45%;background:#b54708;animation:travel 1.1s var(--fluid) infinite alternate}
 .result-actions{display:flex;gap:10px;margin:12px 0 0}
 
-/* Double-Bezel Architectural Telemetry Strip & Cards */
+/* Telemetry Status Strip */
 .strip{
   position:relative;overflow:hidden;background:var(--surface);
   border:1px solid rgba(19,44,47,.12);border-radius:14px;
@@ -180,14 +185,16 @@ body[data-status=stopped] .btn.stop{background:var(--ok);color:#fff;border-color
 .progress-rail{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent;overflow:hidden}
 body[data-status=running] .progress-rail:after{content:"";position:absolute;inset:0 auto 0 0;width:36%;background:linear-gradient(90deg,transparent,var(--accent-2),#2d8b78);animation:travel 1s var(--fluid) infinite alternate}
 
-.section-title{margin:28px 0 14px;align-items:baseline;flex-wrap:wrap;gap:12px}
-.section-title h2,.guide h2{font:400 clamp(28px,3.1vw,40px)/1.1 var(--serif);letter-spacing:-.04em}
-.health{font:600 12px/1 var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 11px;border-radius:99px}
+/* Dedicated Section Architecture */
+.section-title{margin:34px 0 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.section-head-group{display:grid;gap:4px}
+.section-kicker{font:650 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#4f6861}
+.section-title h2,.guide h2{font:400 clamp(28px,3.1vw,40px)/1.08 var(--serif);letter-spacing:-.04em}
+.health{font:600 12px/1 var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:7px 12px;border-radius:99px}
 .health[data-good=true]:before{background:var(--ok)}
 .health[data-good=false]:before{background:var(--warn)}
-.cols{display:grid;grid-template-columns:1.32fr 1fr;gap:20px;align-items:start}
 
-/* Double-Bezel Bento Card Shell */
+.workspace-stack{display:grid;gap:26px}
 .box{
   position:relative;padding:5px;border-radius:18px;
   background:rgba(19,44,47,.035);border:1px solid rgba(19,44,47,.1);
@@ -198,147 +205,213 @@ body[data-status=running] .progress-rail:after{content:"";position:absolute;inse
   overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
 }
 .box-head{
-  padding:12px 16px;border-bottom:1px solid var(--line);background:#fafbf8;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:13px 18px;border-bottom:1px solid var(--line);background:#fafbf8;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 .box-head h3{font:650 15px/1.2 var(--sans);letter-spacing:-.02em}
 .symbol{color:var(--accent-2)}
 
-/* Workbench Document Tabs & Quick-Insert Chips */
-.doc-tabs{display:inline-flex;gap:4px;background:var(--surface-2);padding:3px;border-radius:9px;border:1px solid var(--line)}
-.doc-tabs button{
-  padding:5px 11px;border-radius:7px;font:600 12px/1.2 var(--sans);color:var(--muted);
-  display:inline-flex;align-items:center;gap:6px;
+/* Input Studio Header Bar & Source Mode Tabs */
+.intake-tabs{display:inline-flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:11px;border:1px solid var(--line)}
+.intake-tabs button{
+  padding:7px 14px;border-radius:8px;font:600 12.5px/1.2 var(--sans);color:var(--muted);
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
 }
-.doc-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(19,44,47,.09)}
-.doc-badge{font:600 10px/1 var(--mono);padding:2px 6px;border-radius:99px;background:var(--accent-tint);color:var(--accent-2)}
-.head-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.intake-tabs button:hover{color:var(--ink)}
+.intake-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 2px 5px rgba(19,44,47,.09)}
+.doc-badge{font:650 10px/1 var(--mono);padding:2px 6px;border-radius:99px;background:var(--accent-tint);color:var(--accent-2)}
+.head-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .subtle,.btn.quiet{
-  border:1px solid var(--line);border-radius:9px;padding:6px 11px;font:600 12px/1.2 var(--sans);
+  border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:600 12px/1.2 var(--sans);
   background:var(--surface);color:var(--ink);
 }
 .subtle:hover:not(:disabled),.btn.quiet:hover:not(:disabled){background:var(--surface-2);border-color:var(--line-strong);transform:translateY(-1px)}
 .subtle:active:not(:disabled),.btn.quiet:active:not(:disabled){transform:scale(.97)}
 
-.quick-insert{
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;
-  border-bottom:1px solid #e6ece8;background:#f7f8f5;
+/* Editor Toolbar & Line-Numbered IDE Surface */
+.studio-body{padding:18px 20px}
+.editor-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;
 }
-.quick-insert>span{font:650 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:2px}
+.doc-subtabs{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.doc-subtabs button{
+  padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;font:600 12px/1.2 var(--sans);color:var(--muted);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.doc-subtabs button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filename{font:650 12px/1 var(--mono);color:var(--ink)}
+.override-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font:600 11px/1 var(--mono);background:var(--warn-bg);color:var(--warn);
+  border:1px solid #f7d8a8;padding:4px 9px;border-radius:99px;
+}
+.override-chip button{font:650 11px/1 var(--mono);color:var(--warn);text-decoration:underline;padding:0}
+
+.split-panes{display:grid;grid-template-columns:1fr;gap:14px}
+.split-panes[data-split="both"]{grid-template-columns:1.35fr 1fr}
+.dropzone{position:relative;border-radius:12px}
+.dropzone.dragover{box-shadow:0 0 0 2px var(--accent-2),inset 0 0 0 2px rgba(25,89,78,.14)}
+.drop-overlay{
+  display:none;position:absolute;inset:0;z-index:4;background:rgba(228,238,232,.94);
+  border:2px dashed var(--accent-2);border-radius:12px;place-items:center;font:650 14px var(--sans);color:var(--accent);
+  backdrop-filter:blur(4px);
+}
+.dropzone.dragover .drop-overlay{display:grid}
+
+.editor-frame{
+  border:1px solid var(--line-strong);border-radius:12px;background:#fcfcf9;
+  overflow:hidden;box-shadow:inset 0 1px 3px rgba(19,44,47,.03);
+}
+.editor-frame:focus-within{border-color:var(--accent-2);box-shadow:var(--focus);background:#fff}
+.quick-insert{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-bottom:1px solid #e6ece8;background:#f7f8f5;
+}
+.quick-insert-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.quick-insert span.qi-label{font:650 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:2px}
 .chip-btn{
   font:600 11px/1 var(--mono);padding:4px 8px;border-radius:6px;border:1px solid var(--line);
   background:#fff;color:var(--accent-2);
 }
 .chip-btn:hover:not(:disabled){background:var(--accent-tint);border-color:var(--accent-2);transform:translateY(-1px)}
+.cursor-pill{font:600 11px/1 var(--mono);color:var(--muted)}
 
-/* Editor & Dropzone */
-.editor-wrap{padding:15px 16px 12px;position:relative}
-.dropzone{position:relative;border-radius:11px}
-.dropzone.dragover{box-shadow:0 0 0 2px var(--accent-2),inset 0 0 0 2px rgba(25,89,78,.14)}
-.drop-overlay{
-  display:none;position:absolute;inset:0;z-index:4;background:rgba(228,238,232,.94);
-  border:2px dashed var(--accent-2);border-radius:11px;place-items:center;font:650 14px var(--sans);color:var(--accent);
-  backdrop-filter:blur(4px);
+.ide-grid{display:grid;grid-template-columns:46px 1fr;position:relative;background:transparent}
+.editor-gutter{
+  user-select:none;padding:14px 8px 14px 0;text-align:right;background:#f4f6f2;
+  border-right:1px solid #e3e8e4;font:12.5px/1.65 var(--mono);color:#819093;
+  overflow:hidden;height:260px;font-variant-numeric:tabular-nums;
 }
-.dropzone.dragover .drop-overlay{display:grid}
-.file-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.filename{font:650 12px/1 var(--mono);color:var(--ink)}
-.override-chip{font:600 11px/1 var(--mono);background:var(--warn-bg);color:var(--warn);border:1px solid #f7d8a8;padding:3px 8px;border-radius:99px}
-.editor-frame{
-  border:1px solid var(--line-strong);border-radius:11px;background:#fcfcf9;
-  overflow:hidden;box-shadow:inset 0 1px 3px rgba(19,44,47,.03);
-}
-.editor-frame:focus-within{border-color:var(--accent-2);box-shadow:var(--focus);background:#fff}
-.editor-frame textarea{
-  width:100%;min-height:205px;max-height:460px;resize:vertical;border:0;background:transparent;
-  color:var(--ink);font:12.5px/1.65 var(--mono);padding:13px 14px;display:block;outline:0;
+.editor-gutter .g-line{display:block;padding-right:2px}
+.editor-gutter .g-line.has-cite{color:var(--accent-2);font-weight:700}
+.ide-grid textarea{
+  width:100%;height:260px;min-height:220px;max-height:520px;resize:vertical;border:0;background:transparent;
+  color:var(--ink);font:12.5px/1.65 var(--mono);padding:14px;display:block;outline:0;white-space:pre-wrap;
 }
 .editor-frame textarea::placeholder{color:#7c8b8f}
-#bib-pane small{display:block;padding:8px 14px;background:var(--surface-2);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+#bib-pane textarea{
+  width:100%;height:260px;min-height:220px;max-height:520px;resize:vertical;border:0;background:transparent;
+  color:var(--ink);font:12.5px/1.65 var(--mono);padding:14px;display:block;outline:0;
+}
+#bib-pane small{display:block;padding:9px 14px;background:var(--surface-2);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 
-/* Preflight Telemetry */
-.telemetry-bar{margin-top:10px;display:grid;gap:7px}
-.budget-track{height:4px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+/* Preflight Telemetry & Detected Citations */
+.telemetry-bar{margin-top:12px;display:grid;gap:8px}
+.budget-track{height:5px;background:var(--surface-2);border-radius:99px;overflow:hidden}
 .budget-fill{height:100%;width:0%;background:var(--accent-2);border-radius:99px;transition:width .35s var(--spring),background-color .2s}
 .budget-fill[data-level=warn]{background:var(--warn)}
 .budget-fill[data-level=over]{background:var(--danger)}
 .telemetry-row{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   font:11.5px/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;
 }
 .tel-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tel-pill{padding:3px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font:500 11px/1.3 var(--mono)}
+.tel-pill{padding:3px 9px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font:500 11px/1.3 var(--mono)}
 .tel-pill[data-level=over]{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger);font-weight:650}
-.field-error{display:block;padding:8px 11px;border-radius:8px;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger);font:500 12px/1.4 var(--sans);margin-top:4px;animation:rise-in .25s var(--spring) both}
+.detected-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:2px}
+.detected-row>span.det-label{font:650 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.det-chip{font:500 11px/1.2 var(--mono);padding:3px 8px;border-radius:99px;background:#edf4f0;color:#17473e;border:1px solid #c7dad0}
+.field-error{display:block;padding:8px 12px;border-radius:9px;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger);font:500 12px/1.4 var(--sans);animation:rise-in .25s var(--spring) both}
 
-/* Scope & URL Input Controls */
-.controls-panel{margin:4px 16px 14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:14px}
-.control-group{display:grid;gap:6px}
-.control-label{font:650 13px/1.3 var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.opt-pill{font:500 11px/1 var(--mono);color:var(--muted);background:var(--surface-2);padding:3px 7px;border-radius:99px}
-.control-help{font-size:12px;line-height:1.45;color:var(--muted)}
-.seg-group{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg-btn{
-  text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--line);
-  background:#fafbf8;display:grid;gap:2px;
-}
-.seg-btn:hover:not(:disabled){border-color:var(--line-strong);background:var(--surface);transform:translateY(-1px)}
-.seg-btn:active:not(:disabled){transform:scale(.985)}
-.seg-btn[aria-checked=true]{background:var(--accent-tint);border-color:var(--accent-2);box-shadow:inset 0 0 0 1px var(--accent-2)}
-.seg-btn strong{font:650 13px/1.2 var(--sans);color:var(--ink)}
-.seg-btn span{font:11.5px/1.35 var(--sans);color:var(--muted)}
-
+/* Dedicated GitHub URL & Upload Dropzone Intake Views */
+.github-intake{display:grid;gap:14px;padding:6px 0}
 .input-shell{
-  display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:10px;
-  background:#fff;overflow:hidden;
+  display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:11px;
+  background:#fff;
 }
 .input-shell:focus-within{border-color:var(--accent-2);box-shadow:var(--focus)}
 .input-shell[data-valid=false]{border-color:var(--danger)}
 .input-prefix{
-  padding:0 11px;height:41px;display:grid;place-items:center;background:var(--surface-2);
-  border-right:1px solid var(--line);font:600 11px/1 var(--mono);color:var(--muted);flex:none;
+  padding:0 12px;height:44px;display:grid;place-items:center;background:var(--surface-2);
+  border-right:1px solid var(--line);font:600 11.5px/1 var(--mono);color:var(--muted);flex:none;border-radius:10px 0 0 10px;
 }
-.input-shell input{flex:1;min-width:0;border:0;outline:0;padding:9px 10px;font:12.5px/1.4 var(--mono);background:transparent;color:var(--ink)}
-.url-badge{font:600 10.5px/1 var(--mono);padding:4px 8px;border-radius:99px;margin-right:4px;white-space:nowrap}
+.input-shell input{flex:1;min-width:0;border:0;outline:0;padding:10px 12px;font:13px/1.4 var(--mono);background:transparent;color:var(--ink)}
+.url-badge{font:600 10.5px/1 var(--mono);padding:4px 9px;border-radius:99px;margin-right:6px;white-space:nowrap}
 .url-badge[data-state=valid]{background:var(--ok-bg);color:var(--ok)}
 .url-badge[data-state=invalid]{background:var(--danger-bg);color:var(--danger)}
-.icon-clear{width:32px;height:32px;margin-right:4px;border-radius:7px;display:grid;place-items:center;font-size:16px;color:var(--muted);flex:none}
+.icon-clear{width:34px;height:34px;margin-right:4px;border-radius:8px;display:grid;place-items:center;font-size:17px;color:var(--muted);flex:none}
 .icon-clear:hover{background:var(--surface-2);color:var(--ink)}
+.gh-meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gh-meta-card{background:#fafbf8;border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:0}
+.gh-meta-card span{display:block;font:650 10px/1.2 var(--mono);text-transform:uppercase;color:var(--muted)}
+.gh-meta-card strong{display:block;font:600 12px/1.3 var(--mono);color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.engine-card{background:#fafbf8;border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:grid;gap:8px}
-.check-row{display:flex;align-items:center;gap:9px;font:500 13px/1.4 var(--sans);cursor:pointer;color:var(--ink)}
-.check-row input{width:16px;height:16px;accent-color:var(--accent-2);margin:0;cursor:pointer}
+.upload-portal{
+  border:2px dashed var(--line-strong);border-radius:14px;background:#fafbf8;
+  padding:32px 24px;text-align:center;display:grid;gap:10px;justify-items:center;
+  transition:border-color .2s,background-color .2s,transform .2s;
+}
+.upload-portal.dragover{border-color:var(--accent-2);background:var(--accent-tint);transform:scale(1.005)}
+.upload-icon{
+  width:46px;height:46px;border-radius:12px;background:var(--accent-tint);color:var(--accent-2);
+  display:grid;place-items:center;font:600 20px var(--mono);border:1px solid #c5d8ce;
+}
+.upload-portal strong{font:650 15px/1.3 var(--sans)}
+.upload-portal p{margin:0;max-width:44ch;font-size:13px;color:var(--muted)}
+.upload-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+
+/* Structured 3-Column Configuration & Run Deck */
+.config-deck{
+  display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;
+  padding:16px 20px;border-top:1px solid var(--line);background:#f9faf7;
+}
+.deck-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;
+  display:grid;gap:10px;align-content:start;
+}
+.control-label{font:650 13px/1.3 var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.opt-pill{font:500 10.5px/1 var(--mono);color:var(--muted);background:var(--surface-2);padding:3px 7px;border-radius:99px}
+.seg-group{display:grid;grid-template-columns:1fr;gap:8px}
+.seg-btn{
+  position:relative;text-align:left;padding:10px 34px 10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#fafbf8;display:grid;gap:2px;
+}
+.seg-btn:after{
+  content:"";position:absolute;right:12px;top:12px;width:15px;height:15px;border-radius:50%;
+  border:1.5px solid var(--line-strong);background:#fff;
+}
+.seg-btn[aria-checked=true]{background:var(--accent-tint);border-color:var(--accent-2);box-shadow:inset 0 0 0 1px var(--accent-2)}
+.seg-btn[aria-checked=true]:after{content:"✓";display:grid;place-items:center;font:700 10px var(--sans);color:#fff;background:var(--accent-2);border-color:var(--accent-2)}
+.seg-btn:hover:not(:disabled){border-color:var(--line-strong);background:var(--surface);transform:translateY(-1px)}
+.seg-btn strong{font:650 13px/1.2 var(--sans);color:var(--ink)}
+.seg-btn span{font:11.5px/1.35 var(--sans);color:var(--muted)}
+
+.check-row{display:flex;align-items:flex-start;gap:9px;font:500 12.5px/1.4 var(--sans);cursor:pointer;color:var(--ink)}
+.check-row input{width:16px;height:16px;accent-color:var(--accent-2);margin:2px 0 0;cursor:pointer;flex:none}
 .byo-panel summary{cursor:pointer;font:600 12px/1.3 var(--sans);color:var(--accent-2)}
 .byo-fields{display:grid;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
 .byo-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.byo-fields label{display:grid;gap:4px;font:600 11.5px/1.2 var(--sans);color:var(--muted)}
+.byo-fields label{display:grid;gap:4px;font:600 11px/1.2 var(--sans);color:var(--muted)}
 .byo-fields input{border:1px solid var(--line-strong);border-radius:7px;padding:7px 9px;font:12px var(--mono);background:#fff;color:var(--ink)}
+.disclosure{font-size:11.5px;color:var(--muted);line-height:1.45;margin:0}
 
-.disclosure{padding:0 16px 12px;font-size:11.5px;color:var(--muted);line-height:1.45}
-.runbar{display:flex;align-items:center;gap:12px;padding:0 16px 16px;flex-wrap:wrap}
+.run-deck-top{display:grid;gap:10px}
 .btn.primary{
-  background:linear-gradient(160deg,#183c40,var(--accent));color:#fff;border:0;min-height:42px;padding:0 18px;border-radius:99px;
-  font:650 13.5px/1 var(--sans);box-shadow:0 4px 12px rgba(19,44,47,.2),inset 0 1px 0 rgba(255,255,255,.15);
+  background:linear-gradient(160deg,#183c40,var(--accent));color:#fff;border:0;min-height:44px;padding:0 18px;border-radius:99px;
+  font:650 13.5px/1 var(--sans);box-shadow:0 4px 14px rgba(19,44,47,.22),inset 0 1px 0 rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;
 }
+#start{width:100%;justify-content:space-between}
 .btn.primary:hover:not(:disabled){background:var(--accent-2);transform:translateY(-1px)}
-.btn.primary:active:not(:disabled){transform:scale(.975)}
-.kbd-hint{font:10.5px/1 var(--mono);opacity:.78;border:1px solid rgba(255,255,255,.28);padding:2px 6px;border-radius:5px;margin-left:4px}
-.work-hint{font:12px/1.4 var(--sans);color:var(--muted)}
-.setting{padding:13px 16px;border-top:1px solid var(--line);background:#fafbf8;gap:14px}
+.btn.primary:active:not(:disabled){transform:scale(.98)}
+.kbd-hint{font:10.5px/1 var(--mono);opacity:.78;border:1px solid rgba(255,255,255,.28);padding:2px 6px;border-radius:5px}
+.work-hint{font:11.5px/1.4 var(--sans);color:var(--muted)}
+.setting{padding:11px 0 0;border-top:1px solid var(--line);gap:12px;margin-top:2px}
 .switch{width:42px;height:24px;border-radius:99px;background:#b0bbb4;padding:3px;flex:none}
 .switch:before{content:"";display:block;background:#fff;width:18px;height:18px;border-radius:50%;transition:transform .28s var(--spring);box-shadow:0 1px 2px rgba(0,0,0,.22)}
 .switch[aria-checked=true]{background:var(--accent-2)}
 .switch[aria-checked=true]:before{transform:translateX(18px)}
 
-/* Live Scanner Motion Graphic in Activity Card */
-.monitor{padding:15px 16px}
+/* Tier 2: Full-Width Live Activity Observatory */
+.activity-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:0}
+.activity-left{padding:18px 20px;border-right:1px solid var(--line);background:#fafbf8;display:grid;gap:14px;align-content:start}
+.activity-right{padding:18px 20px;display:grid;gap:10px;align-content:start}
 .scan-viz{
-  margin-bottom:12px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(180deg,#f9faf7,#f1f5f0);
-  padding:10px 10px 6px;overflow:hidden;
+  border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#ffffff,#f1f5f0);
+  padding:12px 12px 8px;overflow:hidden;
 }
-.scan-viz svg{width:100%;height:78px;display:block}
+.scan-viz svg{width:100%;height:84px;display:block}
 .viz-edge{stroke:#b9c7bf;stroke-width:2;fill:none;stroke-linecap:round}
-.viz-pulse{stroke:var(--accent-2);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-dasharray:18 110;stroke-dashoffset:128;opacity:0}
+.viz-pulse{stroke:var(--accent-2);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:18 110;stroke-dashoffset:128;opacity:0}
 body[data-status=running] .viz-pulse{opacity:1;animation:viz-travel 1.7s linear infinite}
 body[data-status=stopped] .viz-edge{stroke:#e4b4ad;stroke-dasharray:4 4}
 .viz-node-ring{opacity:0;transform-box:fill-box;transform-origin:center}
@@ -346,7 +419,7 @@ body[data-status=running] .viz-node-ring{opacity:1;stroke:var(--accent-2);animat
 .viz-label{font:650 9.5px/1 var(--mono);fill:#3c5250;letter-spacing:.03em}
 .viz-sub{font:500 9px/1 var(--mono);fill:#5d7074}
 
-.stage-card{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);margin:6px 0 14px}
+.stage-card{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
 .stage-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
 body[data-status=running] .stage-dot{background:#b54708;animation:pulse 1.1s var(--fluid) infinite}
 body[data-status=stopped] .stage-dot,body[data-status=error] .stage-dot{background:var(--danger)}
@@ -354,7 +427,7 @@ body[data-status=stopped] .stage-dot,body[data-status=error] .stage-dot{backgrou
 .feed li{padding:9px 0;grid-template-columns:68px 1fr;font-size:13px;border-top:1px solid #e7ece9;animation:rise-in .3s var(--spring) both}
 .feed li:first-child{border-top:0}
 .feed time{font:11.5px/1.5 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.box-footer{padding:12px 16px;background:#fafbf8;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.box-footer{padding:12px 20px;background:#fafbf8;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 
 /* Evidence Register & Interactive SVG Chains */
 #evidence,#audit{max-width:1040px;margin-inline:auto}
@@ -417,7 +490,7 @@ body[data-status=stopped] .stage-dot,body[data-status=error] .stage-dot{backgrou
 .reference-body details{margin-top:12px}
 .reference-body summary{cursor:pointer;font-weight:650}
 
-/* Command Palette Modal */
+/* Command Palette & Toast */
 .cmdk-backdrop{
   position:fixed;inset:0;z-index:25;background:rgba(15,28,31,.42);backdrop-filter:blur(6px);
   display:grid;place-items:start center;padding-top:min(14vh,120px);
@@ -437,22 +510,17 @@ body[data-status=stopped] .stage-dot,body[data-status=error] .stage-dot{backgrou
 }
 .cmdk-list button:hover,.cmdk-list button[aria-selected=true]{background:var(--accent-tint);color:var(--accent)}
 .cmdk-list kbd{font:600 10.5px/1 var(--mono);padding:3px 6px;border-radius:5px;background:rgba(19,44,47,.07);color:var(--muted)}
-
-/* Floating Tactile Toast */
 .toast{
   position:fixed;right:20px;bottom:20px;z-index:20;padding:10px 15px;border-radius:12px;
   background:#132c2f;color:#eef5ef;font:600 12.5px/1.3 var(--sans);
   box-shadow:0 14px 32px rgba(19,44,47,.28);border:1px solid rgba(255,255,255,.15);
   animation:rise-in .28s var(--spring) both;
 }
-
-/* Scroll / Panel Entrance Helpers */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s var(--spring),transform .55s var(--spring)}
-.reveal.in{opacity:1;transform:none}
+.reveal{animation:rise-in .45s var(--spring) both}
 
 /* Banners, Guide & Footer */
 .banner{padding:12px 16px;margin-top:16px;border:1px solid var(--danger-line);color:var(--danger);background:var(--danger-bg);border-radius:12px;font-size:13.5px}
-#changes{background:var(--surface-2);border-color:#c1d3c7;color:#1d4435;margin:0 0 14px}
+#changes{background:var(--surface-2);border-color:#c1d3c7;color:#1d4435;margin:0}
 #changes p{margin-top:4px}
 .empty-panel{padding:24px 18px;display:grid;gap:10px;justify-items:start}
 .guide{display:grid;grid-template-columns:1fr 2fr;gap:32px;margin:40px 0}
@@ -473,8 +541,9 @@ body:not([data-view=workspace]) .guide{display:none}
 @keyframes draw-line{from{stroke-dashoffset:220}to{stroke-dashoffset:0}}
 
 @media(max-width:960px){
-  .cols{grid-template-columns:1fr}
-  .evidence-summary{grid-template-columns:repeat(2,1fr)}
+  .config-deck,.activity-grid,.split-panes[data-split="both"]{grid-template-columns:1fr}
+  .activity-left{border-right:0;border-bottom:1px solid var(--line)}
+  .evidence-summary,.gh-meta-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:700px){
   .wrap,.top{width:calc(100% - 20px)}
@@ -494,10 +563,11 @@ body:not([data-view=workspace]) .guide{display:none}
   .journey li:before{top:6px;left:0}
   .strip{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
   .strip-cell{border:0;padding:0}
-  .seg-group,.byo-row{grid-template-columns:1fr}
+  .byo-row,.gh-meta-grid{grid-template-columns:1fr}
   .guide{grid-template-columns:1fr;gap:12px}
-  .controls-panel{margin:4px 14px 12px}
-  .editor-wrap,.runbar{padding-inline:14px}
+  .studio-body,.config-deck,.activity-left,.activity-right{padding-inline:14px}
+  .ide-grid{grid-template-columns:36px 1fr}
+  .intake-tabs{width:100%;overflow-x:auto}
   .kbd-hint{display:none}
   .toast{left:14px;right:14px;bottom:14px;text-align:center}
 }
@@ -539,7 +609,7 @@ body:not([data-view=workspace]) .guide{display:none}
     <h1 id="hero-title">Retracted paper.<br><em>Which claims rely on it?</em></h1>
     <p class="deck">Verify cited works against Crossref and Retraction Watch, map upstream chains, and halt execution in one action.</p>
     <div class="hero-actions">
-      <button class="btn primary pill-cta" id="demo" disabled><span class="play" aria-hidden="true"></span><span>Run live demo</span><span class="btn-orb" aria-hidden="true">→</span></button>
+      <button class="btn primary pill-cta" id="demo" disabled><span class="play" aria-hidden="true"></span><span id="demo-label">Run live demo</span><span class="btn-orb" aria-hidden="true">→</span></button>
       <button class="subtle pill-cta" data-jump="editor"><span>Check my notebook</span><span class="btn-orb" aria-hidden="true">↗</span></button>
     </div>
     <p class="demo-hint">Screens 65k+ indexed notices, 2-hop citing contexts, and verified replacement studies · <kbd>⌘K</kbd> quick commands.</p>
@@ -553,19 +623,177 @@ body:not([data-view=workspace]) .guide{display:none}
 
 <div class="strip reveal" aria-label="Agent metrics"><div class="strip-cell"><div class="strip-label">Agent state</div><div class="strip-value"><i class="pip" id="pip"></i><span id="run-status">Connecting</span></div></div><div class="strip-cell"><div class="strip-label">Tool calls</div><div class="strip-value" id="calls">—</div></div><div class="strip-cell"><div class="strip-label">Needs review</div><div class="strip-value" id="open-count">—</div></div><div class="strip-cell"><div class="strip-label">Monitoring</div><div class="strip-value" id="watch-state">—</div></div><div class="progress-rail" id="run-progress" aria-hidden="true"></div></div>
 </div><div id="receipt" class="banner" hidden></div><div id="error" role="alert" class="banner" hidden></div><div class="sr" role="status" id="feedback"></div>
-<section id="workspace" class="tab-panel" tabindex="-1"><div class="section-title"><h2>Research workspace</h2><span class="health" id="connection">Connecting</span></div>
-<aside id="changes" class="banner" aria-live="polite" hidden></aside><div class="cols"><article class="box workbench-box reveal"><div class="box-inner"><div class="box-head"><div class="doc-tabs" role="tablist" aria-label="Workspace inputs"><button type="button" id="tab-md" role="tab" aria-selected="true" aria-controls="md-pane">Notebook.md</button><button type="button" id="tab-bib" role="tab" aria-selected="false" aria-controls="bib-pane">Companion .bib <span id="bib-badge" class="doc-badge" hidden>0</span></button></div><div class="head-tools"><button type="button" id="preset-sample" class="subtle">Sample</button><button type="button" id="preset-chain" class="subtle">2-hop .bib</button><button type="button" id="preset-clear" class="subtle">Clear</button><button type="button" id="import" class="subtle">Import .md / .bib</button><input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden></div></div>
-<div class="editor-wrap"><div id="dropzone" class="dropzone"><div class="drop-overlay" aria-hidden="true">Drop Markdown (.md) or BibTeX (.bib) file to load</div><div class="file-line"><label for="editor" id="editor-label" class="filename">Notebook.md</label><div class="row" style="gap:8px"><span id="url-override-pill" class="override-chip" hidden>GitHub URL overrides editor</span><span class="meta" id="edit-status">0 / 24,000</span></div></div><div class="editor-frame"><div id="md-pane"><div class="quick-insert" aria-label="Insert citation syntax"><span>Insert</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div><textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown research notes with inline DOIs, [citation links](https://doi.org/...), [@bibKeys], [^footnotes], PMID:, arXiv:, or drop a .md / .bib file here..." disabled></textarea></div><div id="bib-pane" hidden><label for="bib-editor" class="sr">Companion BibTeX definitions</label><textarea id="bib-editor" spellcheck="false" placeholder="@article{lacour2014,&#10;  title={When contact changes minds},&#10;  doi={10.1126/science.1256151}&#10;}" disabled></textarea><small>Defines <code>@citationKey</code> and <code>[[wikilink]]</code> DOIs cleanly for pasted notes and GitHub notebooks.</small></div></div></div>
-<div class="telemetry-bar"><div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div><div class="telemetry-row"><div class="tel-pills" id="doi-telemetry"><span class="tel-pill" id="tel-dois">0 / 6 DOIs</span><span class="tel-pill" id="tel-ctx">0 / 12 contexts</span><span class="tel-pill" id="tel-bib" hidden>0 .bib keys</span><span class="tel-pill" id="tel-special" hidden></span></div><span class="meta">Markdown · up to 24k chars</span></div><small id="editor-validation" class="field-error" hidden></small></div></div>
-<div class="controls-panel"><div class="control-group"><span class="control-label" id="scope-label">Review scope <span class="opt-pill">Deep traces up to 128 cited DOIs</span></span><select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select><div class="seg-group" role="radiogroup" aria-labelledby="scope-label"><button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + upstream 128-ref blast radius &amp; S2 context</span></button><button type="button" class="seg-btn" data-depth="direct" role="radio" aria-checked="false"><strong>Direct citations only</strong><span>Fast verification of matched DOIs, PMIDs, arXiv &amp; preprints</span></button></div></div>
-<div class="control-group"><label class="control-label" for="source-url">Watch a public GitHub Markdown URL <span class="opt-pill">Optional override</span></label><div class="input-shell" id="url-shell"><span class="input-prefix">raw.github</span><input id="source-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://raw.githubusercontent.com/owner/repo/main/notes.md" aria-describedby="url-hint url-validation"><span id="url-badge" class="url-badge" hidden></span><button type="button" class="icon-clear" id="clear-source" aria-label="Clear source URL" hidden>×</button></div><small id="url-hint" class="control-help">When set, this public file and companion <code>.bib</code> override the editor above on each scan.</small><small id="url-validation" class="field-error" hidden></small></div>
-<div class="engine-card"><label class="check-row"><input type="checkbox" id="allow-groq" checked> <span id="fallback-label">Use Groq fallback if Workers AI reaches capacity</span></label><details id="byo-panel" class="byo-panel" hidden><summary>Optional session API key for LLM classification (Groq / OpenAI-compatible)</summary><div class="byo-fields"><div class="byo-row"><label>API endpoint<input id="byo-endpoint" type="url" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label><label>Model name<input id="byo-model" type="text" value="llama-3.3-70b-versatile" autocomplete="off"></label></div><label>Bearer API key (stored in <code>sessionStorage</code> only, never persisted on GitHub)<input id="byo-key" type="password" placeholder="Leave blank to use zero-key deterministic classification" autocomplete="off"></label></div></details></div></div>
-<p class="disclosure" id="privacy-note">Crossref receives DOIs. Workers AI and enabled fallback receive matched citation passages for classification.</p><div class="runbar"><button class="btn primary pill-cta" id="start" disabled><span id="start-label">Run notebook</span><span class="kbd-hint">Ctrl+Enter</span><span class="btn-orb" aria-hidden="true">▶</span></button><span class="work-hint" id="mode-label">Your browser workspace</span></div><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></div></article>
-<article class="box activity-box reveal"><div class="box-inner"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div><div class="monitor"><div class="scan-viz" id="scan-viz" aria-hidden="true"><svg viewBox="0 0 420 78"><path class="viz-edge" d="M 68 38 C 118 38, 128 38, 178 38"/><path class="viz-edge" d="M 242 38 C 292 38, 302 38, 352 38"/><path class="viz-pulse" d="M 68 38 C 118 38, 128 38, 178 38"/><path class="viz-pulse" d="M 242 38 C 292 38, 302 38, 352 38" style="animation-delay:.45s"/><circle class="viz-node-ring" cx="44" cy="38" r="22" fill="none" stroke-width="1.4"/><circle cx="44" cy="38" r="18" fill="#ffffff" stroke="#a6b8af"/><text x="44" y="36" text-anchor="middle" class="viz-label">NOTES</text><text x="44" y="47" text-anchor="middle" class="viz-sub" id="viz-passages">0 ctx</text><circle class="viz-node-ring" cx="210" cy="38" r="22" fill="none" stroke-width="1.4" style="animation-delay:.3s"/><circle cx="210" cy="38" r="18" fill="#ffffff" stroke="#19594e" stroke-width="1.4"/><text x="210" y="36" text-anchor="middle" class="viz-label">VERIFY</text><text x="210" y="47" text-anchor="middle" class="viz-sub" id="viz-calls">0 calls</text><circle class="viz-node-ring" cx="376" cy="38" r="22" fill="none" stroke-width="1.4" style="animation-delay:.6s"/><circle cx="376" cy="38" r="18" fill="#ffffff" stroke="#a6b8af"/><text x="376" y="36" text-anchor="middle" class="viz-label">RISK</text><text x="376" y="47" text-anchor="middle" class="viz-sub" id="viz-flags">0 flags</text></svg></div><div class="key">Current step</div><div class="stage-card"><span class="stage-dot" aria-hidden="true"></span><p id="stage" class="current">Connecting to workspace…</p></div><ul id="recent" class="feed"></ul><p id="recent-empty" class="empty">Run the agent to observe tool calls, Crossref verifications, and classifications in real time.</p></div><div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div></div></article></div></section>
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
+
+<section id="workspace" class="tab-panel" tabindex="-1">
+<div class="section-title"><div class="section-head-group"><span class="section-kicker">01 · Manuscript &amp; Citation Input Studio</span><h2>Input your research material</h2></div><span class="health" id="connection">Connecting</span></div>
+<div class="workspace-stack">
+<aside id="changes" class="banner" aria-live="polite" hidden></aside>
+
+<!-- DEDICATED FULL-WIDTH INPUT STUDIO SECTION -->
+<article class="box workbench-box reveal" aria-label="Research input studio"><div class="box-inner">
+  <div class="box-head">
+    <div class="intake-tabs" role="tablist" aria-label="Choose input source">
+      <button type="button" id="intake-write" role="tab" aria-selected="true" aria-controls="panel-write">Markdown &amp; .bib</button>
+      <button type="button" id="intake-github" role="tab" aria-selected="false" aria-controls="panel-github">GitHub Raw URL <span id="url-active-dot" class="doc-badge" hidden>Active</span></button>
+      <button type="button" id="intake-upload" role="tab" aria-selected="false" aria-controls="panel-upload">Upload .md / .bib</button>
+    </div>
+    <div class="head-tools">
+      <button type="button" id="preset-sample" class="subtle">Sample</button>
+      <button type="button" id="preset-chain" class="subtle">2-hop .bib</button>
+      <button type="button" id="preset-clear" class="subtle">Clear all</button>
+      <button type="button" id="import" class="subtle">Browse files</button>
+      <input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden>
+    </div>
+  </div>
+
+  <div class="studio-body">
+    <!-- Intake Mode 1: Write / Paste Markdown + Companion BibTeX -->
+    <div id="panel-write" role="tabpanel" aria-labelledby="intake-write">
+      <div class="editor-toolbar">
+        <div class="doc-subtabs">
+          <button type="button" id="tab-md" aria-pressed="true">Notebook.md</button>
+          <button type="button" id="tab-bib" aria-pressed="false">Companion .bib <span id="bib-badge" class="doc-badge" hidden>0</span></button>
+          <button type="button" id="tab-split" aria-pressed="false" title="Edit Markdown and Companion .bib side-by-side">Split view</button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span id="url-override-pill" class="override-chip" hidden>GitHub URL active · overrides editor <button type="button" id="clear-override-btn">Clear</button></span>
+          <span class="meta" id="edit-status">0 / 24,000 chars</span>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <div class="drop-overlay" aria-hidden="true">Drop Markdown (.md) or BibTeX (.bib) file into Input Studio</div>
+        <div id="split-panes" class="split-panes" data-split="single">
+          <div id="md-pane" class="editor-frame">
+            <div class="quick-insert" aria-label="Insert citation syntax">
+              <div class="quick-insert-left"><span class="qi-label">Insert citation</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div>
+              <span class="cursor-pill" id="active-line-badge">Ln 1</span>
+            </div>
+            <label for="editor" class="sr" id="editor-label">Notebook.md</label>
+            <div class="ide-grid">
+              <div id="editor-gutter" class="editor-gutter" aria-hidden="true"><span class="g-line">1</span></div>
+              <textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown research notes with inline DOIs, [citation links](https://doi.org/...), [@bibKeys], [^footnotes], PMID:, arXiv:, or drop a .md / .bib file..." disabled></textarea>
+            </div>
+          </div>
+
+          <div id="bib-pane" class="editor-frame" hidden>
+            <div class="quick-insert">
+              <div class="quick-insert-left"><span class="qi-label">Companion BibTeX</span><button type="button" class="chip-btn" id="bib-template-btn">+ Sample @article</button></div>
+              <span class="cursor-pill" id="bib-key-count">0 keys</span>
+            </div>
+            <label for="bib-editor" class="sr">Companion BibTeX definitions</label>
+            <textarea id="bib-editor" spellcheck="false" placeholder="@article{lacour2014,&#10;  title={When contact changes minds},&#10;  doi={10.1126/science.1256151}&#10;}" disabled></textarea>
+            <small>Resolves <code>@citekey</code> and <code>[[wikilink]]</code> citations cleanly alongside pasted notes or GitHub notebooks.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry-bar">
+        <div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div>
+        <div class="telemetry-row">
+          <div class="tel-pills" id="doi-telemetry"><span class="tel-pill" id="tel-dois">0 / 6 DOIs</span><span class="tel-pill" id="tel-ctx">0 / 12 contexts</span><span class="tel-pill" id="tel-bib" hidden>0 .bib keys</span><span class="tel-pill" id="tel-special" hidden></span></div>
+          <span class="meta">Markdown up to 24k chars · Drag &amp; drop supported</span>
+        </div>
+        <div class="detected-row" id="detected-row" hidden><span class="det-label">Parsed targets</span><div id="detected-chips" class="tel-pills"></div></div>
+        <small id="editor-validation" class="field-error" hidden></small>
+      </div>
+    </div>
+
+    <!-- Intake Mode 2: Public GitHub Markdown URL -->
+    <div id="panel-github" role="tabpanel" aria-labelledby="intake-github" hidden>
+      <div class="github-intake">
+        <label class="control-label" for="source-url">Public GitHub Raw Markdown URL <span class="opt-pill">Auto-loads companion .bib</span></label>
+        <div class="input-shell" id="url-shell">
+          <span class="input-prefix">raw.github</span>
+          <input id="source-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://raw.githubusercontent.com/owner/repo/main/notes.md" aria-describedby="url-hint url-validation">
+          <span id="url-badge" class="url-badge" hidden></span>
+          <button type="button" class="icon-clear" id="clear-source" aria-label="Clear source URL" hidden>×</button>
+        </div>
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <small id="url-hint" class="control-help">Supports ETag <code>304</code> revalidation and optional HMAC push webhooks. Leaving this empty scans the editor text instead.</small>
+          <button type="button" class="subtle" id="fill-sample-url">Try sample GitHub raw URL</button>
+        </div>
+        <div class="gh-meta-grid" id="gh-preview" hidden>
+          <div class="gh-meta-card"><span>Owner / Repo</span><strong id="gh-repo">—</strong></div>
+          <div class="gh-meta-card"><span>Branch</span><strong id="gh-branch">—</strong></div>
+          <div class="gh-meta-card"><span>Target file</span><strong id="gh-file">—</strong></div>
+          <div class="gh-meta-card"><span>Companion .bib probe</span><strong id="gh-bib">—</strong></div>
+        </div>
+        <small id="url-validation" class="field-error" hidden></small>
+      </div>
+    </div>
+
+    <!-- Intake Mode 3: Upload .md / .bib Files -->
+    <div id="panel-upload" role="tabpanel" aria-labelledby="intake-upload" hidden>
+      <div id="upload-portal" class="upload-portal">
+        <div class="upload-icon" aria-hidden="true">↑</div>
+        <strong>Drag &amp; drop <code>.md</code> or <code>.bib</code> files here</strong>
+        <p>Import a Markdown manuscript (up to 24,000 chars) and/or its BibTeX library (up to 48,000 chars). Loaded files populate the editor automatically for inspection.</p>
+        <button type="button" class="btn primary" id="portal-browse" style="width:auto"><span>Choose .md or .bib file</span></button>
+        <div class="upload-stats"><span class="tel-pill" id="portal-md-stat">Notebook: 0 chars</span><span class="tel-pill" id="portal-bib-stat">BibTeX: 0 keys</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN PARAMETERS & EXECUTION DECK -->
+  <div class="config-deck">
+    <div class="deck-card">
+      <span class="control-label" id="scope-label">Review scope <span class="opt-pill">Depth</span></span>
+      <select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select>
+      <div class="seg-group" role="radiogroup" aria-labelledby="scope-label">
+        <button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + up to 128 cited refs &amp; S2 context</span></button>
+        <button type="button" class="seg-btn" data-depth="direct" role="radio" aria-checked="false"><strong>Direct citations only</strong><span>Fast verification of matched DOIs, PMIDs &amp; preprints</span></button>
+      </div>
+    </div>
+
+    <div class="deck-card">
+      <span class="control-label">Classification engine <span class="opt-pill">Zero-key ready</span></span>
+      <label class="check-row"><input type="checkbox" id="allow-groq" checked> <span id="fallback-label">Use Groq fallback if Workers AI reaches capacity</span></label>
+      <details id="byo-panel" class="byo-panel" hidden>
+        <summary>Optional session API key (Groq / OpenAI-compatible)</summary>
+        <div class="byo-fields">
+          <div class="byo-row"><label>API endpoint<input id="byo-endpoint" type="url" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label><label>Model<input id="byo-model" type="text" value="llama-3.3-70b-versatile" autocomplete="off"></label></div>
+          <label>Bearer key (<code>sessionStorage</code> only)<input id="byo-key" type="password" placeholder="Blank = deterministic local classifier" autocomplete="off"></label>
+        </div>
+      </details>
+      <p class="disclosure" id="privacy-note">Crossref receives DOIs. Workers AI and enabled fallback receive matched citation passages for classification.</p>
+    </div>
+
+    <div class="deck-card">
+      <div class="run-deck-top">
+        <span class="control-label">Execute review <span class="opt-pill">Ready</span></span>
+        <button class="btn primary pill-cta" id="start" disabled><span id="start-label">Run notebook</span><span class="row" style="gap:6px"><span class="kbd-hint">Ctrl+Enter</span><span class="btn-orb" aria-hidden="true">▶</span></span></button>
+        <span class="work-hint" id="mode-label">Your browser workspace</span>
+      </div>
+      <div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div>
+    </div>
+  </div>
+</div></article>
+
+<!-- TIER 2: DEDICATED LIVE EXECUTION OBSERVATORY -->
+<div class="section-head-group" style="margin-top:8px"><span class="section-kicker">02 · Live Execution Telemetry &amp; Audit Stream</span></div>
+<article class="box activity-box reveal" aria-label="Live activity"><div class="box-inner">
+  <div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div>
+  <div class="activity-grid">
+    <div class="activity-left">
+      <div class="scan-viz" id="scan-viz" aria-hidden="true"><svg viewBox="0 0 420 84"><path class="viz-edge" d="M 68 41 C 118 41, 128 41, 178 41"/><path class="viz-edge" d="M 242 41 C 292 41, 302 41, 352 41"/><path class="viz-pulse" d="M 68 41 C 118 41, 128 41, 178 41"/><path class="viz-pulse" d="M 242 41 C 292 41, 302 41, 352 41" style="animation-delay:.45s"/><circle class="viz-node-ring" cx="44" cy="41" r="23" fill="none" stroke-width="1.4"/><circle cx="44" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="44" y="39" text-anchor="middle" class="viz-label">NOTES</text><text x="44" y="50" text-anchor="middle" class="viz-sub" id="viz-passages">0 ctx</text><circle class="viz-node-ring" cx="210" cy="41" r="23" fill="none" stroke-width="1.4" style="animation-delay:.3s"/><circle cx="210" cy="41" r="19" fill="#ffffff" stroke="#19594e" stroke-width="1.4"/><text x="210" y="39" text-anchor="middle" class="viz-label">VERIFY</text><text x="210" y="50" text-anchor="middle" class="viz-sub" id="viz-calls">0 calls</text><circle class="viz-node-ring" cx="376" cy="41" r="23" fill="none" stroke-width="1.4" style="animation-delay:.6s"/><circle cx="376" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="376" y="39" text-anchor="middle" class="viz-label">RISK</text><text x="376" y="50" text-anchor="middle" class="viz-sub" id="viz-flags">0 flags</text></svg></div>
+      <div><div class="key">Current step</div><div class="stage-card"><span class="stage-dot" aria-hidden="true"></span><p id="stage" class="current">Connecting to workspace…</p></div></div>
+    </div>
+    <div class="activity-right">
+      <div class="key">Recent agent decisions &amp; tool calls</div>
+      <ul id="recent" class="feed"></ul>
+      <p id="recent-empty" class="empty" style="padding:8px 0">Run the agent to observe tool calls, Crossref verifications, and classifications in real time.</p>
+    </div>
+  </div>
+  <div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div>
+</div></article>
+</div>
+</section>
+
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
 <div class="evidence-summary"><div class="sum-card"><span>Needs review</span><strong id="sum-open">0</strong></div><div class="sum-card"><span>Critical empirical</span><strong id="sum-critical">0</strong></div><div class="sum-card"><span>Upstream chain flags</span><strong id="sum-chains">0</strong></div><div class="sum-card"><span>Reviewed</span><strong id="sum-done">0</strong></div></div>
 <article class="box" id="reference-box" hidden><div class="box-inner"><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">2-hop citation blast radius</span></div><div class="reference-body" id="reference-body"></div></div></article><article class="box"><div class="box-inner"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><div class="empty-panel" id="finding-empty"><p class="empty" id="finding-empty-text" style="padding:0">Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.</p><button type="button" class="subtle" id="empty-run-demo">Run sample demo ↗</button></div></div></article></section>
-<section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Audit trail</h2><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
+<section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Execution log</span><h2>Audit trail</h2></div><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
 <section class="guide" aria-labelledby="guide-title"><div><p class="kicker">Reference guide</p><h2 id="guide-title">How verification works</h2></div>
 <div class="guide-details">
 <details open><summary>How do classification labels, risk levels, and replacements work?</summary><p><b>Dependent</b> flags passages that rely on a study’s findings, methodology, or assumptions; <b>Historical</b> covers notes documenting the editorial record or critiques; <b>Ambiguous</b> routes uncertain context to human review. Confirmed notices are scored as <b>CRITICAL</b> (empirical reliance on fabricated/erroneous data), <b>EXPRESSION_OF_CONCERN</b>, <b>REINSTATED</b>, or <b>MODERATE</b>, paired with non-retracted replacement candidates from OpenAlex and Semantic Scholar.</p></details>
@@ -576,12 +804,12 @@ body:not([data-view=workspace]) .guide{display:none}
 </div></section>
 
 </main><footer class="footer wrap"><span>MarginMolt / Citation integrity workbench</span><a href="https://github.com/ewwhardik/MarginMolt" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
-<div id="cmdk-dialog" class="cmdk-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" hidden><div class="cmdk-panel"><div class="cmdk-head"><span class="meta">⌘</span><input id="cmdk-input" type="search" placeholder="Type a command (run, demo, evidence, stop, brief, bib)…" autocomplete="off"><kbd>Esc</kbd></div><ul id="cmdk-list" class="cmdk-list" role="listbox"></ul></div></div>
+<div id="cmdk-dialog" class="cmdk-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" hidden><div class="cmdk-panel"><div class="cmdk-head"><span class="meta">⌘</span><input id="cmdk-input" type="search" placeholder="Type a command (run, demo, evidence, stop, brief, bib, github)…" autocomplete="off"><kbd>Esc</kbd></div><ul id="cmdk-list" class="cmdk-list" role="listbox"></ul></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
 "use strict";
 const el=id=>document.getElementById(id);
-const ui={state:null, dirty:false, bibDirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", eventsKey:"", findingsKey:"", staticMode:false, client:null, validationError:"", urlError:"", toastTimer:null, numCache:new Map()};
+const ui={state:null, dirty:false, bibDirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", intake:"write", docView:"md", eventsKey:"", findingsKey:"", staticMode:false, client:null, validationError:"", urlError:"", toastTimer:null, numCache:new Map()};
 const fmt=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const names={idle:"Ready",running:"Running",complete:"Complete",stopped:"Stopped",error:"Needs attention"};
 const DEMO_NOTEBOOK="# Fieldwork synthesis\r\n\r\nOur outreach plan relies on the study's finding that one conversation produces lasting attitude change. https://doi.org/10.1126/science.1256151\r\n\r\n# Research integrity timeline\r\n\r\nThe paper was retracted. We discuss its retraction as a historical example of the correction process. https://doi.org/10.1126/science.1256151\r\n\r\n# Draft conclusion\r\n\r\nThe study provides the evidence for our conclusion that a brief conversation changes attitudes. https://doi.org/10.1126/science.1256151\r\n\r\n# Follow-up reading\r\n\r\nCompare the bibliography of the later door-to-door canvassing experiment. https://doi.org/10.1126/science.aad9713";
@@ -621,11 +849,70 @@ function extractBibKeys(text){
   }
   return keys;
 }
+
+function syncGutter(){
+  const ta=el("editor"), gutter=el("editor-gutter");
+  const lines=(ta.value||"").split(/\r?\n/), count=Math.max(1,lines.length);
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<count;i++){
+    const sp=document.createElement("span");
+    const ln=lines[i]||"";
+    sp.className="g-line"+(/(?:10\.\d{4,9}\/|PMID:|arXiv:|@[\w:.-]+|\[\^[\w.-]+\])/i.test(ln)?" has-cite":"");
+    sp.textContent=String(i+1);
+    frag.append(sp);
+  }
+  gutter.replaceChildren(frag);
+  gutter.scrollTop=ta.scrollTop;
+  updateActiveLine();
+}
+function updateActiveLine(){
+  const ta=el("editor");
+  const before=(ta.value||"").slice(0,ta.selectionStart??0);
+  el("active-line-badge").textContent="Ln "+before.split(/\r?\n/).length;
+}
+el("editor").addEventListener("scroll",()=>{el("editor-gutter").scrollTop=el("editor").scrollTop});
+el("editor").addEventListener("click",updateActiveLine);
+el("editor").addEventListener("keyup",updateActiveLine);
+
+function setIntake(tab){
+  ui.intake=tab;
+  for(const k of ["write","github","upload"]){
+    el("intake-"+k).setAttribute("aria-selected",String(k===tab));
+    el("panel-"+k).hidden=k!==tab;
+  }
+}
+el("intake-write").onclick=()=>setIntake("write");
+el("intake-github").onclick=()=>{setIntake("github");el("source-url").focus()};
+el("intake-upload").onclick=()=>setIntake("upload");
+
+function setDocView(mode){
+  ui.docView=mode;
+  el("tab-md").setAttribute("aria-pressed",String(mode==="md"));
+  el("tab-bib").setAttribute("aria-pressed",String(mode==="bib"));
+  el("tab-split").setAttribute("aria-pressed",String(mode==="split"));
+  el("split-panes").dataset.split=mode==="split"?"both":"single";
+  el("md-pane").hidden=mode==="bib";
+  el("bib-pane").hidden=mode==="md";
+}
+el("tab-md").onclick=()=>setDocView("md");
+el("tab-bib").onclick=()=>setDocView("bib");
+el("tab-split").onclick=()=>setDocView(ui.docView==="split"?"md":"split");
+
+function setScope(val){
+  el("depth").value=val;
+  for(const b of document.querySelectorAll("[data-depth]"))b.setAttribute("aria-checked",String(b.dataset.depth===val));
+}
+for(const b of document.querySelectorAll("[data-depth]"))b.onclick=()=>{if(!el("depth").disabled)setScope(b.dataset.depth)};
+
 function analyzeInputs(){
   const text=el("editor").value||"", bib=el("bib-editor").value||"", srcUrl=el("source-url").value.trim();
   const keys=extractBibKeys(bib);
   el("bib-badge").textContent=String(keys.size);el("bib-badge").hidden=keys.size===0&&!bib.trim();
+  el("bib-key-count").textContent=keys.size+" key"+(keys.size===1?"":"s");
   el("tel-bib").textContent=keys.size+" .bib key"+(keys.size===1?"":"s");el("tel-bib").hidden=!bib.trim()&&keys.size===0;
+  el("portal-md-stat").textContent="Notebook: "+text.length.toLocaleString()+" chars";
+  el("portal-bib-stat").textContent="BibTeX: "+keys.size+" key"+(keys.size===1?"":"s");
+
   let totalCtx=0, longPara=false, fence="";
   const dois=new Set(), specials=new Set(), defs=new Map(keys);
   const srcLines=text.split(/\r?\n/);
@@ -676,6 +963,14 @@ function analyzeInputs(){
   el("tel-special").textContent=[...specials].join(" · ");el("tel-special").hidden=specials.size===0;
   el("viz-passages").textContent=totalCtx+" ctx";
 
+  el("detected-row").hidden=dois.size===0;
+  if(dois.size){
+    const df=document.createDocumentFragment();
+    for(const id of [...dois].slice(0,6))df.append(node("span",id,"det-chip"));
+    if(dois.size>6)df.append(node("span","+"+(dois.size-6)+" more","det-chip"));
+    el("detected-chips").replaceChildren(df);
+  }
+
   let valErr="";
   if(!srcUrl){
     if(text.length>24000)valErr="Notebook exceeds 24,000 characters ("+text.length.toLocaleString()+"). Trim before scanning.";
@@ -689,16 +984,26 @@ function analyzeInputs(){
 
   let urlErr="";
   if(srcUrl){
-    const validRaw=/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.md$/i.test(srcUrl) && srcUrl.length<=1500 && !srcUrl.split("/").some(x=>x==="."||x==="..");
-    if(!validRaw)urlErr="Must start with https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md";
+    const match=srcUrl.match(/^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(?:refs\/heads\/)?([^/]+)\/([\w./-]+\.md)$/i);
+    const validRaw=Boolean(match) && srcUrl.length<=1500 && !srcUrl.split("/").some(x=>x==="."||x==="..");
+    if(!validRaw)urlErr="Must match https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md";
     el("url-badge").hidden=false;el("url-badge").dataset.state=validRaw?"valid":"invalid";el("url-badge").textContent=validRaw?"Valid .md":"Check URL";
     el("url-shell").dataset.valid=String(validRaw);
+    el("gh-preview").hidden=!validRaw;
+    if(validRaw){
+      el("gh-repo").textContent=match[1]+"/"+match[2];
+      el("gh-branch").textContent=match[3];
+      el("gh-file").textContent=match[4];
+      el("gh-bib").textContent=match[4].replace(/\.md$/i,".bib");
+    }
   }else{
-    el("url-badge").hidden=true;delete el("url-shell").dataset.valid;
+    el("url-badge").hidden=true;delete el("url-shell").dataset.valid;el("gh-preview").hidden=true;
   }
   ui.urlError=urlErr;
   el("url-validation").hidden=!urlErr;el("url-validation").textContent=urlErr;
   el("url-override-pill").hidden=!srcUrl;
+  el("url-active-dot").hidden=!srcUrl;
+  syncGutter();
 }
 
 function date(value){const n=Number(value);return new Date(n>0&&n<1e11?n*1000:n)}
@@ -706,26 +1011,11 @@ function time(value){const d=date(value);return Number.isFinite(d.valueOf())?fmt
 function message(text){el("feedback").textContent=text}
 function error(text){el("error").hidden=!text;el("error").textContent=text||""}
 function node(tag,text,className){const n=document.createElement(tag);if(className)n.className=className;if(text!=null)n.textContent=text;return n}
-function setDocTab(tab){
-  const isBib=tab==="bib";
-  el("tab-md").setAttribute("aria-selected",String(!isBib));
-  el("tab-bib").setAttribute("aria-selected",String(isBib));
-  el("md-pane").hidden=isBib;el("bib-pane").hidden=!isBib;
-  el("editor-label").textContent=isBib?"Companion.bib":"Notebook.md";
-  el("editor-label").htmlFor=isBib?"bib-editor":"editor";
-}
-el("tab-md").onclick=()=>setDocTab("md");
-el("tab-bib").onclick=()=>setDocTab("bib");
-function setScope(val){
-  el("depth").value=val;
-  for(const b of document.querySelectorAll("[data-depth]"))b.setAttribute("aria-checked",String(b.dataset.depth===val));
-}
-for(const b of document.querySelectorAll("[data-depth]"))b.onclick=()=>{if(!el("depth").disabled)setScope(b.dataset.depth)};
 function jumpToEditorLine(lineNo){
-  setDocTab("md");getView("workspace",true);
+  setIntake("write");if(ui.docView==="bib")setDocView("md");getView("workspace",true);
   const ta=el("editor"), lines=ta.value.split("\n"), idx=Math.max(0,(Number(lineNo)||1)-1);
   let start=0;for(let i=0;i<idx&&i<lines.length;i++)start+=lines[i].length+1;
-  ta.focus();ta.setSelectionRange(start,start+(lines[idx]?.length||0));
+  ta.focus();ta.setSelectionRange(start,start+(lines[idx]?.length||0));updateActiveLine();
   showToast("Jumped to line "+lineNo+" in Notebook.md");
 }
 for(const btn of document.querySelectorAll("[data-insert]"))btn.onclick=()=>{
@@ -735,6 +1025,16 @@ for(const btn of document.querySelectorAll("[data-insert]"))btn.onclick=()=>{
   ta.focus();ta.setSelectionRange(pos+snippet.length,pos+snippet.length);
   ta.dispatchEvent(new Event("input"));showToast("Inserted citation syntax");
 };
+el("bib-template-btn").onclick=()=>{
+  const bib=el("bib-editor");if(bib.disabled)return;
+  bib.value=(bib.value.trim()?bib.value.trimEnd()+"\n\n":"")+CHAIN_BIB;
+  bib.focus();bib.dispatchEvent(new Event("input"));showToast("Inserted sample @article entry");
+};
+el("fill-sample-url").onclick=()=>{
+  el("source-url").value="https://raw.githubusercontent.com/ewwhardik/MarginMolt/main/examples/notebook/fieldwork.md";
+  controls();el("source-url").focus();showToast("Loaded sample GitHub raw URL");
+};
+el("clear-override-btn").onclick=()=>{el("source-url").value="";controls();showToast("Cleared GitHub URL override")};
 
 function getView(view,scroll){if(!["workspace","evidence","audit"].includes(view))return;ui.tab=view;document.body.dataset.view=view;
  for(const key of ["workspace","evidence","audit"])el(key).hidden=view!==key;
@@ -743,7 +1043,7 @@ function getView(view,scroll){if(!["workspace","evidence","audit"].includes(view
 for(const btn of document.querySelectorAll("[data-view]"))btn.onclick=()=>{getView(btn.dataset.view,true);history.replaceState(null,"","#"+btn.dataset.view)};
 document.querySelector(".brand").onclick=e=>{e.preventDefault();getView("workspace",false);window.scrollTo({top:0,behavior:"instant"});history.replaceState(null,"","#workspace")};
 document.querySelector(".skip").onclick=e=>{e.preventDefault();getView("workspace",true)};
-document.querySelector('[data-jump="editor"]').onclick=async()=>{if(demoMode){try{await switchMode(false)}catch(err){error(err.message);return;}}getView("workspace",true);el("editor").focus()};
+document.querySelector('[data-jump="editor"]').onclick=async()=>{if(demoMode){try{await switchMode(false)}catch(err){error(err.message);return;}}setIntake("write");getView("workspace",true);el("editor").focus()};
 document.querySelector('[data-jump="audit"]').onclick=()=>getView("audit",true);
 el("empty-run-demo").onclick=()=>el("demo").click();
 function readLocation(){const view=location.hash.slice(1);getView(["workspace","audit","evidence"].includes(view)?view:"workspace",false)}
@@ -821,7 +1121,7 @@ function drawChainSvg(flags, parents){
   if(!flags.length)return null;
   const wrap=node("div",null,"chain-svg-wrap");
   const h=Math.max(120, flags.length*78+24);
-  const svg=svgEl("svg",{viewBox:"0 0 760 "+h,class:"chain-svg",role:"img","aria-label":"Interactive 2-hop citation blast radius diagram"});
+  const svg=svgEl("svg",{viewBox:"0 0 840 "+h,class:"chain-svg",role:"img","aria-label":"Interactive 2-hop citation blast radius diagram"});
   const defs=svgEl("defs");
   const mk=svgEl("marker",{id:"mm-arrow",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto-start-reverse"});
   mk.append(svgEl("path",{d:"M 1 2 L 8 5 L 1 8 z",fill:"#5b766c"}));
@@ -836,32 +1136,32 @@ function drawChainSvg(flags, parents){
     const accent=isCrit?"#b42318":isHist?"#1d624f":"#b54708";
     const bg=isCrit?"#fef3f2":isHist?"#ecfdf3":"#fffaeb";
 
-    const p1=svgEl("path",{d:`M 118 ${y} C 155 ${y}, 160 ${y}, 196 ${y}`,fill:"none",stroke:"#7b968c","stroke-width":"1.8","marker-end":"url(#mm-arrow)",class:"svg-flow"});
-    const p2=svgEl("path",{d:`M 366 ${y} C 402 ${y}, 406 ${y}, 442 ${y}`,fill:"none",stroke:accent,"stroke-width":"2","stroke-dasharray":isCrit?"0":"5 4","marker-end":"url(#mm-arrow)",class:"svg-flow"});
+    const p1=svgEl("path",{d:`M 116 ${y} C 152 ${y}, 156 ${y}, 190 ${y}`,fill:"none",stroke:"#7b968c","stroke-width":"1.8","marker-end":"url(#mm-arrow)",class:"svg-flow"});
+    const p2=svgEl("path",{d:`M 406 ${y} C 434 ${y}, 438 ${y}, 466 ${y}`,fill:"none",stroke:accent,"stroke-width":"2","stroke-dasharray":isCrit?"0":"5 4","marker-end":"url(#mm-arrow)",class:"svg-flow"});
     svg.append(p1,p2);
 
     // Node 1: Line
     const g1=svgEl("g");
-    g1.append(svgEl("rect",{x:14,y:y-18,width:100,height:36,rx:9,fill:"#eef2ec",stroke:"#b6c5bd"}));
-    const t1=svgEl("text",{x:64,y:y+4,"text-anchor":"middle",fill:"#142024",class:"svg-node-text"});
+    g1.append(svgEl("rect",{x:14,y:y-18,width:98,height:36,rx:9,fill:"#eef2ec",stroke:"#b6c5bd"}));
+    const t1=svgEl("text",{x:63,y:y+4,"text-anchor":"middle",fill:"#142024",class:"svg-node-text"});
     t1.textContent="Line "+(p?.lines?.join(",")||"?");g1.append(t1);svg.append(g1);
 
     // Node 2: Parent citing paper
     const g2=svgEl("g");
-    g2.append(svgEl("rect",{x:200,y:y-20,width:162,height:40,rx:10,fill:"#ffffff",stroke:"#9db2a7"}));
-    const t2=svgEl("text",{x:281,y:y-2,"text-anchor":"middle",fill:"#4f6468",class:"svg-node-kicker"});
+    g2.append(svgEl("rect",{x:194,y:y-20,width:208,height:40,rx:10,fill:"#ffffff",stroke:"#9db2a7"}));
+    const t2=svgEl("text",{x:298,y:y-2,"text-anchor":"middle",fill:"#4f6468",class:"svg-node-kicker"});
     t2.textContent="CITING STUDY";
-    const t2b=svgEl("text",{x:281,y:y+12,"text-anchor":"middle",fill:"#132c2f",class:"svg-node-mono"});
-    t2b.textContent=(p?.doi||"").slice(0,22);g2.append(t2,t2b);svg.append(g2);
+    const t2b=svgEl("text",{x:298,y:y+12,"text-anchor":"middle",fill:"#132c2f",class:"svg-node-mono"});
+    t2b.textContent=(p?.doi||"").slice(0,28);g2.append(t2,t2b);svg.append(g2);
 
     // Node 3: Retracted source + Verdict
     const g3=svgEl("g");
-    g3.append(svgEl("rect",{x:446,y:y-22,width:296,height:44,rx:11,fill:bg,stroke:accent,"stroke-width":"1.5"}));
-    const t3=svgEl("text",{x:460,y:y-3,fill:accent,class:"svg-node-kicker"});
+    g3.append(svgEl("rect",{x:470,y:y-22,width:354,height:44,rx:11,fill:bg,stroke:accent,"stroke-width":"1.5"}));
+    const t3=svgEl("text",{x:484,y:y-3,fill:accent,class:"svg-node-kicker"});
     t3.textContent=verdict.replaceAll("_"," ").toUpperCase();
-    const t3b=svgEl("text",{x:460,y:y+13,fill:"#142024",class:"svg-node-mono"});
-    t3b.textContent=src.doi.slice(0,34);
-    const pulseDot=svgEl("circle",{cx:722,cy:y,r:5,fill:accent,class:isCrit?"svg-dot-pulse":""});
+    const t3b=svgEl("text",{x:484,y:y+13,fill:"#142024",class:"svg-node-mono"});
+    t3b.textContent=src.doi.slice(0,38);
+    const pulseDot=svgEl("circle",{cx:804,cy:y,r:5,fill:accent,class:isCrit?"svg-dot-pulse":""});
     g3.append(t3,t3b,pulseDot);svg.append(g3);
   });
   wrap.append(svg);
@@ -947,6 +1247,7 @@ function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status===
  el("watch").disabled=!ready||ui.busy||stopped||!s.text||ui.dirty||ui.bibDirty||el("source-url").value.trim()!==(s.sourceUrl||"")||running;
  el("editor").disabled=el("bib-editor").disabled=!s||running;
  for(const b of document.querySelectorAll("[data-insert]"))b.disabled=!s||running;
+ el("bib-template-btn").disabled=el("fill-sample-url").disabled=el("portal-browse").disabled=!s||running;
  el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-clear").disabled=!s||running;
  el("clear-source").hidden=!el("source-url").value.trim()||running;
  el("export").disabled=!s;el("brief").disabled=!s?.report;for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
@@ -973,15 +1274,15 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("viz-calls").textContent=(s.calls??0)+" calls";el("viz-flags").textContent=findings.length+" flags";
  el("watch-state").textContent=s.watch?"Hourly":"Manual";
  el("watch").setAttribute("aria-checked",String(!!s.watch));
- el("schedule-detail").textContent=ui.staticMode?(s.watch?(s.nextAt?"Next browser check "+date(s.nextAt).toLocaleString():"Hourly watch active while tab is open."):"Repeat checks every hour while this tab stays open."):(s.watch?(s.nextAt?"Next check "+date(s.nextAt).toLocaleString():"Hourly checks enabled."):"First automatic check in one minute, then hourly for 48 hours.");
+ el("schedule-detail").textContent=ui.staticMode?(s.watch?(s.nextAt?"Next browser check "+date(s.nextAt).toLocaleString():"Hourly watch active while tab is open."):"Repeat hourly while this tab stays open."):(s.watch?(s.nextAt?"Next check "+date(s.nextAt).toLocaleString():"Hourly checks enabled."):"First automatic check in 1 min, then hourly for 48h.");
  el("stage").textContent=s.stage||(s.status==="idle"?"Ready for a notebook.":names[s.status]);el("event-count").textContent=events.length+(events.length===1?" event":" events");
  if(s.estimatedUsd!=null&&Number.isFinite(Number(s.estimatedUsd)))el("usage").textContent="Estimated usage $"+Number(s.estimatedUsd).toFixed(5);
  else if(s.usedGroq)el("usage").textContent="Tokens · "+s.tokens.input+" input / "+s.tokens.output+" output";
  else el("usage").textContent=ui.staticMode?"Browser local rules (zero cost)":"Usage estimate pending";
  const receipt=s.receipt;el("receipt").hidden=!receipt||s.status!=="stopped";if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
- if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000";
+ if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000 chars";
  el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
- const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,5))}
+ const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,6))}
  const activeEv=events.filter(event=>event.run===s.run);
  const progress= s.status==="complete"?4:activeEv.some(event=>event.type==="decision"||event.message==="Assess citation context")?2:activeEv.some(event=>event.type==="tool_start")?1:0;
  document.querySelectorAll("#journey li").forEach((step,i)=>{step.dataset.done=String(i<progress);if(i===progress&&s.status==="running")step.setAttribute("aria-current","step");else step.removeAttribute("aria-current")});
@@ -1003,7 +1304,7 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("result-link").disabled=!findings.length&&!s.report?.trace;
  el("workspace-scope").textContent=demoMode?"Sample":"Personal";
  el("mode-label").textContent=el("source-url").value.trim()?"GitHub source (overrides editor)":demoMode?"Sample workspace":ui.staticMode?"Browser standalone workspace":"Your Worker workspace";
- el("demo").textContent=demoMode?"Run sample again":"Run live demo";
+ el("demo-label").textContent=demoMode?"Run sample again":"Run live demo";
  if(fk!==ui.findingsKey){ui.findingsKey=fk;writeFindings(findings)}controls()}
 
 async function initStaticClient(){
@@ -1011,8 +1312,8 @@ async function initStaticClient(){
   const mod=await import("./client.mjs");
   ui.staticMode=true;
   el("byo-panel").hidden=false;
-  el("fallback-label").textContent="Use session API key for LLM classification when configured (else deterministic local rules)";
-  el("privacy-note").textContent="GitHub Pages standalone mode: notes remain in browser storage; DOIs query Crossref/OpenAlex/S2 & bundled shards directly.";
+  el("fallback-label").textContent="Use session API key when configured (else deterministic local rules)";
+  el("privacy-note").textContent="GitHub Pages standalone: notes stay in your browser; DOIs query Crossref/OpenAlex/S2 & bundled shards directly.";
   try{
     el("byo-key").value=sessionStorage.getItem("mm-byo-key")||"";
     el("byo-endpoint").value=sessionStorage.getItem("mm-byo-endpoint")||el("byo-endpoint").value;
@@ -1068,7 +1369,7 @@ async function switchMode(sample){
 el("demo").onclick=async()=>{
  try{const state=await switchMode(true);getView("workspace",false);el("journey").scrollIntoView({block:"start"});
  if(state.status==="stopped"){error("Sample workspace stopped. Re-arm it to run the example again.");return;}
- setScope("deep");el("allow-groq").checked=true;
+ setIntake("write");setScope("deep");el("allow-groq").checked=true;
  if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK,bib:"",depth:"deep",allowGroq:true});
  }catch(e){error(e.message)}
 };
@@ -1082,11 +1383,11 @@ el("byo-model").oninput=()=>{try{sessionStorage.setItem("mm-byo-model",el("byo-m
 el("start").onclick=()=>command("start",{text:el("editor").value,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked});
 el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
-el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000";controls()};
+el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000 chars";controls()};
 el("bib-editor").oninput=()=>{ui.bibDirty=true;ui.revision++;controls()};
-el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setDocTab("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
-el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setDocTab("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX preset")};
-el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
+el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
+el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setIntake("write");setDocView("split");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX split view")};
+el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";setIntake("write");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
 async function loadUploadedFile(file){
  if(!file)return;
  const isBib=/\.bib$/i.test(file.name);
@@ -1094,21 +1395,22 @@ async function loadUploadedFile(file){
  const t=await file.text();
  if(isBib){
    if(t.length>48000)throw Error("Use a .bib file up to 48,000 characters.");
-   el("bib-editor").value=t;setDocTab("bib");el("bib-editor").dispatchEvent(new Event("input"));el("bib-editor").focus();
+   el("bib-editor").value=t;setIntake("write");if(ui.docView==="md")setDocView("split");el("bib-editor").dispatchEvent(new Event("input"));el("bib-editor").focus();
    const k=extractBibKeys(t).size;message("Companion .bib imported ("+k+" keys).");showToast("Imported .bib ("+k+" keys)");
  }else{
    if(t.length>24000)throw Error("Use a notebook up to 24,000 characters.");
-   el("editor").value=t;setDocTab("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
+   el("editor").value=t;setIntake("write");if(ui.docView==="bib")setDocView("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
    message("Markdown notebook imported.");showToast("Imported Markdown notebook");
  }
  error("");
 }
-el("import").onclick=()=>el("file").click();
+el("import").onclick=el("portal-browse").onclick=()=>el("file").click();
 el("file").onchange=async()=>{try{await loadUploadedFile(el("file").files[0])}catch(err){error(err.message)}finally{el("file").value=""}};
-const dz=el("dropzone");
-dz.addEventListener("dragover",e=>{e.preventDefault();if(!el("editor").disabled)dz.classList.add("dragover")});
-dz.addEventListener("dragleave",e=>{if(!dz.contains(e.relatedTarget))dz.classList.remove("dragover")});
-dz.addEventListener("drop",async e=>{e.preventDefault();dz.classList.remove("dragover");if(el("editor").disabled)return;try{await loadUploadedFile(e.dataTransfer?.files?.[0])}catch(err){error(err.message)}});
+for(const zone of [el("dropzone"),el("upload-portal")]){
+  zone.addEventListener("dragover",e=>{e.preventDefault();if(!el("editor").disabled)zone.classList.add("dragover")});
+  zone.addEventListener("dragleave",e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove("dragover")});
+  zone.addEventListener("drop",async e=>{e.preventDefault();zone.classList.remove("dragover");if(el("editor").disabled)return;try{await loadUploadedFile(e.dataTransfer?.files?.[0])}catch(err){error(err.message)}});
+}
 
 /* Parallax Cover + Intersection Reveal + Command Palette */
 const hero=el("hero-cover");
@@ -1120,20 +1422,21 @@ if(hero&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
   });
   hero.addEventListener("pointerleave",()=>{hero.style.setProperty("--px","0");hero.style.setProperty("--py","0")});
 }
-if("IntersectionObserver" in window){
-  const obs=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");obs.unobserve(en.target)}}),{threshold:.08});
-  document.querySelectorAll(".reveal").forEach(x=>obs.observe(x));
-}else document.querySelectorAll(".reveal").forEach(x=>x.classList.add("in"));
+if("ResizeObserver" in window){
+  new ResizeObserver(()=>{if(el("editor").offsetHeight>100)el("editor-gutter").style.height=el("editor").offsetHeight+"px"}).observe(el("editor"));
+}
 
 const commands=[
   {label:"Run live sample demo",keys:"Demo",act:()=>!el("demo").disabled&&el("demo").click()},
   {label:"Run current notebook scan",keys:"Ctrl+Enter",act:()=>!el("start").disabled&&el("start").click()},
+  {label:"Switch input to Markdown + BibTeX",keys:"Input",act:()=>{getView("workspace",true);setIntake("write");el("editor").focus()}},
+  {label:"Switch input to GitHub Raw URL",keys:"Input",act:()=>{getView("workspace",true);setIntake("github")}},
+  {label:"Switch input to Upload files",keys:"Input",act:()=>{getView("workspace",true);setIntake("upload")}},
+  {label:"Toggle Markdown & .bib Split View",keys:"View",act:()=>{getView("workspace",true);setIntake("write");setDocView(ui.docView==="split"?"md":"split")}},
   {label:"Switch to Deep bibliography scope",keys:"Scope",act:()=>setScope("deep")},
   {label:"Switch to Direct citations scope",keys:"Scope",act:()=>setScope("direct")},
   {label:"Open Evidence register",keys:"View",act:()=>getView("evidence",true)},
   {label:"Open Audit trail",keys:"View",act:()=>getView("audit",true)},
-  {label:"Open Workspace editor",keys:"View",act:()=>{getView("workspace",true);el("editor").focus()}},
-  {label:"Edit Companion .bib file",keys:"Tab",act:()=>{getView("workspace",true);setDocTab("bib");el("bib-editor").focus()}},
   {label:"Load 2-hop BibTeX preset",keys:"Preset",act:()=>!el("preset-chain").disabled&&el("preset-chain").click()},
   {label:"Toggle Scheduled Monitoring",keys:"Watch",act:()=>!el("watch").disabled&&el("watch").click()},
   {label:"Trigger Kill switch / Re-arm agent",keys:"Safety",act:()=>!el("kill").disabled&&el("kill").click()},

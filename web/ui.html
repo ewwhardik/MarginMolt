@@ -12,27 +12,185 @@
 <main class="wrap" id="main"><div class="overview"><!-- COVER -->
 <div class="strip reveal" aria-label="Agent metrics"><div class="strip-cell"><div class="strip-label">Agent state</div><div class="strip-value"><i class="pip" id="pip"></i><span id="run-status">Connecting</span></div></div><div class="strip-cell"><div class="strip-label">Tool calls</div><div class="strip-value" id="calls">—</div></div><div class="strip-cell"><div class="strip-label">Needs review</div><div class="strip-value" id="open-count">—</div></div><div class="strip-cell"><div class="strip-label">Monitoring</div><div class="strip-value" id="watch-state">—</div></div><div class="progress-rail" id="run-progress" aria-hidden="true"></div></div>
 </div><div id="receipt" class="banner" hidden></div><div id="error" role="alert" class="banner" hidden></div><div class="sr" role="status" id="feedback"></div>
-<section id="workspace" class="tab-panel" tabindex="-1"><div class="section-title"><h2>Research workspace</h2><span class="health" id="connection">Connecting</span></div>
-<aside id="changes" class="banner" aria-live="polite" hidden></aside><div class="cols"><article class="box workbench-box reveal"><div class="box-inner"><div class="box-head"><div class="doc-tabs" role="tablist" aria-label="Workspace inputs"><button type="button" id="tab-md" role="tab" aria-selected="true" aria-controls="md-pane">Notebook.md</button><button type="button" id="tab-bib" role="tab" aria-selected="false" aria-controls="bib-pane">Companion .bib <span id="bib-badge" class="doc-badge" hidden>0</span></button></div><div class="head-tools"><button type="button" id="preset-sample" class="subtle">Sample</button><button type="button" id="preset-chain" class="subtle">2-hop .bib</button><button type="button" id="preset-clear" class="subtle">Clear</button><button type="button" id="import" class="subtle">Import .md / .bib</button><input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden></div></div>
-<div class="editor-wrap"><div id="dropzone" class="dropzone"><div class="drop-overlay" aria-hidden="true">Drop Markdown (.md) or BibTeX (.bib) file to load</div><div class="file-line"><label for="editor" id="editor-label" class="filename">Notebook.md</label><div class="row" style="gap:8px"><span id="url-override-pill" class="override-chip" hidden>GitHub URL overrides editor</span><span class="meta" id="edit-status">0 / 24,000</span></div></div><div class="editor-frame"><div id="md-pane"><div class="quick-insert" aria-label="Insert citation syntax"><span>Insert</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div><textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown research notes with inline DOIs, [citation links](https://doi.org/...), [@bibKeys], [^footnotes], PMID:, arXiv:, or drop a .md / .bib file here..." disabled></textarea></div><div id="bib-pane" hidden><label for="bib-editor" class="sr">Companion BibTeX definitions</label><textarea id="bib-editor" spellcheck="false" placeholder="@article{lacour2014,&#10;  title={When contact changes minds},&#10;  doi={10.1126/science.1256151}&#10;}" disabled></textarea><small>Defines <code>@citationKey</code> and <code>[[wikilink]]</code> DOIs cleanly for pasted notes and GitHub notebooks.</small></div></div></div>
-<div class="telemetry-bar"><div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div><div class="telemetry-row"><div class="tel-pills" id="doi-telemetry"><span class="tel-pill" id="tel-dois">0 / 6 DOIs</span><span class="tel-pill" id="tel-ctx">0 / 12 contexts</span><span class="tel-pill" id="tel-bib" hidden>0 .bib keys</span><span class="tel-pill" id="tel-special" hidden></span></div><span class="meta">Markdown · up to 24k chars</span></div><small id="editor-validation" class="field-error" hidden></small></div></div>
-<div class="controls-panel"><div class="control-group"><span class="control-label" id="scope-label">Review scope <span class="opt-pill">Deep traces up to 128 cited DOIs</span></span><select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select><div class="seg-group" role="radiogroup" aria-labelledby="scope-label"><button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + upstream 128-ref blast radius &amp; S2 context</span></button><button type="button" class="seg-btn" data-depth="direct" role="radio" aria-checked="false"><strong>Direct citations only</strong><span>Fast verification of matched DOIs, PMIDs, arXiv &amp; preprints</span></button></div></div>
-<div class="control-group"><label class="control-label" for="source-url">Watch a public GitHub Markdown URL <span class="opt-pill">Optional override</span></label><div class="input-shell" id="url-shell"><span class="input-prefix">raw.github</span><input id="source-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://raw.githubusercontent.com/owner/repo/main/notes.md" aria-describedby="url-hint url-validation"><span id="url-badge" class="url-badge" hidden></span><button type="button" class="icon-clear" id="clear-source" aria-label="Clear source URL" hidden>×</button></div><small id="url-hint" class="control-help">When set, this public file and companion <code>.bib</code> override the editor above on each scan.</small><small id="url-validation" class="field-error" hidden></small></div>
-<div class="engine-card"><label class="check-row"><input type="checkbox" id="allow-groq" checked> <span id="fallback-label">Use Groq fallback if Workers AI reaches capacity</span></label><details id="byo-panel" class="byo-panel" hidden><summary>Optional session API key for LLM classification (Groq / OpenAI-compatible)</summary><div class="byo-fields"><div class="byo-row"><label>API endpoint<input id="byo-endpoint" type="url" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label><label>Model name<input id="byo-model" type="text" value="llama-3.3-70b-versatile" autocomplete="off"></label></div><label>Bearer API key (stored in <code>sessionStorage</code> only, never persisted on GitHub)<input id="byo-key" type="password" placeholder="Leave blank to use zero-key deterministic classification" autocomplete="off"></label></div></details></div></div>
-<p class="disclosure" id="privacy-note">Crossref receives DOIs. Workers AI and enabled fallback receive matched citation passages for classification.</p><div class="runbar"><button class="btn primary pill-cta" id="start" disabled><span id="start-label">Run notebook</span><span class="kbd-hint">Ctrl+Enter</span><span class="btn-orb" aria-hidden="true">▶</span></button><span class="work-hint" id="mode-label">Your browser workspace</span></div><div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div></div></article>
-<article class="box activity-box reveal"><div class="box-inner"><div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div><div class="monitor"><div class="scan-viz" id="scan-viz" aria-hidden="true"><svg viewBox="0 0 420 78"><path class="viz-edge" d="M 68 38 C 118 38, 128 38, 178 38"/><path class="viz-edge" d="M 242 38 C 292 38, 302 38, 352 38"/><path class="viz-pulse" d="M 68 38 C 118 38, 128 38, 178 38"/><path class="viz-pulse" d="M 242 38 C 292 38, 302 38, 352 38" style="animation-delay:.45s"/><circle class="viz-node-ring" cx="44" cy="38" r="22" fill="none" stroke-width="1.4"/><circle cx="44" cy="38" r="18" fill="#ffffff" stroke="#a6b8af"/><text x="44" y="36" text-anchor="middle" class="viz-label">NOTES</text><text x="44" y="47" text-anchor="middle" class="viz-sub" id="viz-passages">0 ctx</text><circle class="viz-node-ring" cx="210" cy="38" r="22" fill="none" stroke-width="1.4" style="animation-delay:.3s"/><circle cx="210" cy="38" r="18" fill="#ffffff" stroke="#19594e" stroke-width="1.4"/><text x="210" y="36" text-anchor="middle" class="viz-label">VERIFY</text><text x="210" y="47" text-anchor="middle" class="viz-sub" id="viz-calls">0 calls</text><circle class="viz-node-ring" cx="376" cy="38" r="22" fill="none" stroke-width="1.4" style="animation-delay:.6s"/><circle cx="376" cy="38" r="18" fill="#ffffff" stroke="#a6b8af"/><text x="376" y="36" text-anchor="middle" class="viz-label">RISK</text><text x="376" y="47" text-anchor="middle" class="viz-sub" id="viz-flags">0 flags</text></svg></div><div class="key">Current step</div><div class="stage-card"><span class="stage-dot" aria-hidden="true"></span><p id="stage" class="current">Connecting to workspace…</p></div><ul id="recent" class="feed"></ul><p id="recent-empty" class="empty">Run the agent to observe tool calls, Crossref verifications, and classifications in real time.</p></div><div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div></div></article></div></section>
-<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Evidence register</h2><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
+
+<section id="workspace" class="tab-panel" tabindex="-1">
+<div class="section-title"><div class="section-head-group"><span class="section-kicker">01 · Manuscript &amp; Citation Input Studio</span><h2>Input your research material</h2></div><span class="health" id="connection">Connecting</span></div>
+<div class="workspace-stack">
+<aside id="changes" class="banner" aria-live="polite" hidden></aside>
+
+<!-- DEDICATED FULL-WIDTH INPUT STUDIO SECTION -->
+<article class="box workbench-box reveal" aria-label="Research input studio"><div class="box-inner">
+  <div class="box-head">
+    <div class="intake-tabs" role="tablist" aria-label="Choose input source">
+      <button type="button" id="intake-write" role="tab" aria-selected="true" aria-controls="panel-write">Markdown &amp; .bib</button>
+      <button type="button" id="intake-github" role="tab" aria-selected="false" aria-controls="panel-github">GitHub Raw URL <span id="url-active-dot" class="doc-badge" hidden>Active</span></button>
+      <button type="button" id="intake-upload" role="tab" aria-selected="false" aria-controls="panel-upload">Upload .md / .bib</button>
+    </div>
+    <div class="head-tools">
+      <button type="button" id="preset-sample" class="subtle">Sample</button>
+      <button type="button" id="preset-chain" class="subtle">2-hop .bib</button>
+      <button type="button" id="preset-clear" class="subtle">Clear all</button>
+      <button type="button" id="import" class="subtle">Browse files</button>
+      <input type="file" id="file" accept=".md,.markdown,.bib,text/markdown,text/plain" hidden>
+    </div>
+  </div>
+
+  <div class="studio-body">
+    <!-- Intake Mode 1: Write / Paste Markdown + Companion BibTeX -->
+    <div id="panel-write" role="tabpanel" aria-labelledby="intake-write">
+      <div class="editor-toolbar">
+        <div class="doc-subtabs">
+          <button type="button" id="tab-md" aria-pressed="true">Notebook.md</button>
+          <button type="button" id="tab-bib" aria-pressed="false">Companion .bib <span id="bib-badge" class="doc-badge" hidden>0</span></button>
+          <button type="button" id="tab-split" aria-pressed="false" title="Edit Markdown and Companion .bib side-by-side">Split view</button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span id="url-override-pill" class="override-chip" hidden>GitHub URL active · overrides editor <button type="button" id="clear-override-btn">Clear</button></span>
+          <span class="meta" id="edit-status">0 / 24,000 chars</span>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <div class="drop-overlay" aria-hidden="true">Drop Markdown (.md) or BibTeX (.bib) file into Input Studio</div>
+        <div id="split-panes" class="split-panes" data-split="single">
+          <div id="md-pane" class="editor-frame">
+            <div class="quick-insert" aria-label="Insert citation syntax">
+              <div class="quick-insert-left"><span class="qi-label">Insert citation</span><button type="button" class="chip-btn" data-insert=" https://doi.org/10.1126/science.1256151">+ DOI</button><button type="button" class="chip-btn" data-insert=" [@bibkey]">+ @bibkey</button><button type="button" class="chip-btn" data-insert=" [^ref1]&#10;&#10;[^ref1]: https://doi.org/10.1126/science.1256151">+ [^footnote]</button><button type="button" class="chip-btn" data-insert=" PMID: 25504724">+ PMID</button><button type="button" class="chip-btn" data-insert=" arXiv:2401.00001">+ arXiv</button><button type="button" class="chip-btn" data-insert=" 10.1101/2020.01.02.345678">+ bioRxiv</button></div>
+              <span class="cursor-pill" id="active-line-badge">Ln 1</span>
+            </div>
+            <label for="editor" class="sr" id="editor-label">Notebook.md</label>
+            <div class="ide-grid">
+              <div id="editor-gutter" class="editor-gutter" aria-hidden="true"><span class="g-line">1</span></div>
+              <textarea id="editor" spellcheck="false" aria-describedby="doi-telemetry editor-validation" placeholder="Paste Markdown research notes with inline DOIs, [citation links](https://doi.org/...), [@bibKeys], [^footnotes], PMID:, arXiv:, or drop a .md / .bib file..." disabled></textarea>
+            </div>
+          </div>
+
+          <div id="bib-pane" class="editor-frame" hidden>
+            <div class="quick-insert">
+              <div class="quick-insert-left"><span class="qi-label">Companion BibTeX</span><button type="button" class="chip-btn" id="bib-template-btn">+ Sample @article</button></div>
+              <span class="cursor-pill" id="bib-key-count">0 keys</span>
+            </div>
+            <label for="bib-editor" class="sr">Companion BibTeX definitions</label>
+            <textarea id="bib-editor" spellcheck="false" placeholder="@article{lacour2014,&#10;  title={When contact changes minds},&#10;  doi={10.1126/science.1256151}&#10;}" disabled></textarea>
+            <small>Resolves <code>@citekey</code> and <code>[[wikilink]]</code> citations cleanly alongside pasted notes or GitHub notebooks.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry-bar">
+        <div class="budget-track" aria-hidden="true"><div id="budget-fill" class="budget-fill"></div></div>
+        <div class="telemetry-row">
+          <div class="tel-pills" id="doi-telemetry"><span class="tel-pill" id="tel-dois">0 / 6 DOIs</span><span class="tel-pill" id="tel-ctx">0 / 12 contexts</span><span class="tel-pill" id="tel-bib" hidden>0 .bib keys</span><span class="tel-pill" id="tel-special" hidden></span></div>
+          <span class="meta">Markdown up to 24k chars · Drag &amp; drop supported</span>
+        </div>
+        <div class="detected-row" id="detected-row" hidden><span class="det-label">Parsed targets</span><div id="detected-chips" class="tel-pills"></div></div>
+        <small id="editor-validation" class="field-error" hidden></small>
+      </div>
+    </div>
+
+    <!-- Intake Mode 2: Public GitHub Markdown URL -->
+    <div id="panel-github" role="tabpanel" aria-labelledby="intake-github" hidden>
+      <div class="github-intake">
+        <label class="control-label" for="source-url">Public GitHub Raw Markdown URL <span class="opt-pill">Auto-loads companion .bib</span></label>
+        <div class="input-shell" id="url-shell">
+          <span class="input-prefix">raw.github</span>
+          <input id="source-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://raw.githubusercontent.com/owner/repo/main/notes.md" aria-describedby="url-hint url-validation">
+          <span id="url-badge" class="url-badge" hidden></span>
+          <button type="button" class="icon-clear" id="clear-source" aria-label="Clear source URL" hidden>×</button>
+        </div>
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <small id="url-hint" class="control-help">Supports ETag <code>304</code> revalidation and optional HMAC push webhooks. Leaving this empty scans the editor text instead.</small>
+          <button type="button" class="subtle" id="fill-sample-url">Try sample GitHub raw URL</button>
+        </div>
+        <div class="gh-meta-grid" id="gh-preview" hidden>
+          <div class="gh-meta-card"><span>Owner / Repo</span><strong id="gh-repo">—</strong></div>
+          <div class="gh-meta-card"><span>Branch</span><strong id="gh-branch">—</strong></div>
+          <div class="gh-meta-card"><span>Target file</span><strong id="gh-file">—</strong></div>
+          <div class="gh-meta-card"><span>Companion .bib probe</span><strong id="gh-bib">—</strong></div>
+        </div>
+        <small id="url-validation" class="field-error" hidden></small>
+      </div>
+    </div>
+
+    <!-- Intake Mode 3: Upload .md / .bib Files -->
+    <div id="panel-upload" role="tabpanel" aria-labelledby="intake-upload" hidden>
+      <div id="upload-portal" class="upload-portal">
+        <div class="upload-icon" aria-hidden="true">↑</div>
+        <strong>Drag &amp; drop <code>.md</code> or <code>.bib</code> files here</strong>
+        <p>Import a Markdown manuscript (up to 24,000 chars) and/or its BibTeX library (up to 48,000 chars). Loaded files populate the editor automatically for inspection.</p>
+        <button type="button" class="btn primary" id="portal-browse" style="width:auto"><span>Choose .md or .bib file</span></button>
+        <div class="upload-stats"><span class="tel-pill" id="portal-md-stat">Notebook: 0 chars</span><span class="tel-pill" id="portal-bib-stat">BibTeX: 0 keys</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN PARAMETERS & EXECUTION DECK -->
+  <div class="config-deck">
+    <div class="deck-card">
+      <span class="control-label" id="scope-label">Review scope <span class="opt-pill">Depth</span></span>
+      <select id="depth" class="sr" tabindex="-1" aria-hidden="true"><option value="deep">Citations and their bibliographies</option><option value="direct">Direct citations only</option></select>
+      <div class="seg-group" role="radiogroup" aria-labelledby="scope-label">
+        <button type="button" class="seg-btn" data-depth="deep" role="radio" aria-checked="true"><strong>Deep bibliography</strong><span>Direct citations + up to 128 cited refs &amp; S2 context</span></button>
+        <button type="button" class="seg-btn" data-depth="direct" role="radio" aria-checked="false"><strong>Direct citations only</strong><span>Fast verification of matched DOIs, PMIDs &amp; preprints</span></button>
+      </div>
+    </div>
+
+    <div class="deck-card">
+      <span class="control-label">Classification engine <span class="opt-pill">Zero-key ready</span></span>
+      <label class="check-row"><input type="checkbox" id="allow-groq" checked> <span id="fallback-label">Use Groq fallback if Workers AI reaches capacity</span></label>
+      <details id="byo-panel" class="byo-panel" hidden>
+        <summary>Optional session API key (Groq / OpenAI-compatible)</summary>
+        <div class="byo-fields">
+          <div class="byo-row"><label>API endpoint<input id="byo-endpoint" type="url" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label><label>Model<input id="byo-model" type="text" value="llama-3.3-70b-versatile" autocomplete="off"></label></div>
+          <label>Bearer key (<code>sessionStorage</code> only)<input id="byo-key" type="password" placeholder="Blank = deterministic local classifier" autocomplete="off"></label>
+        </div>
+      </details>
+      <p class="disclosure" id="privacy-note">Crossref receives DOIs. Workers AI and enabled fallback receive matched citation passages for classification.</p>
+    </div>
+
+    <div class="deck-card">
+      <div class="run-deck-top">
+        <span class="control-label">Execute review <span class="opt-pill">Ready</span></span>
+        <button class="btn primary pill-cta" id="start" disabled><span id="start-label">Run notebook</span><span class="row" style="gap:6px"><span class="kbd-hint">Ctrl+Enter</span><span class="btn-orb" aria-hidden="true">▶</span></span></button>
+        <span class="work-hint" id="mode-label">Your browser workspace</span>
+      </div>
+      <div class="setting"><div><b>Scheduled monitoring</b><p id="schedule-detail">Repeat checks on the saved notebook.</p></div><button id="watch" class="switch" role="switch" aria-label="Scheduled monitoring" aria-checked="false" disabled></button></div>
+    </div>
+  </div>
+</div></article>
+
+<!-- TIER 2: DEDICATED LIVE EXECUTION OBSERVATORY -->
+<div class="section-head-group" style="margin-top:8px"><span class="section-kicker">02 · Live Execution Telemetry &amp; Audit Stream</span></div>
+<article class="box activity-box reveal" aria-label="Live activity"><div class="box-inner">
+  <div class="box-head"><div class="box-title"><span class="symbol" aria-hidden="true">⌁</span><h3>Live activity</h3></div><span class="meta">Execution trace</span></div>
+  <div class="activity-grid">
+    <div class="activity-left">
+      <div class="scan-viz" id="scan-viz" aria-hidden="true"><svg viewBox="0 0 420 84"><path class="viz-edge" d="M 68 41 C 118 41, 128 41, 178 41"/><path class="viz-edge" d="M 242 41 C 292 41, 302 41, 352 41"/><path class="viz-pulse" d="M 68 41 C 118 41, 128 41, 178 41"/><path class="viz-pulse" d="M 242 41 C 292 41, 302 41, 352 41" style="animation-delay:.45s"/><circle class="viz-node-ring" cx="44" cy="41" r="23" fill="none" stroke-width="1.4"/><circle cx="44" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="44" y="39" text-anchor="middle" class="viz-label">NOTES</text><text x="44" y="50" text-anchor="middle" class="viz-sub" id="viz-passages">0 ctx</text><circle class="viz-node-ring" cx="210" cy="41" r="23" fill="none" stroke-width="1.4" style="animation-delay:.3s"/><circle cx="210" cy="41" r="19" fill="#ffffff" stroke="#19594e" stroke-width="1.4"/><text x="210" y="39" text-anchor="middle" class="viz-label">VERIFY</text><text x="210" y="50" text-anchor="middle" class="viz-sub" id="viz-calls">0 calls</text><circle class="viz-node-ring" cx="376" cy="41" r="23" fill="none" stroke-width="1.4" style="animation-delay:.6s"/><circle cx="376" cy="41" r="19" fill="#ffffff" stroke="#a6b8af"/><text x="376" y="39" text-anchor="middle" class="viz-label">RISK</text><text x="376" y="50" text-anchor="middle" class="viz-sub" id="viz-flags">0 flags</text></svg></div>
+      <div><div class="key">Current step</div><div class="stage-card"><span class="stage-dot" aria-hidden="true"></span><p id="stage" class="current">Connecting to workspace…</p></div></div>
+    </div>
+    <div class="activity-right">
+      <div class="key">Recent agent decisions &amp; tool calls</div>
+      <ul id="recent" class="feed"></ul>
+      <p id="recent-empty" class="empty" style="padding:8px 0">Run the agent to observe tool calls, Crossref verifications, and classifications in real time.</p>
+    </div>
+  </div>
+  <div class="box-footer"><span><span id="event-count">0 events</span> · <span id="usage">Usage estimate pending</span></span><button data-jump="audit" class="subtle">View audit trail <span class="arrow">↗</span></button></div>
+</div></article>
+</div>
+</section>
+
+<section id="evidence" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Verified findings</span><h2>Evidence register</h2></div><div class="row"><span id="find-count" class="meta"></span><button class="btn quiet" id="brief" disabled>Download review brief ↓</button></div></div>
 <div class="evidence-summary"><div class="sum-card"><span>Needs review</span><strong id="sum-open">0</strong></div><div class="sum-card"><span>Critical empirical</span><strong id="sum-critical">0</strong></div><div class="sum-card"><span>Upstream chain flags</span><strong id="sum-chains">0</strong></div><div class="sum-card"><span>Reviewed</span><strong id="sum-done">0</strong></div></div>
 <article class="box" id="reference-box" hidden><div class="box-inner"><div class="box-head"><h3>Bibliography investigation</h3><span class="meta">2-hop citation blast radius</span></div><div class="reference-body" id="reference-body"></div></div></article><article class="box"><div class="box-inner"><div class="box-head"><h3>Passage annotations</h3></div><div class="queue-filters" role="group" aria-label="Filter annotations"><button data-filter="all">All passages</button><button data-filter="open">Needs review</button><button data-filter="done">Reviewed</button><button data-filter="historical">Historical</button></div><ul class="evidence-list" id="findings"></ul><div class="empty-panel" id="finding-empty"><p class="empty" id="finding-empty-text" style="padding:0">Verified retracted or concerning citations appear here with claim risk diagnoses and replacement studies.</p><button type="button" class="subtle" id="empty-run-demo">Run sample demo ↗</button></div></div></article></section>
-<section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><h2>Audit trail</h2><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
+<section id="audit" class="tab-panel" tabindex="-1" hidden><div class="section-title"><div class="section-head-group"><span class="section-kicker">Execution log</span><h2>Audit trail</h2></div><button class="btn quiet" id="export" disabled>Export JSON <span aria-hidden="true">↓</span></button></div><article class="box"><div class="box-inner"><div class="box-head"><h3>Workspace events</h3><span class="meta">Newest first</span></div><div class="audit-body"><ul id="audit-events" class="feed"></ul><p id="audit-empty" class="empty">Events appear as the agent runs or you change its controls.</p></div></div></article></section>
 <!-- GUIDE -->
 </main><footer class="footer wrap"><span>MarginMolt / Citation integrity workbench</span><a href="https://github.com/ewwhardik/MarginMolt" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
-<div id="cmdk-dialog" class="cmdk-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" hidden><div class="cmdk-panel"><div class="cmdk-head"><span class="meta">⌘</span><input id="cmdk-input" type="search" placeholder="Type a command (run, demo, evidence, stop, brief, bib)…" autocomplete="off"><kbd>Esc</kbd></div><ul id="cmdk-list" class="cmdk-list" role="listbox"></ul></div></div>
+<div id="cmdk-dialog" class="cmdk-backdrop" role="dialog" aria-modal="true" aria-label="Command palette" hidden><div class="cmdk-panel"><div class="cmdk-head"><span class="meta">⌘</span><input id="cmdk-input" type="search" placeholder="Type a command (run, demo, evidence, stop, brief, bib, github)…" autocomplete="off"><kbd>Esc</kbd></div><ul id="cmdk-list" class="cmdk-list" role="listbox"></ul></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
 "use strict";
 const el=id=>document.getElementById(id);
-const ui={state:null, dirty:false, bibDirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", eventsKey:"", findingsKey:"", staticMode:false, client:null, validationError:"", urlError:"", toastTimer:null, numCache:new Map()};
+const ui={state:null, dirty:false, bibDirty:false, revision:0, online:false, busy:false, stopping:false, checking:false, serial:0, accepted:0, tab:"workspace", intake:"write", docView:"md", eventsKey:"", findingsKey:"", staticMode:false, client:null, validationError:"", urlError:"", toastTimer:null, numCache:new Map()};
 const fmt=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const names={idle:"Ready",running:"Running",complete:"Complete",stopped:"Stopped",error:"Needs attention"};
 const DEMO_NOTEBOOK=/* SAMPLE_NOTEBOOK */;
@@ -72,11 +230,70 @@ function extractBibKeys(text){
   }
   return keys;
 }
+
+function syncGutter(){
+  const ta=el("editor"), gutter=el("editor-gutter");
+  const lines=(ta.value||"").split(/\r?\n/), count=Math.max(1,lines.length);
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<count;i++){
+    const sp=document.createElement("span");
+    const ln=lines[i]||"";
+    sp.className="g-line"+(/(?:10\.\d{4,9}\/|PMID:|arXiv:|@[\w:.-]+|\[\^[\w.-]+\])/i.test(ln)?" has-cite":"");
+    sp.textContent=String(i+1);
+    frag.append(sp);
+  }
+  gutter.replaceChildren(frag);
+  gutter.scrollTop=ta.scrollTop;
+  updateActiveLine();
+}
+function updateActiveLine(){
+  const ta=el("editor");
+  const before=(ta.value||"").slice(0,ta.selectionStart??0);
+  el("active-line-badge").textContent="Ln "+before.split(/\r?\n/).length;
+}
+el("editor").addEventListener("scroll",()=>{el("editor-gutter").scrollTop=el("editor").scrollTop});
+el("editor").addEventListener("click",updateActiveLine);
+el("editor").addEventListener("keyup",updateActiveLine);
+
+function setIntake(tab){
+  ui.intake=tab;
+  for(const k of ["write","github","upload"]){
+    el("intake-"+k).setAttribute("aria-selected",String(k===tab));
+    el("panel-"+k).hidden=k!==tab;
+  }
+}
+el("intake-write").onclick=()=>setIntake("write");
+el("intake-github").onclick=()=>{setIntake("github");el("source-url").focus()};
+el("intake-upload").onclick=()=>setIntake("upload");
+
+function setDocView(mode){
+  ui.docView=mode;
+  el("tab-md").setAttribute("aria-pressed",String(mode==="md"));
+  el("tab-bib").setAttribute("aria-pressed",String(mode==="bib"));
+  el("tab-split").setAttribute("aria-pressed",String(mode==="split"));
+  el("split-panes").dataset.split=mode==="split"?"both":"single";
+  el("md-pane").hidden=mode==="bib";
+  el("bib-pane").hidden=mode==="md";
+}
+el("tab-md").onclick=()=>setDocView("md");
+el("tab-bib").onclick=()=>setDocView("bib");
+el("tab-split").onclick=()=>setDocView(ui.docView==="split"?"md":"split");
+
+function setScope(val){
+  el("depth").value=val;
+  for(const b of document.querySelectorAll("[data-depth]"))b.setAttribute("aria-checked",String(b.dataset.depth===val));
+}
+for(const b of document.querySelectorAll("[data-depth]"))b.onclick=()=>{if(!el("depth").disabled)setScope(b.dataset.depth)};
+
 function analyzeInputs(){
   const text=el("editor").value||"", bib=el("bib-editor").value||"", srcUrl=el("source-url").value.trim();
   const keys=extractBibKeys(bib);
   el("bib-badge").textContent=String(keys.size);el("bib-badge").hidden=keys.size===0&&!bib.trim();
+  el("bib-key-count").textContent=keys.size+" key"+(keys.size===1?"":"s");
   el("tel-bib").textContent=keys.size+" .bib key"+(keys.size===1?"":"s");el("tel-bib").hidden=!bib.trim()&&keys.size===0;
+  el("portal-md-stat").textContent="Notebook: "+text.length.toLocaleString()+" chars";
+  el("portal-bib-stat").textContent="BibTeX: "+keys.size+" key"+(keys.size===1?"":"s");
+
   let totalCtx=0, longPara=false, fence="";
   const dois=new Set(), specials=new Set(), defs=new Map(keys);
   const srcLines=text.split(/\r?\n/);
@@ -127,6 +344,14 @@ function analyzeInputs(){
   el("tel-special").textContent=[...specials].join(" · ");el("tel-special").hidden=specials.size===0;
   el("viz-passages").textContent=totalCtx+" ctx";
 
+  el("detected-row").hidden=dois.size===0;
+  if(dois.size){
+    const df=document.createDocumentFragment();
+    for(const id of [...dois].slice(0,6))df.append(node("span",id,"det-chip"));
+    if(dois.size>6)df.append(node("span","+"+(dois.size-6)+" more","det-chip"));
+    el("detected-chips").replaceChildren(df);
+  }
+
   let valErr="";
   if(!srcUrl){
     if(text.length>24000)valErr="Notebook exceeds 24,000 characters ("+text.length.toLocaleString()+"). Trim before scanning.";
@@ -140,16 +365,26 @@ function analyzeInputs(){
 
   let urlErr="";
   if(srcUrl){
-    const validRaw=/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.md$/i.test(srcUrl) && srcUrl.length<=1500 && !srcUrl.split("/").some(x=>x==="."||x==="..");
-    if(!validRaw)urlErr="Must start with https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md";
+    const match=srcUrl.match(/^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(?:refs\/heads\/)?([^/]+)\/([\w./-]+\.md)$/i);
+    const validRaw=Boolean(match) && srcUrl.length<=1500 && !srcUrl.split("/").some(x=>x==="."||x==="..");
+    if(!validRaw)urlErr="Must match https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<file>.md";
     el("url-badge").hidden=false;el("url-badge").dataset.state=validRaw?"valid":"invalid";el("url-badge").textContent=validRaw?"Valid .md":"Check URL";
     el("url-shell").dataset.valid=String(validRaw);
+    el("gh-preview").hidden=!validRaw;
+    if(validRaw){
+      el("gh-repo").textContent=match[1]+"/"+match[2];
+      el("gh-branch").textContent=match[3];
+      el("gh-file").textContent=match[4];
+      el("gh-bib").textContent=match[4].replace(/\.md$/i,".bib");
+    }
   }else{
-    el("url-badge").hidden=true;delete el("url-shell").dataset.valid;
+    el("url-badge").hidden=true;delete el("url-shell").dataset.valid;el("gh-preview").hidden=true;
   }
   ui.urlError=urlErr;
   el("url-validation").hidden=!urlErr;el("url-validation").textContent=urlErr;
   el("url-override-pill").hidden=!srcUrl;
+  el("url-active-dot").hidden=!srcUrl;
+  syncGutter();
 }
 
 function date(value){const n=Number(value);return new Date(n>0&&n<1e11?n*1000:n)}
@@ -157,26 +392,11 @@ function time(value){const d=date(value);return Number.isFinite(d.valueOf())?fmt
 function message(text){el("feedback").textContent=text}
 function error(text){el("error").hidden=!text;el("error").textContent=text||""}
 function node(tag,text,className){const n=document.createElement(tag);if(className)n.className=className;if(text!=null)n.textContent=text;return n}
-function setDocTab(tab){
-  const isBib=tab==="bib";
-  el("tab-md").setAttribute("aria-selected",String(!isBib));
-  el("tab-bib").setAttribute("aria-selected",String(isBib));
-  el("md-pane").hidden=isBib;el("bib-pane").hidden=!isBib;
-  el("editor-label").textContent=isBib?"Companion.bib":"Notebook.md";
-  el("editor-label").htmlFor=isBib?"bib-editor":"editor";
-}
-el("tab-md").onclick=()=>setDocTab("md");
-el("tab-bib").onclick=()=>setDocTab("bib");
-function setScope(val){
-  el("depth").value=val;
-  for(const b of document.querySelectorAll("[data-depth]"))b.setAttribute("aria-checked",String(b.dataset.depth===val));
-}
-for(const b of document.querySelectorAll("[data-depth]"))b.onclick=()=>{if(!el("depth").disabled)setScope(b.dataset.depth)};
 function jumpToEditorLine(lineNo){
-  setDocTab("md");getView("workspace",true);
+  setIntake("write");if(ui.docView==="bib")setDocView("md");getView("workspace",true);
   const ta=el("editor"), lines=ta.value.split("\n"), idx=Math.max(0,(Number(lineNo)||1)-1);
   let start=0;for(let i=0;i<idx&&i<lines.length;i++)start+=lines[i].length+1;
-  ta.focus();ta.setSelectionRange(start,start+(lines[idx]?.length||0));
+  ta.focus();ta.setSelectionRange(start,start+(lines[idx]?.length||0));updateActiveLine();
   showToast("Jumped to line "+lineNo+" in Notebook.md");
 }
 for(const btn of document.querySelectorAll("[data-insert]"))btn.onclick=()=>{
@@ -186,6 +406,16 @@ for(const btn of document.querySelectorAll("[data-insert]"))btn.onclick=()=>{
   ta.focus();ta.setSelectionRange(pos+snippet.length,pos+snippet.length);
   ta.dispatchEvent(new Event("input"));showToast("Inserted citation syntax");
 };
+el("bib-template-btn").onclick=()=>{
+  const bib=el("bib-editor");if(bib.disabled)return;
+  bib.value=(bib.value.trim()?bib.value.trimEnd()+"\n\n":"")+CHAIN_BIB;
+  bib.focus();bib.dispatchEvent(new Event("input"));showToast("Inserted sample @article entry");
+};
+el("fill-sample-url").onclick=()=>{
+  el("source-url").value="https://raw.githubusercontent.com/ewwhardik/MarginMolt/main/examples/notebook/fieldwork.md";
+  controls();el("source-url").focus();showToast("Loaded sample GitHub raw URL");
+};
+el("clear-override-btn").onclick=()=>{el("source-url").value="";controls();showToast("Cleared GitHub URL override")};
 
 function getView(view,scroll){if(!["workspace","evidence","audit"].includes(view))return;ui.tab=view;document.body.dataset.view=view;
  for(const key of ["workspace","evidence","audit"])el(key).hidden=view!==key;
@@ -194,7 +424,7 @@ function getView(view,scroll){if(!["workspace","evidence","audit"].includes(view
 for(const btn of document.querySelectorAll("[data-view]"))btn.onclick=()=>{getView(btn.dataset.view,true);history.replaceState(null,"","#"+btn.dataset.view)};
 document.querySelector(".brand").onclick=e=>{e.preventDefault();getView("workspace",false);window.scrollTo({top:0,behavior:"instant"});history.replaceState(null,"","#workspace")};
 document.querySelector(".skip").onclick=e=>{e.preventDefault();getView("workspace",true)};
-document.querySelector('[data-jump="editor"]').onclick=async()=>{if(demoMode){try{await switchMode(false)}catch(err){error(err.message);return;}}getView("workspace",true);el("editor").focus()};
+document.querySelector('[data-jump="editor"]').onclick=async()=>{if(demoMode){try{await switchMode(false)}catch(err){error(err.message);return;}}setIntake("write");getView("workspace",true);el("editor").focus()};
 document.querySelector('[data-jump="audit"]').onclick=()=>getView("audit",true);
 el("empty-run-demo").onclick=()=>el("demo").click();
 function readLocation(){const view=location.hash.slice(1);getView(["workspace","audit","evidence"].includes(view)?view:"workspace",false)}
@@ -263,6 +493,7 @@ function controls(){const s=ui.state, ready=ui.online&&!!s, running=s?.status===
  el("watch").disabled=!ready||ui.busy||stopped||!s.text||ui.dirty||ui.bibDirty||el("source-url").value.trim()!==(s.sourceUrl||"")||running;
  el("editor").disabled=el("bib-editor").disabled=!s||running;
  for(const b of document.querySelectorAll("[data-insert]"))b.disabled=!s||running;
+ el("bib-template-btn").disabled=el("fill-sample-url").disabled=el("portal-browse").disabled=!s||running;
  el("import").disabled=el("preset-sample").disabled=el("preset-chain").disabled=el("preset-clear").disabled=!s||running;
  el("clear-source").hidden=!el("source-url").value.trim()||running;
  el("export").disabled=!s;el("brief").disabled=!s?.report;for(const btn of document.querySelectorAll("[data-review]"))btn.disabled=!ready||ui.busy||running||stopped;
@@ -289,15 +520,15 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("viz-calls").textContent=(s.calls??0)+" calls";el("viz-flags").textContent=findings.length+" flags";
  el("watch-state").textContent=s.watch?"Hourly":"Manual";
  el("watch").setAttribute("aria-checked",String(!!s.watch));
- el("schedule-detail").textContent=ui.staticMode?(s.watch?(s.nextAt?"Next browser check "+date(s.nextAt).toLocaleString():"Hourly watch active while tab is open."):"Repeat checks every hour while this tab stays open."):(s.watch?(s.nextAt?"Next check "+date(s.nextAt).toLocaleString():"Hourly checks enabled."):"First automatic check in one minute, then hourly for 48 hours.");
+ el("schedule-detail").textContent=ui.staticMode?(s.watch?(s.nextAt?"Next browser check "+date(s.nextAt).toLocaleString():"Hourly watch active while tab is open."):"Repeat hourly while this tab stays open."):(s.watch?(s.nextAt?"Next check "+date(s.nextAt).toLocaleString():"Hourly checks enabled."):"First automatic check in 1 min, then hourly for 48h.");
  el("stage").textContent=s.stage||(s.status==="idle"?"Ready for a notebook.":names[s.status]);el("event-count").textContent=events.length+(events.length===1?" event":" events");
  if(s.estimatedUsd!=null&&Number.isFinite(Number(s.estimatedUsd)))el("usage").textContent="Estimated usage $"+Number(s.estimatedUsd).toFixed(5);
  else if(s.usedGroq)el("usage").textContent="Tokens · "+s.tokens.input+" input / "+s.tokens.output+" output";
  else el("usage").textContent=ui.staticMode?"Browser local rules (zero cost)":"Usage estimate pending";
  const receipt=s.receipt;el("receipt").hidden=!receipt||s.status!=="stopped";if(receipt){let active=typeof receipt.active==="string"?receipt.active:JSON.stringify(receipt.active??[]);el("receipt").textContent="Stop receipt · "+time(receipt.at)+" · generation "+receipt.epoch+" · "+(active&&active!=="[]"&&active!=="No pending call"?"interrupted "+active:"no active tool")+" · "+(receipt.discarded??0)+" staged findings discarded."}
- if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000";
+ if(!ui.dirty)el("edit-status").textContent=(el("editor").value.length).toLocaleString()+" / 24,000 chars";
  el("recent-empty").hidden=el("audit-empty").hidden=events.length>0;el("find-count").textContent=findings.length+" annotation"+(findings.length===1?"":"s");
- const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,5))}
+ const ek=JSON.stringify(events),fk=JSON.stringify(findings);if(ek!==ui.eventsKey){ui.eventsKey=ek;const newest=[...events].reverse();writeFeed("audit-events",newest);writeFeed("recent",newest.slice(0,6))}
  const activeEv=events.filter(event=>event.run===s.run);
  const progress= s.status==="complete"?4:activeEv.some(event=>event.type==="decision"||event.message==="Assess citation context")?2:activeEv.some(event=>event.type==="tool_start")?1:0;
  document.querySelectorAll("#journey li").forEach((step,i)=>{step.dataset.done=String(i<progress);if(i===progress&&s.status==="running")step.setAttribute("aria-current","step");else step.removeAttribute("aria-current")});
@@ -319,7 +550,7 @@ function render(s,serial){if(!s||typeof s.status!=="string"||serial<ui.accepted)
  el("result-link").disabled=!findings.length&&!s.report?.trace;
  el("workspace-scope").textContent=demoMode?"Sample":"Personal";
  el("mode-label").textContent=el("source-url").value.trim()?"GitHub source (overrides editor)":demoMode?"Sample workspace":ui.staticMode?"Browser standalone workspace":"Your Worker workspace";
- el("demo").textContent=demoMode?"Run sample again":"Run live demo";
+ el("demo-label").textContent=demoMode?"Run sample again":"Run live demo";
  if(fk!==ui.findingsKey){ui.findingsKey=fk;writeFindings(findings)}controls()}
 
 async function initStaticClient(){
@@ -327,8 +558,8 @@ async function initStaticClient(){
   const mod=await import("./client.mjs");
   ui.staticMode=true;
   el("byo-panel").hidden=false;
-  el("fallback-label").textContent="Use session API key for LLM classification when configured (else deterministic local rules)";
-  el("privacy-note").textContent="GitHub Pages standalone mode: notes remain in browser storage; DOIs query Crossref/OpenAlex/S2 & bundled shards directly.";
+  el("fallback-label").textContent="Use session API key when configured (else deterministic local rules)";
+  el("privacy-note").textContent="GitHub Pages standalone: notes stay in your browser; DOIs query Crossref/OpenAlex/S2 & bundled shards directly.";
   try{
     el("byo-key").value=sessionStorage.getItem("mm-byo-key")||"";
     el("byo-endpoint").value=sessionStorage.getItem("mm-byo-endpoint")||el("byo-endpoint").value;
@@ -384,7 +615,7 @@ async function switchMode(sample){
 el("demo").onclick=async()=>{
  try{const state=await switchMode(true);getView("workspace",false);el("journey").scrollIntoView({block:"start"});
  if(state.status==="stopped"){error("Sample workspace stopped. Re-arm it to run the example again.");return;}
- setScope("deep");el("allow-groq").checked=true;
+ setIntake("write");setScope("deep");el("allow-groq").checked=true;
  if(state.status!=="running")await command("start",{text:DEMO_NOTEBOOK,bib:"",depth:"deep",allowGroq:true});
  }catch(e){error(e.message)}
 };
@@ -398,11 +629,11 @@ el("byo-model").oninput=()=>{try{sessionStorage.setItem("mm-byo-model",el("byo-m
 el("start").onclick=()=>command("start",{text:el("editor").value,bib:el("bib-editor").value,sourceUrl:el("source-url").value.trim(),depth:el("depth").value,allowGroq:el("allow-groq").checked});
 el("kill").onclick=()=>command(ui.state?.status==="stopped"?"reset":"stop",{});
 el("watch").onclick=()=>command("watch",{enabled:!ui.state?.watch});
-el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000";controls()};
+el("editor").oninput=()=>{ui.dirty=true;ui.revision++;el("edit-status").textContent="Edited · "+el("editor").value.length.toLocaleString()+" / 24,000 chars";controls()};
 el("bib-editor").oninput=()=>{ui.bibDirty=true;ui.revision++;controls()};
-el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setDocTab("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
-el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setDocTab("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX preset")};
-el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
+el("preset-sample").onclick=()=>{el("source-url").value="";el("editor").value=DEMO_NOTEBOOK;el("bib-editor").value="";setIntake("write");setDocView("md");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("Sample notebook loaded.");showToast("Loaded sample notebook")};
+el("preset-chain").onclick=()=>{el("source-url").value="";el("editor").value=CHAIN_MD;el("bib-editor").value=CHAIN_BIB;setIntake("write");setDocView("split");setScope("deep");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));message("2-hop BibTeX preset loaded.");showToast("Loaded 2-hop BibTeX split view")};
+el("preset-clear").onclick=()=>{el("source-url").value="";el("editor").value="";el("bib-editor").value="";setIntake("write");el("editor").dispatchEvent(new Event("input"));el("bib-editor").dispatchEvent(new Event("input"));el("editor").focus();message("Editor cleared.");showToast("Workspace cleared")};
 async function loadUploadedFile(file){
  if(!file)return;
  const isBib=/\.bib$/i.test(file.name);
@@ -410,21 +641,22 @@ async function loadUploadedFile(file){
  const t=await file.text();
  if(isBib){
    if(t.length>48000)throw Error("Use a .bib file up to 48,000 characters.");
-   el("bib-editor").value=t;setDocTab("bib");el("bib-editor").dispatchEvent(new Event("input"));el("bib-editor").focus();
+   el("bib-editor").value=t;setIntake("write");if(ui.docView==="md")setDocView("split");el("bib-editor").dispatchEvent(new Event("input"));el("bib-editor").focus();
    const k=extractBibKeys(t).size;message("Companion .bib imported ("+k+" keys).");showToast("Imported .bib ("+k+" keys)");
  }else{
    if(t.length>24000)throw Error("Use a notebook up to 24,000 characters.");
-   el("editor").value=t;setDocTab("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
+   el("editor").value=t;setIntake("write");if(ui.docView==="bib")setDocView("md");el("editor").dispatchEvent(new Event("input"));el("editor").focus();
    message("Markdown notebook imported.");showToast("Imported Markdown notebook");
  }
  error("");
 }
-el("import").onclick=()=>el("file").click();
+el("import").onclick=el("portal-browse").onclick=()=>el("file").click();
 el("file").onchange=async()=>{try{await loadUploadedFile(el("file").files[0])}catch(err){error(err.message)}finally{el("file").value=""}};
-const dz=el("dropzone");
-dz.addEventListener("dragover",e=>{e.preventDefault();if(!el("editor").disabled)dz.classList.add("dragover")});
-dz.addEventListener("dragleave",e=>{if(!dz.contains(e.relatedTarget))dz.classList.remove("dragover")});
-dz.addEventListener("drop",async e=>{e.preventDefault();dz.classList.remove("dragover");if(el("editor").disabled)return;try{await loadUploadedFile(e.dataTransfer?.files?.[0])}catch(err){error(err.message)}});
+for(const zone of [el("dropzone"),el("upload-portal")]){
+  zone.addEventListener("dragover",e=>{e.preventDefault();if(!el("editor").disabled)zone.classList.add("dragover")});
+  zone.addEventListener("dragleave",e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove("dragover")});
+  zone.addEventListener("drop",async e=>{e.preventDefault();zone.classList.remove("dragover");if(el("editor").disabled)return;try{await loadUploadedFile(e.dataTransfer?.files?.[0])}catch(err){error(err.message)}});
+}
 
 /* Parallax Cover + Intersection Reveal + Command Palette */
 const hero=el("hero-cover");
@@ -436,20 +668,21 @@ if(hero&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
   });
   hero.addEventListener("pointerleave",()=>{hero.style.setProperty("--px","0");hero.style.setProperty("--py","0")});
 }
-if("IntersectionObserver" in window){
-  const obs=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");obs.unobserve(en.target)}}),{threshold:.08});
-  document.querySelectorAll(".reveal").forEach(x=>obs.observe(x));
-}else document.querySelectorAll(".reveal").forEach(x=>x.classList.add("in"));
+if("ResizeObserver" in window){
+  new ResizeObserver(()=>{if(el("editor").offsetHeight>100)el("editor-gutter").style.height=el("editor").offsetHeight+"px"}).observe(el("editor"));
+}
 
 const commands=[
   {label:"Run live sample demo",keys:"Demo",act:()=>!el("demo").disabled&&el("demo").click()},
   {label:"Run current notebook scan",keys:"Ctrl+Enter",act:()=>!el("start").disabled&&el("start").click()},
+  {label:"Switch input to Markdown + BibTeX",keys:"Input",act:()=>{getView("workspace",true);setIntake("write");el("editor").focus()}},
+  {label:"Switch input to GitHub Raw URL",keys:"Input",act:()=>{getView("workspace",true);setIntake("github")}},
+  {label:"Switch input to Upload files",keys:"Input",act:()=>{getView("workspace",true);setIntake("upload")}},
+  {label:"Toggle Markdown & .bib Split View",keys:"View",act:()=>{getView("workspace",true);setIntake("write");setDocView(ui.docView==="split"?"md":"split")}},
   {label:"Switch to Deep bibliography scope",keys:"Scope",act:()=>setScope("deep")},
   {label:"Switch to Direct citations scope",keys:"Scope",act:()=>setScope("direct")},
   {label:"Open Evidence register",keys:"View",act:()=>getView("evidence",true)},
   {label:"Open Audit trail",keys:"View",act:()=>getView("audit",true)},
-  {label:"Open Workspace editor",keys:"View",act:()=>{getView("workspace",true);el("editor").focus()}},
-  {label:"Edit Companion .bib file",keys:"Tab",act:()=>{getView("workspace",true);setDocTab("bib");el("bib-editor").focus()}},
   {label:"Load 2-hop BibTeX preset",keys:"Preset",act:()=>!el("preset-chain").disabled&&el("preset-chain").click()},
   {label:"Toggle Scheduled Monitoring",keys:"Watch",act:()=>!el("watch").disabled&&el("watch").click()},
   {label:"Trigger Kill switch / Re-arm agent",keys:"Safety",act:()=>!el("kill").disabled&&el("kill").click()},

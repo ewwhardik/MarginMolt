@@ -1,14 +1,14 @@
 [
   {
-    "time": 1795875873.0067022,
-    "run": "923eba6bf6a24554b120912235324445",
+    "time": 1795876837.0592444,
+    "run": "9876c6244eda47779e861c88cf884c4c",
     "event": "started",
     "source": "snapshot",
     "reader": "<lambda>"
   },
   {
-    "time": 1795875873.027481,
-    "run": "923eba6bf6a24554b120912235324445",
+    "time": 1795876837.0804114,
+    "run": "9876c6244eda47779e861c88cf884c4c",
     "event": "committed",
     "unresolved": [],
     "updated": 0,
@@ -16,15 +16,15 @@
     "tasks": 0
   },
   {
-    "time": 1795875873.0293026,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.0822933,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "started",
     "source": "snapshot",
     "reader": "<lambda>"
   },
   {
-    "time": 1795875873.031417,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.0851145,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "checked_doi",
     "doi": "10.1126/science.1256151",
     "notices": [
@@ -32,52 +32,55 @@
     ]
   },
   {
-    "time": 1795875873.0316658,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2060623,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "assessed",
     "path": "probe.md",
     "line": 1,
     "label": "ambiguous",
-    "scores": {}
+    "scores": {
+      "dependent": 0.0586,
+      "historical": 0.0001
+    }
   },
   {
-    "time": 1795875873.032082,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2068846,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "unresolved",
     "doi": "10.5555/agw.00",
     "reason": "DOI missing from recorded source: 10.5555/agw.00"
   },
   {
-    "time": 1795875873.0323536,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2072575,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "unresolved",
     "doi": "10.5555/agw.0001",
     "reason": "DOI missing from recorded source: 10.5555/agw.0001"
   },
   {
-    "time": 1795875873.0326083,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2075813,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "unresolved",
     "doi": "10.5555/agw.0002",
     "reason": "DOI missing from recorded source: 10.5555/agw.0002"
   },
   {
-    "time": 1795875873.0329158,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2078652,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "unresolved",
     "doi": "10.5555/agw.0003",
     "reason": "DOI missing from recorded source: 10.5555/agw.0003"
   },
   {
-    "time": 1795875873.0332458,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2081165,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "unresolved",
     "doi": "10.5555/agw.0004",
     "reason": "DOI missing from recorded source: 10.5555/agw.0004"
   },
   {
-    "time": 1795875873.0425067,
-    "run": "f90d49f4b49149a4aa5995fcceb96d06",
+    "time": 1795876837.2174363,
+    "run": "72b3425fc4f249e18f7b8be6b563b410",
     "event": "committed",
     "unresolved": [
       "10.5555/agw.00",

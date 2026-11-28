@@ -1,3 +1,4 @@
+import json
 import os
 import re
 
@@ -16,15 +17,15 @@ class CloudReader:
         self.url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{MODEL}"
         self.remaining = 32
 
-    def assess(self, text):
+    def assess(self, text, target=None):
         if len(text) > 4000:
             return "ambiguous", {}
         if self.remaining == 0:
             raise ValueError("Workers AI request budget exhausted (32 per scan)")
         self.remaining -= 1
         response = requests.post(self.url, headers={"Authorization": f"Bearer {self.token}"},
-                                 json={"messages": [{"role": "system", "content": PROMPT},
-                                                    {"role": "user", "content": text}],
+                                 json={"messages": [{"role": "system", "content": PROMPT+" Classify only the specified target paper."},
+                                                    {"role": "user", "content": json.dumps({"target":target,"passage":text})}],
                                        "temperature": 0, "max_tokens": 12},
                                  timeout=30, allow_redirects=False)
         if response.status_code != 200:

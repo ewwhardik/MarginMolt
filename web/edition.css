@@ -72,4 +72,28 @@ body:not([data-view=workspace]) .guide { display:none; }
 
 #source-url{min-width:0;width:100%;box-sizing:border-box;padding:.6rem;font:inherit;color:#173c35;background:#fff;border:1px solid #8baba0;border-radius:.3rem}
 
-.notice-title{margin:.35rem 0 .8rem;font-size:.9rem;color:#31564d;overflow-wrap:anywhere}
+.notice-title{margin:.35rem 0 0;font-size:.86rem;color:#31564d;overflow-wrap:anywhere}
+.chain-graph{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.6rem 0;padding:.55rem .7rem;border-radius:5px;background:#ffffffcc;border:1px solid #c9d8ce}
+.evidence-list small{display:block;color:#425251;margin:.3rem 0}
+.section-title .row{gap:12px;flex-wrap:wrap}
+.source-url-row{display:flex;gap:8px;align-items:center}
+.check-row{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;margin-top:.2rem}
+.risk-box{margin:12px 0;padding:12px 14px;border-radius:6px;border-left:3px solid #6b7b76;background:#f4f6f3}
+.risk-box[data-risk="CRITICAL"]{border-color:#b42318;background:#fef3f2}
+.risk-box[data-risk="EXPRESSION_OF_CONCERN"]{border-color:#b54708;background:#fffaeb}
+.risk-box[data-risk="REINSTATED"]{border-color:#1d624f;background:#ecfdf3}
+.risk-box[data-risk="MODERATE"]{border-color:#93370d;background:#fff6ed}
+.risk-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.risk-badge{font:650 10px/1 var(--mono);padding:4px 8px;border-radius:99px;background:#1e3834;color:#fff;letter-spacing:.05em}
+.risk-box[data-risk="CRITICAL"] .risk-badge{background:#b42318}
+.risk-box[data-risk="EXPRESSION_OF_CONCERN"] .risk-badge{background:#b54708}
+.risk-box[data-risk="REINSTATED"] .risk-badge{background:#1d624f}
+.risk-box[data-risk="MODERATE"] .risk-badge{background:#93370d}
+.risk-box p{margin:0;font-size:14px;line-height:1.5;color:#1b2e2a}
+.replacements{margin:12px 0;padding:12px 14px;border:1px solid #d5ded8;border-radius:6px;background:#fbfcfa}
+.replacements-title{font:650 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#2b4c43;margin-bottom:8px}
+.replacement-item{padding:8px 0;border-top:1px solid #e4eae6}
+.replacement-item:first-of-type{padding-top:2px;border-top:0}
+.replacement-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.replacement-row a{font-weight:600;color:#173c35}
+.cite-pill{font:11px var(--mono);color:#2d5247;background:#e6eee8;padding:2px 7px;border-radius:99px;white-space:nowrap}

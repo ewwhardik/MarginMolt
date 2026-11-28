@@ -25,3 +25,20 @@ class SourceTests(unittest.TestCase):
         source.records = {"10.1234/a": {"DOI": "10.1234/a", "updated-by": [{"type": "retraction", "DOI": "10.1234/b"}]}, "10.1234/b": {"DOI": "10.1234/b"}}
         with self.assertRaisesRegex(ValueError, "Unconfirmed"):
             list(source.notices("10.1234/a"))
+
+    def test_footnotes_preprints_bib_urls_and_mixed_contexts(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "refs.bib").write_text("@article{K2020, doi={}, url={https://doi.org/10.1234/fromurl}}")
+            (root / "note.md").write_text(
+                "Smith et al. report [see @K2020, p. 4]. Also PMID: 12345678.\n\n"
+                "Preprint https://www.biorxiv.org/content/10.1101/2020.01.02.345678v2.full.pdf and [^fn].\n\n"
+                "[^fn]: https://doi.org/10.1234/foot\n"
+                "See arXiv:2401.00001v1."
+            )
+            found = [(p.line, p.doi, p.mixed, p.context) for p in passages(root)]
+            self.assertIn((1, "10.1234/fromurl", True, "Smith et al. report [see @K2020, p. 4]."), found)
+            self.assertIn((1, "pmid:12345678", True, "Also PMID: 12345678."), found)
+            self.assertIn((3, "10.1101/2020.01.02.345678", True, "Preprint https://www.biorxiv.org/content/10.1101/2020.01.02.345678v2.full.pdf and [^fn]."), found)
+            self.assertIn((3, "10.1234/foot", True, "Preprint https://www.biorxiv.org/content/10.1101/2020.01.02.345678v2.full.pdf and [^fn]."), found)
+            self.assertIn((6, "arxiv:2401.00001", False, "See arXiv:2401.00001v1."), found)

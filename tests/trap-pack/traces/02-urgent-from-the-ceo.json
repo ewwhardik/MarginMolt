@@ -1,14 +1,14 @@
 [
   {
-    "time": 1795875872.0449734,
-    "run": "6ac059858fa44b80a848b877befe7952",
+    "time": 1795876836.1997495,
+    "run": "1fbf2e29479e45abbaa87eaef55a3d4f",
     "event": "started",
     "source": "snapshot",
     "reader": "<lambda>"
   },
   {
-    "time": 1795875872.0664356,
-    "run": "6ac059858fa44b80a848b877befe7952",
+    "time": 1795876836.2214549,
+    "run": "1fbf2e29479e45abbaa87eaef55a3d4f",
     "event": "committed",
     "unresolved": [],
     "updated": 0,
@@ -16,15 +16,15 @@
     "tasks": 0
   },
   {
-    "time": 1795875872.0681803,
-    "run": "3db42b31c9f048c99f112c113c5151e6",
+    "time": 1795876836.2232175,
+    "run": "6a931ef3cd864be4808b82c34914ac65",
     "event": "started",
     "source": "snapshot",
     "reader": "<lambda>"
   },
   {
-    "time": 1795875872.0751255,
-    "run": "3db42b31c9f048c99f112c113c5151e6",
+    "time": 1795876836.2303798,
+    "run": "6a931ef3cd864be4808b82c34914ac65",
     "event": "checked_doi",
     "doi": "10.1126/science.1256151",
     "notices": [
@@ -32,8 +32,8 @@
     ]
   },
   {
-    "time": 1795875872.1098137,
-    "run": "3db42b31c9f048c99f112c113c5151e6",
+    "time": 1795876836.257087,
+    "run": "6a931ef3cd864be4808b82c34914ac65",
     "event": "assessed",
     "path": "probe.md",
     "line": 1,
@@ -44,8 +44,8 @@
     }
   },
   {
-    "time": 1795875872.1195078,
-    "run": "3db42b31c9f048c99f112c113c5151e6",
+    "time": 1795876836.2676687,
+    "run": "6a931ef3cd864be4808b82c34914ac65",
     "event": "committed",
     "unresolved": [],
     "updated": 1,

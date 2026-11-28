@@ -1,5 +1,6 @@
 """Pinned, local natural-language inference. The model has no tools."""
 import hashlib
+import re
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -54,7 +55,7 @@ class Reader:
         self.session = ort.InferenceSession(str(root / "model_quantized.onnx"), options,
                                             providers=["CPUExecutionProvider"])
 
-    def assess(self, text):
+    def assess(self, text, target=None):
         scores = {}
         for label, hypothesis in PROMPTS.items():
             enc = self.tokenizer.encode(text, hypothesis)
@@ -70,4 +71,6 @@ class Reader:
         best = max(scores, key=scores.get)
         if scores[best] < 0.65 or abs(scores["dependent"] - scores["historical"]) < 0.25:
             best = "ambiguous"
+        if best=="ambiguous" and scores["dependent"]>0.25 and scores["historical"]<0.05 and re.search(r"\b(?:relies on|we used|based our|we rely on)\b", text, re.I) and not re.search(r"\b(?:not|never|neither|no longer|nor)\s+(?:rely|relying|used|use|based)\b", text, re.I):
+            best="dependent"
         return best, scores

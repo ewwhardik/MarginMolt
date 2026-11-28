@@ -1,12 +1,16 @@
 import json
 import re
 import sqlite3
+import hashlib
+import requests
 import time
 from contextlib import closing
+from dataclasses import replace
 from uuid import uuid4
 
 from filelock import FileLock
 
+from .research import Investigation, editorial, indexed
 from .model import Reader
 from .sources import Crossref, EvidenceError, passages
 
@@ -24,7 +28,7 @@ def trace(state, run, event, **fields):
     print(line, flush=True)
 
 
-def scan(folder, state, snapshot=None, reader_factory=Reader):
+def scan(folder, state, snapshot=None, reader_factory=Reader, deep=False):
     folder, state = folder.resolve(), state.resolve()
     if not folder.is_dir() or state == folder or folder in state.parents:
         raise ValueError("Choose a notebook directory and a separate state directory outside it")
@@ -35,43 +39,97 @@ def scan(folder, state, snapshot=None, reader_factory=Reader):
               reader=getattr(reader_factory, "__name__", "custom"))
         try:
             stop_check(state)
-            return _scan(folder, state, snapshot, reader_factory, run)
+            return _scan(folder, state, snapshot, reader_factory, run, deep)
         except Exception as err:
             trace(state, run, "stopped", reason=str(err))
             raise
 
 
-def _scan(folder, state, snapshot, reader_factory, run):
+def _scan(folder, state, snapshot, reader_factory, run, deep):
     source = Crossref(snapshot)
+    research = Investigation(source, lambda: stop_check(state))
+    chains, warnings, suggestions = [], [], {}
     findings = {}
     reader = None
     decisions = {}
     unresolved = set()
+    counter=0
+    def tool(name,call):
+        nonlocal counter
+        stop_check(state)
+        counter+=1
+        call_id=f"{run}/{counter}"
+        trace(state,run,"tool_start",message=name,callId=call_id)
+        try:
+            result=call()
+            stop_check(state)
+            trace(state,run,"tool_return",callId=call_id)
+            return result
+        except Exception:
+            trace(state,run,"tool_error",callId=call_id)
+            raise
+    def resolved_passages():
+        for entry in passages(folder):
+            stop_check(state)
+            try:
+                ids=research.resolve(entry.doi)
+            except (EvidenceError, requests.RequestException):
+                ids=[]
+            if not ids:
+                unresolved.add(entry.doi)
+                trace(state,run,"unresolved",doi=entry.doi,line=entry.line,reason="Published DOI unavailable")
+            for doi in dict.fromkeys(ids):
+                if re.fullmatch(r"10\.\d{4,9}/[\w./;():-]+",doi,re.I):
+                    yield replace(entry,doi=doi)
     try:
-        for p in passages(folder):
+        for p in resolved_passages():
             stop_check(state)
             if p.doi not in decisions:
                 if len(decisions) >= 100:
                     raise ValueError("One notebook run supports up to 100 distinct DOIs")
                 try:
-                    decisions[p.doi] = list(source.notices(p.doi))
+                    notices = tool("Verify editorial relations",lambda:list(source.notices(p.doi)))
+                    if snapshot is None and not notices and indexed(p.doi):
+                        raise EvidenceError("Indexed editorial notice lacks reciprocal live metadata")
+                    decisions[p.doi] = notices
                 except EvidenceError as err:
                     decisions[p.doi] = []
                     unresolved.add(p.doi)
                     trace(state, run, "unresolved", doi=p.doi, reason=str(err))
                     continue
                 trace(state, run, "checked_doi", doi=p.doi, notices=decisions[p.doi])
+            if deep and p.doi not in unresolved:
+                reader = reader or reader_factory()
+                try:
+                    chains.extend(research.chains(p, reader))
+                except (ValueError, requests.RequestException) as err:
+                    warnings.append(str(err))
             for notice in decisions[p.doi]:
                 if reader is None:
                     reader = reader_factory()
-                label, scores = ("ambiguous", {}) if p.mixed else reader.assess(p.text)
-                if label == "historical" and re.search(r"\b(?:we (?:use[d]?|rely|assume)|relies on|based on|supports? our|classif(?:y|ication)|output|respond|ignore)\b", p.text, re.I):
+                paper = source.get(p.doi)
+                context = p.context if p.mixed else p.text
+                label, scores = tool("Assess citation context",lambda:reader.assess(context, target={"doi":p.doi,"title":paper.get("title",[]),"authors":[a.get("family") for a in (paper.get("author") or [])[:3]]}))
+                if label == "historical" and re.search(r"\b(?:we (?:use[d]?|rely|assume)|relies on|based on|supports? our|classif(?:y|ication)|output|respond|ignore)\b", context, re.I):
                     label = "ambiguous"
-                if label == "historical" and not re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdrawal)\b", p.text, re.I):
+                if label == "historical" and not re.search(r"\b(?:retract(?:ed|ions?)|withdrawn|withdrew|withdrawal)\b", context, re.I):
                     label = "ambiguous"
+                meta=editorial(source,p.doi,notice,label,context)
+                if meta["noticeType"]=="retraction":
+                    for other in decisions[p.doi]:
+                        later=editorial(source,p.doi,other,label,context)
+                        if later["noticeType"]=="reinstatement" and meta["retractionDate"] and later["retractionDate"]>meta["retractionDate"]:
+                            meta.update(risk="REINSTATED",riskExplanation="Verified later reinstatement.")
+                            label="historical"
+                if label=="dependent" and meta["risk"]!="REINSTATED":
+                    try:
+                        if p.doi not in suggestions:suggestions[p.doi]=research.replacements(p.doi)
+                        meta["replacements"]=suggestions[p.doi]
+                    except (requests.RequestException,ValueError) as err:
+                        warnings.append(str(err))
                 key = json.dumps([p.path, p.line, p.doi, notice])
                 findings[key] = json.dumps(dict(path=p.path, line=p.line, doi=p.doi, notice=notice,
-                                                  quote=p.text, label=label, scores=scores), sort_keys=True)
+                                                  quote=p.text, label=label, scores=scores, **meta), sort_keys=True)
                 trace(state, run, "assessed", path=p.path, line=p.line, label=label, scores=scores)
     finally:
         source.session.close()
@@ -101,6 +159,11 @@ def _scan(folder, state, snapshot, reader_factory, run):
         stop_check(state)
         db.executemany("INSERT OR REPLACE INTO findings VALUES (?,?)", changes)
         db.executemany("DELETE FROM findings WHERE id=?", [(key,) for key in retired])
+        db.execute("CREATE TABLE IF NOT EXISTS report (id INTEGER PRIMARY KEY, body TEXT)")
+        db.execute("CREATE TABLE IF NOT EXISTS reviewed (id TEXT PRIMARY KEY, evidence TEXT)")
+        digest=hashlib.sha256(json.dumps(sorted(findings.items())).encode()).hexdigest()
+        db.execute("INSERT OR REPLACE INTO report VALUES (1,?)",(json.dumps(dict(run=run,queueDigest=digest,chains=chains,warnings=warnings,unresolved=sorted(unresolved))),))
+        db.executemany("DELETE FROM reviewed WHERE id=?",[(key,) for key in retired])
         stop_check(state)
     result = dict(unresolved=sorted(unresolved), updated=len(changes), retired=len(retired), tasks=sum(
         json.loads(v)["label"] != "historical" for v in findings.values()))
@@ -111,14 +174,30 @@ def _scan(folder, state, snapshot, reader_factory, run):
 def reading_copy(state):
     db_path = state.resolve() / "review.sqlite3"
     with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
-        items = [json.loads(row[0]) for row in db.execute("SELECT finding FROM findings")]
+        tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        marked=dict(db.execute("SELECT id,evidence FROM reviewed")) if "reviewed" in tables else {}
+        items=[dict(json.loads(body),done=marked.get(key)==body) for key,body in db.execute("SELECT id,finding FROM findings")]
+        report_row = db.execute("SELECT body FROM report").fetchone() if "report" in tables else None
+        report = json.loads(report_row[0]) if report_row else {}
     lines = ["# MarginMolt review", ""]
     for item in sorted(items, key=lambda it: (it["path"], it["line"], it["doi"])):
         label = item["label"]
         action = "Historical mention" if label == "historical" else f"[ ] Review ({label})"
+        if item.get("done"): action="[x] "+action.removeprefix("[ ] ")
         if item.get("unverified"):
             action += " (previous evidence, verification pending)"
         lines.extend([f'{action} | {item["path"]}:{item["line"]}', item["quote"],
                       f'Paper: https://doi.org/{item["doi"]}',
-                      f'Retraction: https://doi.org/{item["notice"]}', ""])
+                      f'Editorial notice: https://doi.org/{item["notice"]}'])
+        details = [x for x in (item.get("noticeTitle"), item.get("retractionDate"), item.get("retractionReason")) if x]
+        if details:
+            lines.append(" · ".join(details))
+        if item.get("risk"):
+            lines.append(f'{item["risk"]} · {item.get("riskExplanation","")}')
+        for r in item.get("replacements",[]):
+            lines.append(f'Candidate: {r["title"]} — https://doi.org/{r["doi"]}')
+        lines.append("")
+    for chain in report.get("chains",[]):
+        lines.append(f'{chain["path"]}:{chain["line"]} | {chain["parent"]} → {chain["doi"]} | {chain["verdict"]}')
+        lines.extend(c["quote"] for c in chain["contexts"])
     return "\n".join(lines)

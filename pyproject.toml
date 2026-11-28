@@ -14,3 +14,6 @@ marginmolt = "marginmolt.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["marginmolt*"]
+
+[tool.setuptools.package-data]
+marginmolt = ["data/*.bin", "data/manifest.json"]

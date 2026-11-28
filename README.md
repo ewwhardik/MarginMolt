@@ -55,9 +55,17 @@ The [live cloud trace](traces/cloudflare-live.jsonl) shows the initial scan and 
 marginmolt watch examples/notebook --interval 3600
 ```
 
-The local scanner also resolves Pandoc citekeys such as `[@Field2014]` and Obsidian links such as `[[Field2014]]` against DOI-bearing entries in the vault’s `.bib` files, using bibtexparser.
+The local scanner resolves Pandoc citekeys (`[@Field2014]`, `[see @Field2014, p. 4]`), Obsidian links (`[[Field2014]]`), Markdown footnotes (`[^study]`), `PMID:`, `arXiv:`, and bioRxiv preprints against `.bib` files and Crossref/Europe PMC/DataCite relations. Add `--deep` to run 2-hop bibliography chain checks and verified replacement lookups, and `--emit-sidecars DIR` in `watch` to write non-destructive Obsidian callouts outside the notebook.
 
-The local watcher writes a fresh `review-brief.md` to its state directory after each completed scan.
+The local watcher writes `review-brief.md` to its state directory after each scan. Manage the local workspace with:
+
+```sh
+marginmolt mark <finding-id> --state .marginmolt
+marginmolt export --state .marginmolt > audit.json
+marginmolt stop --state .marginmolt
+marginmolt reset --state .marginmolt
+marginmolt mcp examples/notebook --state .marginmolt
+```
 
 Runs emit JSON events to stdout and append them to `.marginmolt/trace.jsonl`. Place an empty file named `STOP` in the state directory to stop at a checkpoint. Remove it and rerun to resume. Each notebook needs its own private `--state` directory outside the notebook. The state contains verbatim research excerpts. A failed run leaves the previous queue available. Watch exits after an unrecoverable error and reports the cause.
 

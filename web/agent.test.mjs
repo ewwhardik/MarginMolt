@@ -4,6 +4,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 
 import edge, { Workspace, plan } from './worker.mjs';
+import { bibKeys } from './citations.mjs';
+import { diagnosis } from './research.mjs';
+import { gzipSync } from 'node:zlib';
 
 const notebook = 'We rely on the study for our conclusion. [Source](https://doi.org/10.1126/science.1256151)';
 const records = JSON.parse(await readFile(new URL('../examples/crossref.json', import.meta.url)));
@@ -390,7 +393,7 @@ test('quota fallback sends the cited passage, records its model and respects use
       assert.equal(init.headers.Authorization,'Bearer mock-only');
       const body=JSON.parse(init.body);
       assert.equal(body.model,'openai/gpt-oss-120b');
-      assert.equal(body.messages[1].content,notebook);
+      assert.equal(JSON.parse(body.messages[1].content).passage,notebook);
       return Response.json({choices:[{message:{content:'dependent'}}],usage:{prompt_tokens:30,completion_tokens:12}});
     }
     return Response.json({message:records[decodeURIComponent(new URL(url).pathname.slice(7))]});
@@ -448,4 +451,143 @@ test('a workspace exhausted its own scan budget without consuming another reserv
   const other=actor(context());other.env.BUDGET=w.env.BUDGET;
   await command(other,'start',{text:'No citations'});await other.alarm();
   assert.equal((await state(other)).status,'complete');assert.equal(reservations,1);
+});
+
+test('hourly watch crosses UTC midnight independently of manual quota',async t=>{
+  const start=Date.UTC(2026,10,28);
+  t.mock.timers.enable({apis:['Date'],now:start});
+  const w=actor(context());w.env.BUDGET={idFromName:id=>id,get:()=>({fetch:async()=>Response.json({ok:true})})};
+  await command(w,'start',{text:'No citations'});await w.alarm();await command(w,'watch',{enabled:true});
+  w.kv.put('usage:scan',{day:'2026-11-28',count:24});
+  for(let hour=0;hour<27;hour++){
+    t.mock.timers.setTime(start+60000+hour*3600000);
+    await w.alarm();
+    const s=await state(w);
+    assert.equal(s.status,'complete');assert.equal(s.trigger,'timer');
+    assert.equal(s.nextAt,Date.now()+3600000);
+  }
+  w.env.BUDGET.get=()=>({fetch:async()=>Response.json({}, {status:429})});
+  t.mock.timers.setTime(w.s.nextAt);await w.alarm();
+  assert.equal(w.s.status,'idle');assert.equal(w.s.nextAt,Date.UTC(2026,10,30));
+});
+
+test('bibKeys handles empty doi fallback, mixed spans, and diagnosis levels',()=>{
+  const bib='@article{A1, doi={ }, url={https://doi.org/10.1234/url-doi}} @article{B2, doi={10.1234/direct}}';
+  const keys=bibKeys(bib);
+  assert.equal(keys.get('@a1'),'10.1234/url-doi');
+  assert.equal(keys.get('@b2'),'10.1234/direct');
+  const items=plan('Smith et al. extend [see @A1, p. 4; Also @B2]. Also check https://www.biorxiv.org/content/10.1101/2020.01.02.345678v2.full.pdf.',keys);
+  assert.equal(items.length,3);
+  assert.equal(items[0].mixed,true);
+  assert.equal(items[0].context,'Smith et al. extend [see @A1, p. 4; Also @B2].');
+  assert.equal(items[2].doi,'10.1101/2020.01.02.345678');
+  assert.equal(diagnosis('retraction','Falsification/Fabrication of Data','dependent','We use the measured effect.')[0],'CRITICAL');
+  assert.equal(diagnosis('expression-of-concern','','dependent','Claim')[0],'EXPRESSION_OF_CONCERN');
+  assert.equal(diagnosis('reinstatement','','dependent','Claim')[0],'REINSTATED');
+});
+
+test('deep chains verify citing context and fall back to Semantic Scholar for vetted replacements',async t=>{
+  const ctx=context();
+  const seenTargets=[];
+  const parent='10.9999/later', retracted='10.1126/science.1256151', notice='10.1126/science.aac6638', replacement='10.1000/rep';
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(retracted)));
+  const shardKey=(hash[0]>>4).toString(16);
+  const shardBody=gzipSync(Buffer.from(JSON.stringify({[retracted]:[['retraction',notice,'2015-06-05','Falsification/Fabrication of Data']]})));
+  const w=new Workspace(ctx,{
+    OPENALEX_MAILTO:'ops@marginmolt.example',
+    INDEX:{async fetch(url){
+      const name=new URL(url).pathname.slice(1);
+      return new Response(name===shardKey+'.bin'?shardBody:gzipSync(Buffer.from('{}')));
+    }},
+    AI:{async run(_m,input){
+      const payload=JSON.parse(input.messages[1].content);
+      seenTargets.push(payload.target_doi);
+      return {response:'dependent'};
+    }},
+  });
+  t.mock.method(globalThis,'fetch',async url=>{
+    const u=new URL(url);
+    if(u.hostname==='api.crossref.org'){
+      const doi=decodeURIComponent(u.pathname.slice(7)).toLowerCase();
+      if(doi===parent)return Response.json({message:{DOI:parent,title:['Later experiment'],reference:[{DOI:retracted}]}});
+      if(doi===replacement)return Response.json({message:{DOI:replacement,title:['Replication of contact changes minds']}});
+      return Response.json({message:records[doi]});
+    }
+    if(u.hostname==='api.semanticscholar.org' && u.pathname.includes('/references')){
+      return Response.json({data:[{citedPaper:{externalIds:{DOI:retracted}},contexts:['We used their reported effect size.']}]});
+    }
+    if(u.hostname==='api.openalex.org'){
+      assert.equal(u.searchParams.get('mailto'),'ops@marginmolt.example');
+      return new Response('rate limited',{status:429});
+    }
+    if(u.hostname==='api.semanticscholar.org' && u.pathname.includes('/paper/search')){
+      return Response.json({data:[
+        {externalIds:{DOI:retracted},title:'When contact changes minds retracted',year:2014,citationCount:99},
+        {externalIds:{DOI:replacement},title:'When contact changes minds replication experiment',year:2017,citationCount:55},
+      ]});
+    }
+    throw new Error('Unexpected host '+u.hostname);
+  });
+  await command(w,'start',{text:'We extend '+parent+' and cite 10.1234/other. Wait: only '+parent+' relies on data.',depth:'deep'});
+  await w.alarm();
+  const s=await state(w);
+  assert.equal(s.status,'complete');
+  const src=s.report.trace.sources.find(x=>x.doi===retracted);
+  assert.equal(src.chains[0].verdict,'chain_dependent');
+  assert.deepEqual(src.replacements.map(r=>r.doi),[replacement]);
+  assert.ok(seenTargets.includes(retracted));
+  assert.ok(seenTargets.includes(parent));
+});
+
+test('GitHub webhook verifies HMAC, dispatches alerts on new findings, and stop records discarded actions',async t=>{
+  const secret='test-webhook-secret';
+  const payload=JSON.stringify({ref:'refs/heads/main',repository:{full_name:'author/vault'}});
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sigBuf=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(payload));
+  const sig='sha256='+Array.from(new Uint8Array(sigBuf),b=>b.toString(16).padStart(2,'0')).join('');
+
+  const ctx=context();
+  ctx.id={toString:()=>'ws-uuid-1'};
+  let releaseWebhook;
+  const w=new Workspace(ctx,{
+    GITHUB_WEBHOOK_SECRET:secret,
+    GITHUB_WATCH_REPO:'author/vault',
+    ALERT_WORKSPACE_ID:'ws-uuid-1',
+    WEBHOOK_URL:'https://hooks.example/alert',
+    WEBHOOK_ALLOWED_HOST:'hooks.example',
+    AI:{async run(){return {response:'dependent'};}},
+  });
+  const env={
+    GITHUB_WEBHOOK_SECRET:secret,
+    GITHUB_WATCH_REPO:'author/vault',
+    ALERT_WORKSPACE_ID:'ws-uuid-1',
+    WORKSPACES:{idFromName:n=>n,idFromString:n=>n,get:()=>({fetch:(u,init)=>w.fetch(new Request(u,init))})},
+  };
+  t.mock.method(globalThis,'fetch',async (url,init)=>{
+    const u=new URL(url);
+    if(u.hostname==='raw.githubusercontent.com')return new Response(notebook,{headers:{etag:'"r1"'}});
+    if(u.hostname==='api.crossref.org')return Response.json({message:records[decodeURIComponent(u.pathname.slice(7))]});
+    if(u.hostname==='hooks.example')return new Promise((_,reject)=>{
+      releaseWebhook=()=>reject(init.signal.reason);
+      init.signal.addEventListener('abort',()=>reject(init.signal.reason),{once:true});
+    });
+    throw new Error('Unexpected '+u.hostname);
+  });
+  await command(w,'start',{sourceUrl:'https://raw.githubusercontent.com/author/vault/main/notes.md'});
+  await w.alarm();
+  await command(w,'watch',{enabled:true});
+  assert.equal((await edge.fetch(new Request('https://marginmolt.example/api/webhook/github',{method:'POST',headers:{'x-github-event':'push','x-github-delivery':'deliv-1','x-hub-signature-256':'sha256='+'0'.repeat(64)},body:payload}),env)).status,403);
+  const okPush=await edge.fetch(new Request('https://marginmolt.example/api/webhook/github',{method:'POST',headers:{'x-github-event':'push','x-github-delivery':'deliv-1','x-hub-signature-256':sig},body:payload}),env);
+  assert.equal(okPush.status,202);
+  assert.equal((await okPush.json()).accepted,true);
+  w.s.findings=[]; // Ensure next run detects added finding to trigger alert.
+  w.s.nextAt=Date.now()-1;
+  const pushAlarm=w.alarm();
+  await until(()=>releaseWebhook);
+  await command(w,'stop');
+  await pushAlarm;
+  const stopped=await state(w);
+  assert.equal(stopped.status,'stopped');
+  assert.equal(stopped.receipt.discarded_actions,1);
+  assert.equal(stopped.receipt.deliveryOutcome,'unknown');
 });

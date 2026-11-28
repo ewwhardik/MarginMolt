@@ -6,7 +6,7 @@ The UI and Worker source are in `web/`. Run `node web/build.mjs` to embed the da
 
 ## Local CLI
 
-Research & Study. A timer or one-shot scan starts a read-only pass over English Markdown paragraphs. The parser extracts explicit DOI text and resolver links. Crossref must link the paper to a retraction and the retraction back to the same paper. Each matched passage goes through inference. The agent reconciles findings in a single SQLite transaction; a later scan retires obsolete findings after a successful pass. Identity includes notebook-relative path, paragraph start line, paper and notice.
+Research & Study. A timer, one-shot scan, or STDIO MCP server (`marginmolt mcp`) runs a read-only pass over English Markdown paragraphs. The parser resolves explicit DOIs, DOI-bearing publisher URLs, Pandoc/Obsidian BibTeX citekeys, Markdown footnote/reference definitions, `PMID:`, `arXiv:`, and bioRxiv preprints (`10.1101/`). Crossref must confirm editorial notices (`retraction`, `expression-of-concern`, `reinstatement`, `correction`) in both directions, enriched by frozen Retraction Watch index shards (`marginmolt/data/`, generated via `scripts/compact_index.py`). With `--deep`, the agent checks up to 128 upstream bibliography entries, classifies Semantic Scholar citation contexts to distinguish reliance from refutation, and queries OpenAlex (with Semantic Scholar fallback) for verified non-retracted replacement studies. Operators can inspect or manage runs via `review`, `mark`, `export`, `stop`, `reset`, and `--emit-sidecars`.
 
 ## Models
 
@@ -14,11 +14,11 @@ Research & Study. A timer or one-shot scan starts a read-only pass over English 
 - openai/gpt-oss-120b (hosted quota fallback)
 - MobileBERT uncased MNLI
 
-Cloudflare is selectable with `--model cloudflare`. The default local reader uses two entailment hypotheses. A weak or close result goes to review. The local model's scores are heuristic signals. They have not been calibrated on a representative corpus of research notes. Historical labels require an explicit retraction or withdrawal term and remain visible in the reading copy. Model outputs cannot choose paths, URLs, transactions or tools.
+Cloudflare is selectable with `--model cloudflare`. The default local reader uses two entailment hypotheses. A weak or close result goes to review. The local model's scores are heuristic signals. They have not been calibrated on a representative corpus of research notes. Historical labels require an explicit retraction or withdrawal term without active-reliance markers and remain visible in the reading copy. Model outputs cannot choose paths, URLs, transactions or tools.
 
 ## Supported evidence
 
-Both engines read explicit DOIs and DOI-bearing publisher links. The hosted parser resolves numbered references, footnotes and citekeys with explicit Markdown definitions, and optionally investigates upstream bibliography entries. The local parser resolves Pandoc and Obsidian keys from DOI-bearing BibTeX entries with bibtexparser (BSD or LGPLv3). PDF, title matching and author-year inference remain outside coverage. Nearby citations in the same paragraph share context. The system checks available Crossref relations, whose coverage depends on deposited metadata. A missing relationship is an absence of verified evidence. A missing work or broken reciprocal link produces an unresolved entry. Prior findings for affected DOIs remain available. Logs distinguish recorded and live sources.
+Both engines target-classify each citation using local sentence spans on multi-citation paragraphs and support direct DOIs, publisher URLs, `PMID:`, `arXiv:`, and bioRxiv links. The hosted parser resolves Markdown definitions and companion `.bib` files alongside watched `raw.githubusercontent.com` notebooks, runs 2-hop bibliography chain verification, and supports optional HMAC-verified GitHub push triggers plus allowlisted webhook alerts. The local parser resolves `.bib` files with `bibtexparser` (BSD/LGPLv3) and Markdown footnote definitions. PDFs, title-only matching, and author-year prose remain outside coverage. Retraction Watch metadata (`crossref/retraction-watch-data`, CC0) is compacted into read-only shards for fast screening, while Crossref reciprocal relations remain authoritative. Logs distinguish recorded and live sources.
 
 ## Reproducible demo
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 import bibtexparser
+from .research import KINDS
 import requests
 from markdown_it import MarkdownIt
 from requests.adapters import HTTPAdapter
@@ -29,6 +30,7 @@ class Passage:
     text: str
     doi: str
     mixed: bool = False
+    context: str = ""
 
 
 def notebook_files(folder, pattern):
@@ -54,7 +56,8 @@ def passages(folder):
 
     for path in notebook_files(folder, "*.bib"):
         for entry in bibtexparser.loads(read(path)).entries:
-            doi = identifier(entry.get("doi", "").strip())
+            match = DOI.search(entry.get("doi", "")) or DOI.search(entry.get("url", ""))
+            doi = identifier(match[0]) if match else ""
             if DOI.fullmatch(doi):
                 key = entry["ID"].casefold()
                 if key in keys and keys[key] != doi:
@@ -62,7 +65,25 @@ def passages(folder):
                 keys[key] = doi
     for path in notebook_files(folder, "*.md"):
         relative = path.relative_to(folder)
-        tokens = parser.parse(read(path))
+        lines = read(path).splitlines()
+        aliases = {"@" + k: v for k, v in keys.items()}
+        code_lines = set()
+        for token in parser.parse("\n".join(lines)):
+            if token.type in ("code_block", "fence"):
+                code_lines.update(range(*token.map))
+        for i, line in enumerate(lines):
+            definition = re.match(r"^ {0,3}\[([@^]?[\w.:-]+)\]:\s+(.*)$", line)
+            if i in code_lines or not definition:
+                continue
+            ids = set(map(identifier, DOI.findall(definition[2])))
+            if not ids:
+                continue
+            key = definition[1].lower()
+            if len(ids) != 1 or (key in aliases and aliases[key] not in ids):
+                raise ValueError(f"Ambiguous citation definition on line {i+1}")
+            aliases[key] = ids.pop()
+            lines[i] = ""
+        tokens = parser.parse("\n".join(lines))
         for i, token in enumerate(tokens):
             if token.type != "inline" or tokens[i - 1].type != "paragraph_open":
                 continue
@@ -71,18 +92,30 @@ def passages(folder):
                 if child.type in {"text", "softbreak", "hardbreak"}:
                     parts.append(child.content or " ")
                     ids.update(map(identifier, DOI.findall(child.content)))
-                    for group in re.findall(r"\[(@[^\]]+)\]|\[\[([\w.:-]+)\]\]", child.content):
-                        for key in (group[0] or group[1]).split(";"):
-                            resolved = keys.get(key.strip().lstrip("@").casefold())
-                            if resolved:
-                                ids.add(resolved)
                 if child.type == "link_open":
                     href = child.attrGet("href") or ""
                     link = urlsplit(href)
                     if link.scheme in ("http", "https"):
-                        ids.update(map(identifier, DOI.findall(unquote(link.path))))
-            for doi in sorted(ids):
-                yield Passage(relative.as_posix(), token.map[0] + 1, "".join(parts), doi, len(ids) > 1)
+                        for match in DOI.findall(unquote(link.path)):
+                            parts.append(" "+identifier(match)+" ")
+                            ids.add(identifier(match))
+            text = "".join(parts)
+            contexts = {}
+            for segment in re.split(r"(?<!\bet al\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bFig\.)(?<!\bDr\.)(?<!\bpp\.)(?<!\bp\.)(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", text):
+                targets = set(map(identifier, DOI.findall(segment)))
+                targets.update("pmid:"+n for n in re.findall(r"\bPMID:\s*(\d{1,9})\b",segment,re.I))
+                targets.update("arxiv:"+n for n in re.findall(r"(?:\barxiv:\s*|arxiv\.org/abs/)(\d{4}\.\d{4,5})(?:v\d+)?\b",segment,re.I))
+                targets={re.sub(r"(?:v\d+)?(?:\.(?:full|abstract|pdf))+$|v\d+$","",i,flags=re.I) if i.startswith("10.1101/") else i for i in targets}
+                for wiki, bracket in re.findall(r"\[\[([^\]]+)\]\]|\[([^\]]+)\]", segment):
+                    keys_in_group = [bracket] + re.findall(r"@[\w.:-]+", bracket)
+                    if wiki:
+                        keys_in_group.append("@"+wiki)
+                    targets.update(aliases[key.lower()] for key in keys_in_group if key.lower() in aliases)
+                for doi in targets:
+                    contexts.setdefault(doi, []).append(segment)
+            for doi, segments in sorted(contexts.items()):
+                yield Passage(relative.as_posix(), token.map[0]+1, text, doi, len(contexts)>1, " ".join(segments))
+
 
 
 class EvidenceError(ValueError):
@@ -117,10 +150,14 @@ class Crossref:
         return record
 
     def notices(self, doi):
-        def relations(record, key):
-            return {r["DOI"].lower() for r in record.get(key, [])
-                    if r.get("type") == "retraction" and DOI.fullmatch(r.get("DOI", ""))}
-        for notice in sorted(relations(self.get(doi), "updated-by")):
-            if doi not in relations(self.get(notice), "update-to"):
+        for link in self.get(doi).get("updated-by", []):
+            kind = link.get("type")
+            if kind not in KINDS:
+                continue
+            notice=str(link.get("DOI","")).lower()
+            if not DOI.fullmatch(notice):
+                raise EvidenceError("Malformed editorial notice identifier")
+            reverse=self.get(notice).get("update-to",[])
+            if not any(r.get("type")==kind and r.get("DOI","").lower()==doi for r in reverse):
                 raise EvidenceError(f"Unconfirmed notice relation: {notice} -> {doi}")
             yield notice

@@ -5,11 +5,11 @@
     <h1 id="hero-title">Retracted paper.<br><em>Which claims rely on it?</em></h1>
     <p class="deck">MarginMolt reads your research notes, checks cited papers for retractions, and flags the passages that rely on them.</p>
     <div class="hero-actions"><button class="btn primary" id="demo" disabled><span class="play" aria-hidden="true"></span>Run live demo</button><button class="subtle" data-jump="editor">Check my notebook ↗</button></div>
-    <p class="demo-hint">Trace a real retraction into a later paper’s bibliography. This demo uses Workers AI with Groq as its quota fallback.</p>
+    <p class="demo-hint">Traces retractions, expressions of concern, 2-hop citing chains, and verified replacement studies. Uses Workers AI with Groq fallback.</p>
   </div>
 </section>
 <section class="journey" id="journey" aria-label="Citation review progress">
   <div class="journey-heading"><p class="kicker">How the agent works</p><strong id="journey-result" aria-live="polite">Ready for a notebook</strong></div>
-  <ol><li><b>Read the notes</b><span>Find paper identifiers (DOIs) in Markdown.</span></li><li><b>Verify the notice</b><span>Check that Crossref links the paper and its retraction in both directions.</span></li><li><b>Trace the claim</b><span>Read the surrounding passage to see how it uses the paper.</span></li><li><b>Open a review</b><span>Save the passage, source links and line number for your decision.</span></li></ol>
+  <ol><li><b>Read the notes</b><span>Resolve DOIs, PMIDs, arXiv, preprints, footnotes, and companion .bib keys.</span></li><li><b>Verify notices &amp; chains</b><span>Confirm reciprocal Crossref updates and screen up to 128 upstream bibliography links.</span></li><li><b>Diagnose reliance</b><span>Classify each passage, map retraction reasons to claim risk, and vet replacement studies.</span></li><li><b>Deliver &amp; stop safely</b><span>Save evidence, export briefs, watch GitHub revisions, or halt instantly with Kill Switch.</span></li></ol>
   <div class="result-actions" hidden id="demo-actions"><button class="subtle" id="result-link">Read the findings ↗</button><button class="subtle" id="return-main">Return to my notebook</button></div>
 </section>

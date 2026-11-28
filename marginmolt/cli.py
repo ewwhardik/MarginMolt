@@ -1,4 +1,7 @@
 import argparse
+import json
+from .operator import audit, mark, sidecars, enforce_stop
+from .mcp import serve
 import os
 from tempfile import NamedTemporaryFile
 import sys
@@ -18,24 +21,55 @@ def main():
         sub = commands.add_parser(name)
         sub.add_argument("--state", type=Path, default=Path(".marginmolt"))
         if name != "review":
+            sub.add_argument("--deep",action="store_true",help="Inspect bibliography citation chains")
             sub.add_argument("notebook", type=Path)
             sub.add_argument("--model", choices=("local", "cloudflare"), default="local")
             sub.add_argument("--snapshot", type=Path, help="Use recorded Crossref evidence")
         if name == "watch":
             sub.add_argument("--interval", type=int, default=3600)
+            sub.add_argument("--emit-sidecars",type=Path,metavar="DIR")
+    for name in ("stop","reset","mark","export","mcp"):
+        sub=commands.add_parser(name)
+        sub.add_argument("--state",type=Path,default=Path(".marginmolt"))
+        if name=="mark":
+            sub.add_argument("id")
+            sub.add_argument("--reopen",action="store_true")
+        if name=="mcp":
+            sub.add_argument("notebook",type=Path)
+            sub.add_argument("--snapshot",type=Path)
     args = parser.parse_args()
     try:
+        if args.command in {"scan","watch","mcp"}:
+            enforce_stop(args.state)
+        if args.command=="stop":
+            args.state.mkdir(parents=True,exist_ok=True)
+            with (args.state/"STOP").open("ab"):pass
+            print("Stop latched")
+            return 0
+        if args.command=="reset":
+            (args.state/"STOP").unlink(missing_ok=True)
+            print("Workspace re-armed")
+            return 0
+        if args.command=="mark":
+            mark(args.state,args.id,not args.reopen)
+            return 0
+        if args.command=="export":
+            print(json.dumps(audit(args.state),indent=2))
+            return 0
+        if args.command=="mcp":
+            serve(args)
+            return 0
         if args.command == "prepare":
             print(model_files())
         elif args.command == "review":
             print(reading_copy(args.state))
         elif args.command == "scan":
-            scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader)
+            scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader, deep=args.deep)
         else:
             if args.interval < 10:
                 parser.error("Minimum interval is 10 seconds")
             while True:
-                result = scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader)
+                result = scan(args.notebook, args.state, args.snapshot, CloudReader if args.model == "cloudflare" else Reader, deep=args.deep)
                 brief = reading_copy(args.state)
                 if result["unresolved"]:
                     brief += "\nUnresolved sources: " + ", ".join(result["unresolved"]) + "\n"
@@ -46,6 +80,7 @@ def main():
                     os.replace(draft.name, args.state / "review-brief.md")
                 finally:
                     Path(draft.name).unlink(missing_ok=True)
+                if args.emit_sidecars:sidecars(args.state,args.notebook,args.emit_sidecars)
                 for _ in range(args.interval):
                     stop_check(args.state)
                     time.sleep(1)

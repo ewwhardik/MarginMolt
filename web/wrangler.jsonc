@@ -3,6 +3,7 @@
   "main": "dist/worker.mjs",
   "compatibility_date": "2026-11-27",
   "build": {"command": "node build.mjs"},
+  "assets": {"directory":"../marginmolt/data","binding":"INDEX","run_worker_first":true},
   "ai": {"binding": "AI"},
   "durable_objects": {"bindings": [
     {"name":"WORKSPACES","class_name":"Workspace"},

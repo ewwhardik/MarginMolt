@@ -18,5 +18,5 @@ const html=template.replace('/* RESEARCH_BRIEF */',()=>brief).replace('/* MARGIN
   .replace('/* SAMPLE_NOTEBOOK */',()=>JSON.stringify(sample));
 const dist=join(root,'dist');
 await mkdir(dist,{recursive:true});
-await writeFile(join(dist,'references.mjs'),await section('references.mjs'));
+for(const name of ['references.mjs','citations.mjs','research.mjs','delivery.mjs'])await writeFile(join(dist,name),await section(name));
 await writeFile(join(dist,'worker.mjs'),engine.replace('import page from "./page.mjs";',()=> 'const page = '+JSON.stringify(html)+';'));

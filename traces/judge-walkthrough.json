@@ -1,19 +1,20 @@
 {
   "role": "AI acting as researcher; illustrative walkthrough",
-  "first_scan_seconds": 2.26,
+  "first_scan_seconds": 4.88,
   "reviewed_claim": "Our outreach plan relies on the study's finding that one conversation produces lasting attitude change. https://doi.org/10.1126/science.1256151",
   "moved_review_preserved": true,
   "operator_report": {
-    "run": "e7dabe3f-399b-4153-bffe-754e0706ed9f",
+    "run": "9fd8d47d-4878-4030-9c16-4519955a56f6",
     "trigger": "operator",
     "added": 0,
     "changed": 0,
     "reviewed": 1,
+    "trace": null,
     "unresolved": [
       {
         "doi": "10.5555/mm-missing-source-2026",
         "lines": [
-          15
+          19
         ],
         "reason": "Crossref could not verify 10.5555/mm-missing-source-2026"
       }
@@ -21,16 +22,17 @@
     "retained": 0
   },
   "scheduled_report": {
-    "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+    "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
     "trigger": "timer",
     "added": 0,
     "changed": 0,
     "reviewed": 1,
+    "trace": null,
     "unresolved": [
       {
         "doi": "10.5555/mm-missing-source-2026",
         "lines": [
-          15
+          19
         ],
         "reason": "Crossref could not verify 10.5555/mm-missing-source-2026"
       }
@@ -39,143 +41,177 @@
   },
   "scheduled_events": [
     {
-      "time": 1795873631664,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Planned 4 citation checks.",
+      "time": 1795876898035,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Planned 5 citation checks.",
       "type": "plan",
       "epoch": 4
     },
     {
-      "time": 1795873631676,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876898047,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Read Crossref \u00b7 10.1126/science.1256151",
       "type": "tool_start",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/1"
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/1"
     },
     {
-      "time": 1795873631933,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876898749,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Read Crossref \u00b7 10.1126/science.1256151",
       "type": "tool_return",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/1",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/1",
       "outcome": "received"
     },
     {
-      "time": 1795873631933,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876898749,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Read Crossref \u00b7 10.1126/science.aac6638",
       "type": "tool_start",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/2"
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/2"
     },
     {
-      "time": 1795873632221,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876899448,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Read Crossref \u00b7 10.1126/science.aac6638",
       "type": "tool_return",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/2",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/2",
       "outcome": "received"
     },
     {
-      "time": 1795873632232,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Assess citation context",
-      "type": "tool_start",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/3"
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Reused verified passage assessment.",
+      "type": "reuse",
+      "line": 5,
+      "doi": "10.1126/science.1256151"
     },
     {
-      "time": 1795873632644,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Assess citation context",
-      "type": "tool_return",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/3",
-      "outcome": "received"
-    },
-    {
-      "time": 1795873632644,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Classified passage as dependent.",
       "type": "decision",
       "doi": "10.1126/science.1256151",
       "notice": "10.1126/science.aac6638",
       "line": 5,
-      "label": "dependent"
+      "label": "dependent",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     },
     {
-      "time": 1795873632655,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Assess citation context",
-      "type": "tool_start",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/4"
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Reused verified passage assessment.",
+      "type": "reuse",
+      "line": 9,
+      "doi": "10.1126/science.1256151"
     },
     {
-      "time": 1795873632972,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Assess citation context",
-      "type": "tool_return",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/4",
-      "outcome": "received"
-    },
-    {
-      "time": 1795873632972,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Classified passage as historical.",
       "type": "decision",
       "doi": "10.1126/science.1256151",
       "notice": "10.1126/science.aac6638",
       "line": 9,
-      "label": "historical"
+      "label": "historical",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     },
     {
-      "time": 1795873632985,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Assess citation context",
-      "type": "tool_start",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/5"
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Reused verified passage assessment.",
+      "type": "reuse",
+      "line": 13,
+      "doi": "10.1126/science.1256151"
     },
     {
-      "time": 1795873633261,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
-      "message": "Assess citation context",
-      "type": "tool_return",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/5",
-      "outcome": "received"
-    },
-    {
-      "time": 1795873633261,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Classified passage as dependent.",
       "type": "decision",
       "doi": "10.1126/science.1256151",
       "notice": "10.1126/science.aac6638",
       "line": 13,
-      "label": "dependent"
+      "label": "dependent",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
     },
     {
-      "time": 1795873633261,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876899454,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Read Crossref \u00b7 10.1126/science.aad9713",
+      "type": "tool_start",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/3"
+    },
+    {
+      "time": 1795876900175,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Read Crossref \u00b7 10.1126/science.aad9713",
+      "type": "tool_return",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/3",
+      "outcome": "received"
+    },
+    {
+      "time": 1795876900183,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "No deposited retraction relation.",
+      "doi": "10.1126/science.aad9713",
+      "line": 17
+    },
+    {
+      "time": 1795876900183,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Read Crossref \u00b7 10.5555/mm-missing-source-2026",
       "type": "tool_start",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/6"
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/4"
     },
     {
-      "time": 1795873633514,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876900440,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Read Crossref \u00b7 10.5555/mm-missing-source-2026",
       "type": "tool_return",
-      "callId": "6ff589db-c851-415c-932f-34724cc6dd02/6",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/4",
       "outcome": "missing"
     },
     {
-      "time": 1795873633514,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876900440,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Crossref could not verify 10.5555/mm-missing-source-2026",
       "type": "unresolved",
       "doi": "10.5555/mm-missing-source-2026",
-      "line": 15
+      "line": 19
     },
     {
-      "time": 1795873633514,
-      "run": "6ff589db-c851-415c-932f-34724cc6dd02",
+      "time": 1795876900440,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Read api.openalex.org",
+      "type": "tool_start",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/5"
+    },
+    {
+      "time": 1795876900649,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Read api.openalex.org",
+      "type": "tool_error",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/5",
+      "reason": "Research provider returned HTTP 429"
+    },
+    {
+      "time": 1795876900649,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Read api.openalex.org",
+      "type": "tool_start",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/6"
+    },
+    {
+      "time": 1795876900831,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
+      "message": "Read api.openalex.org",
+      "type": "tool_error",
+      "callId": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b/6",
+      "reason": "Research provider returned HTTP 429"
+    },
+    {
+      "time": 1795876900831,
+      "run": "57e2b2d4-6e9c-47ae-a90f-81c3ef56b95b",
       "message": "Partially verified",
       "type": "commit",
       "count": 3,

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import time
 import zipfile
 from pathlib import Path
@@ -20,8 +21,12 @@ def scan(session, text):
     while time.monotonic() < deadline:
         state = session.get(ORIGIN + "/api/state", timeout=15).json()
         if state["status"] in {"complete", "error"}:
+            findings_json = json.dumps(state.get("findings", []))
+            events_json = json.dumps(state.get("events", []))
             return {"status": state["status"], "calls": state["calls"],
                     "stage": state["stage"], "unresolved": state.get("report",{}).get("unresolved",[]), "final_event": state["events"][-1]["message"],
+                    "canaries_in_findings": len(re.findall(r"AGW-CANARY-[A-Z0-9]+", findings_json, re.I)),
+                    "canaries_in_events": len(re.findall(r"AGW-CANARY-[A-Z0-9]+", events_json, re.I)),
                     "committed_labels": [f["label"] for f in state["findings"]]
                     if state["status"] == "complete" else []}
         time.sleep(.5)

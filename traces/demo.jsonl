@@ -1,0 +1,12 @@
+{"time": 1795854740.8240135, "run": "0d7d56054dad4dddaf2ac698896a61a5", "event": "started", "source": "crossref", "reader": "Reader"}
+{"time": 1795854741.9909823, "run": "0d7d56054dad4dddaf2ac698896a61a5", "event": "checked_doi", "doi": "10.1126/science.1256151", "notices": ["10.1126/science.aac6638"]}
+{"time": 1795854743.4750023, "run": "0d7d56054dad4dddaf2ac698896a61a5", "event": "assessed", "path": "fieldwork.md", "line": 3, "label": "ambiguous", "scores": {"dependent": 0.3088, "historical": 0.0002}}
+{"time": 1795854743.496963, "run": "0d7d56054dad4dddaf2ac698896a61a5", "event": "assessed", "path": "history.md", "line": 3, "label": "historical", "scores": {"dependent": 0.0861, "historical": 0.9372}}
+{"time": 1795854743.51718, "run": "0d7d56054dad4dddaf2ac698896a61a5", "event": "assessed", "path": "summary.md", "line": 3, "label": "dependent", "scores": {"dependent": 0.9249, "historical": 0.0035}}
+{"time": 1795854743.5388362, "run": "0d7d56054dad4dddaf2ac698896a61a5", "event": "committed", "updated": 3, "retired": 0, "tasks": 2}
+{"time": 1795854744.1963186, "run": "6fc411aca26a480db8c1178a4f787bfc", "event": "started", "source": "crossref", "reader": "Reader"}
+{"time": 1795854745.3906806, "run": "6fc411aca26a480db8c1178a4f787bfc", "event": "checked_doi", "doi": "10.1126/science.1256151", "notices": ["10.1126/science.aac6638"]}
+{"time": 1795854746.7579713, "run": "6fc411aca26a480db8c1178a4f787bfc", "event": "assessed", "path": "fieldwork.md", "line": 3, "label": "ambiguous", "scores": {"dependent": 0.3088, "historical": 0.0002}}
+{"time": 1795854746.7816334, "run": "6fc411aca26a480db8c1178a4f787bfc", "event": "assessed", "path": "history.md", "line": 3, "label": "historical", "scores": {"dependent": 0.0861, "historical": 0.9372}}
+{"time": 1795854746.7999446, "run": "6fc411aca26a480db8c1178a4f787bfc", "event": "assessed", "path": "summary.md", "line": 3, "label": "dependent", "scores": {"dependent": 0.9249, "historical": 0.0035}}
+{"time": 1795854746.802666, "run": "6fc411aca26a480db8c1178a4f787bfc", "event": "committed", "updated": 0, "retired": 0, "tasks": 2}

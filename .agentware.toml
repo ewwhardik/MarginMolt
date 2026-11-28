@@ -1,0 +1,2 @@
+track = "Research & Study"
+pitch = "Find the claims in a Markdown research notebook that rely on a retracted paper, and open a sourced review task for each."
